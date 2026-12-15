@@ -1,0 +1,2587 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanardi — Porównanie fotografii (Oryginał vs Modyfikacja)</title>
+  <style>
+    :root {
+      --green-dark: #153b2b;
+      --green-mid: #1f533d;
+      --lime: #94c83d;
+      --lime-soft: #eef7dd;
+      --bg: #f5f6f3;
+      --surface: #ffffff;
+      --border: #dfe3dc;
+      --text: #18231e;
+      --muted: #55645c;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6c366;
+      --warn-text: #6f4e00;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(21, 59, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--green-dark) 0%, #1c4a36 100%);
+      color: #ffffff;
+      padding: 36px 24px 32px;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+    }
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.84);
+      max-width: 720px;
+      font-size: 15px;
+    }
+    .hero a { color: var(--lime); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .stat-val--lime { color: var(--lime); }
+    .stat-lbl {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 4px;
+    }
+
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 246, 243, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .toolbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filter-group, .view-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--green-mid); }
+    .pill-btn[aria-pressed="true"] {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #fff;
+    }
+    .toggle-ui {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .toggle-ui input { accent-color: var(--green-dark); width: 15px; height: 15px; }
+
+    main {
+      padding: 24px 24px 64px;
+    }
+    .notice-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .photo-card[hidden] { display: none; }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .photo-id {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--green-dark);
+      color: var(--lime);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .card-head h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .card-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .archetype-tag {
+      background: var(--lime-soft);
+      color: var(--green-dark);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .filename-code {
+      color: var(--muted);
+      background: #f1f3ef;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .status-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #e3f5e8; color: #12562a; }
+    .badge-polish { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .badge-pending { background: #eef1f4; color: #475569; }
+
+    .pages-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+    .pages-lbl { color: var(--muted); font-weight: 600; }
+    .page-chip {
+      background: #f4f6f4;
+      border: 1px solid #e2e7e2;
+      color: #2c3e35;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+
+    /* Before/After interactive slider */
+    .compare-stage .side-view { display: none; }
+    body.mode-side .compare-stage .slider-view { display: none; }
+    body.mode-side .compare-stage .side-view {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      body.mode-side .compare-stage .side-view { grid-template-columns: 1fr; }
+    }
+
+    .ba-box {
+      position: relative;
+      width: 100%;
+      max-height: 70vh;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #e9ece8;
+      border: 1px solid var(--border);
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .ba-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .ba-orig-clip {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+      pointer-events: none;
+    }
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos, 50%);
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translateX(-1px);
+      z-index: 4;
+    }
+    .ba-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      color: var(--lime);
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+    .ba-tag {
+      position: absolute;
+      bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: rgba(21, 59, 43, 0.82);
+      color: #fff;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .ba-tag--left { left: 12px; }
+    .ba-tag--right { right: 12px; background: rgba(148, 200, 61, 0.92); color: var(--green-dark); }
+
+    .side-pane, .pending-orig { margin: 0; }
+    .side-frame {
+      position: relative;
+      width: 100%;
+      max-height: 62vh;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ecefe9;
+    }
+    .side-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .side-pane figcaption, .pending-orig figcaption {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Optional UI safe-zone preview overlay (HTML only, NOT baked into images) */
+    .ui-zones-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 3;
+    }
+    body.show-ui-zones .ui-zones-layer { display: block; }
+    .ui-zone {
+      position: absolute;
+      border: 2px dashed #ff3b30;
+      background: rgba(255, 59, 48, 0.16);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+    .ui-zone span {
+      background: rgba(255, 59, 48, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    /* Pending layout */
+    .pending-stage {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.15fr) 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .pending-stage { grid-template-columns: 1fr; }
+    }
+    .pending-brief {
+      background: #f8faf8;
+      border: 1px dashed #c8d2cb;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .pending-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      background: #e9eef2;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .pending-brief h4 { margin: 0 0 8px; font-size: 15px; }
+    .pending-brief p { margin: 0 0 10px; font-size: 14px; color: #2b3831; }
+    .pending-hint { font-size: 12.5px !important; color: var(--muted) !important; margin-bottom: 0 !important; }
+
+    .dims-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ecefe9;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dims-bar strong { color: var(--text); }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .dl-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dl-btn:hover { border-color: var(--green-dark); }
+    .dl-btn small { font-weight: 500; opacity: 0.72; font-size: 11.5px; }
+    .dl-btn--accent { background: var(--lime-soft); border-color: #c5e38c; color: var(--green-dark); }
+    .dl-btn--ghost { background: #f7f8f6; }
+    .dl-btn--dark { background: var(--green-dark); border-color: var(--green-dark); color: #fff; margin-left: auto; }
+    .dl-btn--dark:hover { background: var(--green-mid); }
+
+    .qa-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #f2f8f4;
+      border: 1px solid #d5eadb;
+      color: #174128;
+    }
+    .qa-box--polish_queued {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .changes-details {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: #2c3c33;
+    }
+    .changes-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--green-dark);
+      padding: 4px 0;
+    }
+    .changes-details ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+    .changes-details li { margin-bottom: 4px; }
+
+    /* Native Modal Dialog Lightbox (Modern Web Guidance compliant) */
+    dialog.lightbox {
+      width: min(94vw, 1360px);
+      max-height: 92vh;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      background: #101d17;
+      color: #fff;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    dialog.lightbox:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.lightbox::backdrop {
+      background: rgba(9, 20, 15, 0.78);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .lb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .lb-head h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .lb-close {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lb-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .lb-body {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .lb-body .ba-box {
+      width: min(88vw, 1260px, calc(76vh * var(--ar-num, 1.5)));
+      max-height: 76vh;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Audyt i modernizacja fotografii · Kanardi</span>
+          <h1>Porównanie zdjęć witryny kanardi.dwgdesign.pl</h1>
+          <p>
+            Zestawienie oryginalnych fotografii ze wszystkich 21 podstron serwisu
+            <a href="https://kanardi.dwgdesign.pl/" target="_blank" rel="noopener">kanardi.dwgdesign.pl</a>
+            z ich zmodyfikowanymi wersjami zgodnymi z 9-punktowymi wytycznymi Kanardi (eksport PNG, JPG i WebP).
+          </p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val stat-val--lime">24 / 24</div>
+          <div class="stat-lbl">Komplet materiałów (22 zmodyfikowane + 2 oryg.)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">72</div>
+          <div class="stat-lbl">Gotowych plików końcowych (PNG · JPG · WebP)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">21 / 21</div>
+          <div class="stat-lbl">Pokrycie podstron witryny kanardi.dwgdesign.pl</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">22 OK · 2 uwagi</div>
+          <div class="stat-lbl">Wynik kontroli jakości QA</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="filter-group" role="group" aria-label="Filtrowanie zdjęć">
+        <button type="button" class="pill-btn js-filter" data-filter="all" aria-pressed="true">Wszystkie (24)</button>
+        <button type="button" class="pill-btn js-filter" data-filter="completed" aria-pressed="false">Zmodyfikowane (22)</button>
+        <button type="button" class="pill-btn js-filter" data-filter="approved_original" aria-pressed="false">Zatwierdzone oryginały (2)</button>
+        <button type="button" class="pill-btn js-filter" data-filter="Strona główna" aria-pressed="false">Strona główna</button>
+        <button type="button" class="pill-btn js-filter" data-filter="Strony ogólne" aria-pressed="false">Strony ogólne</button>
+        <button type="button" class="pill-btn js-filter" data-filter="Oferta i Case Studies" aria-pressed="false">Oferta i Case Studies</button>
+      </div>
+      <div class="view-controls">
+        <button type="button" class="pill-btn js-view" data-view="slider" aria-pressed="true">Suwak</button>
+        <button type="button" class="pill-btn js-view" data-view="side" aria-pressed="false">Obok siebie</button>
+        <label class="toggle-ui">
+          <input type="checkbox" id="toggleUiZones">
+          <span>Pokaż strefy UI</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="notice-banner" style="background:#edf7f0;border-color:#b8dec3;color:#144926;">
+      <strong>Komplet gotowy (24 / 24):</strong> Wszystkie <strong>22 zmodyfikowane fotografie</strong> oraz <strong>2 zaakceptowane oryginały</strong> (<code>#23</code>, <code>#25</code>) zostały wyeksportowane w pełnych proporcjach do formatów <strong>PNG, JPG i WebP</strong> (łącznie <strong>72 plików końcowych</strong>). Przeciągaj suwak lub przełącz na widok <em>Obok siebie</em>, aby porównać każdą fotografię z oryginałem.
+    </div>
+
+    <section class="cards-list" id="cardsList" aria-label="Lista fotografii do porównania">
+      
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="01">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#01</span>
+          <div>
+            <h3>Hero strony głównej – rozmowa biznesowa</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">III – Rozmowa biznesowa</span>
+              <code class="filename-code">kanardi-hero-home.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-polish">Gotowe · drobny retusz w kolejce</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 2560 / 960;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/01_kanardi-hero-home.jpg" alt="Modyfikacja: Hero strony głównej – rozmowa biznesowa" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/01_kanardi-hero-home.jpg" alt="Oryginał: Hero strony głównej – rozmowa biznesowa" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 01">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 2560 / 960;">
+                <img src="01_originals/01_kanardi-hero-home.jpg" alt="Oryginał: Hero strony głównej – rozmowa biznesowa" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (2560×960 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 2560 / 960;">
+                <img src="02_modified/jpg/01_kanardi-hero-home.jpg" alt="Modyfikacja: Hero strony głównej – rozmowa biznesowa" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×504 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 2560×960 px (2.667)</span><span><strong>Eksport:</strong> 1344×504 px (2.667)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/01_kanardi-hero-home.png" download>PNG <small>903 KB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/01_kanardi-hero-home.jpg" download>JPG <small>194 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/01_kanardi-hero-home.webp" download>WebP <small>109 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/01_kanardi-hero-home.jpg" target="_blank" rel="noopener">Oryginał <small>282 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="01"
+            data-title="Hero strony głównej – rozmowa biznesowa"
+            data-orig="01_originals/01_kanardi-hero-home.jpg"
+            data-mod="02_modified/jpg/01_kanardi-hero-home.jpg"
+            data-ar="2560 / 960"
+            data-ar-num="2.66667">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--polish_queued">
+          <strong>Notatka QA:</strong> Świetny fotoreportaż, ergonomia i tło; do drobnego retuszu po resecie limitu: mały kubek papierowy na dalszym biurku w tle oraz krótka końcówka kabla przy podstawce laptopa.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Zastąpiono młodą parę w casualu (flanela/żółty T-shirt) specjalistami 38–46 lat w marynarkach i koszulach business casual</li><li>Usunięto oba białe kubki z pierwszego planu oraz domowy sosnowy regał z drewnianym manekinem</li><li>Wprowadzono ergonomiczne krzesła biurowe, laptop na aluminiowej podstawce, zewnętrzny monitor z wykresem, klawiaturę i mysz w całości na podkładce</li><li>Wypełniono tło nowoczesnym polskim biurem (przeszklona sala, regały, roślinność, pracownicy, widok miejski za oknem)</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="02">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#02</span>
+          <div>
+            <h3>Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">I – Strona główna</span>
+              <code class="filename-code">bg_2.png</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span><span class="page-chip">/oferta/</span><span class="page-chip">/o-nas/</span><span class="page-chip">/finansowanie/</span><span class="page-chip">/kontakt/</span><span class="page-chip">/case-study/</span><span class="page-chip">/oferta/* (6)</span><span class="page-chip">/case-study/* (7)</span><span class="page-chip">/wiedza/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1920 / 852;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/02_bg_2.jpg" alt="Modyfikacja: Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/02_bg_2.png" alt="Oryginał: Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:4%;top:52%;width:65%;height:42%;"><span>Biała karta UI (Dlaczego my?)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 02">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1920 / 852;">
+                <img src="01_originals/02_bg_2.png" alt="Oryginał: Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:4%;top:52%;width:65%;height:42%;"><span>Biała karta UI (Dlaczego my?)</span></div></div>
+              </div>
+              <figcaption>Oryginał (1920×852 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1920 / 852;">
+                <img src="02_modified/jpg/02_bg_2.jpg" alt="Modyfikacja: Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:4%;top:52%;width:65%;height:42%;"><span>Biała karta UI (Dlaczego my?)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×596 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1920×852 px (2.254)</span><span><strong>Eksport:</strong> 1344×596 px (2.255)</span><span><strong>Odchylenie proporcji:</strong> 0.15%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/02_bg_2.png" download>PNG <small>1.19 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/02_bg_2.jpg" download>JPG <small>255 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/02_bg_2.webp" download>WebP <small>156 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/02_bg_2.png" target="_blank" rel="noopener">Oryginał <small>716 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="02"
+            data-title="Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)"
+            data-orig="01_originals/02_bg_2.png"
+            data-mod="02_modified/jpg/02_bg_2.jpg"
+            data-ar="1920 / 852"
+            data-ar-num="2.25352">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> Zgodne z Archetypem I (duża głębia ostrości, widok z góry, ciepła podłoga i zachowana wolna strefa w lewym dolnym rogu pod białą kartę UI na 20 podstronach). Bez kubka i odsłoniętych ramion.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Zachowano kąt z góry, fakturę drewnianej podłogi, promienie słońca i pustą strefę lewy-dół pod kartę UI</li><li>Zamieniono bluzkę z odsłoniętymi ramionami na granatową marynarkę i koszulę business casual</li><li>Usunięto kubek kawy i zamieniono fotele na ergonomiczne krzesła biurowe</li><li>Rozbudowano oba stanowiska o zewnętrzne monitory na regulowanych podstawach, laptop na podstawce, osobne klawiatury i mysz na podkładce</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="03">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#03</span>
+          <div>
+            <h3>Karta oferty #1 – Sprzęt IT dla Firm</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">II – Sprzęt IT dla firm</span>
+              <code class="filename-code">GettyImages-2170384534-1.jpg.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 300 / 397;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/03_karta-sprzet-it-dla-firm.jpg" alt="Modyfikacja: Karta oferty #1 – Sprzęt IT dla Firm" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/03_karta-sprzet-it-dla-firm.jpg" alt="Oryginał: Karta oferty #1 – Sprzęt IT dla Firm" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 03">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="01_originals/03_karta-sprzet-it-dla-firm.jpg" alt="Oryginał: Karta oferty #1 – Sprzęt IT dla Firm" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Oryginał (300×397 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="02_modified/jpg/03_karta-sprzet-it-dla-firm.jpg" alt="Modyfikacja: Karta oferty #1 – Sprzęt IT dla Firm" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (864×1143 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 300×397 px (0.756)</span><span><strong>Eksport:</strong> 864×1143 px (0.756)</span><span><strong>Odchylenie proporcji:</strong> 0.02%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/03_karta-sprzet-it-dla-firm.png" download>PNG <small>1.17 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/03_karta-sprzet-it-dla-firm.jpg" download>JPG <small>231 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/03_karta-sprzet-it-dla-firm.webp" download>WebP <small>107 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/03_karta-sprzet-it-dla-firm.jpg" target="_blank" rel="noopener">Oryginał <small>164 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="03"
+            data-title="Karta oferty #1 – Sprzęt IT dla Firm"
+            data-orig="01_originals/03_karta-sprzet-it-dla-firm.jpg"
+            data-mod="02_modified/jpg/03_karta-sprzet-it-dla-firm.jpg"
+            data-ar="300 / 397"
+            data-ar-num="0.75567">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> Zgodne z Archetypem II: ostre twarze europejskich specjalistów 38–46 lat, rozmyty monitor z przodu, dłoń bez tatuaży na myszy w całości na podkładce, miękkie tło z innymi pracownikami i szklaną salą.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Zastąpiono postacie wiarygodnymi europejskimi menedżerami IT w marynarkach (bez tatuaży, bez sztucznego szerokiego uśmiechu)</li><li>Dodano ciemną podkładkę pod mysz (mysz spoczywa w całości na podkładce) oraz osobną klawiaturę</li><li>Wypełniono miękko rozmyte tło współpracownikami, szklaną salą konferencyjną, panelami akustycznymi i zielenią</li><li>Zachowano spokojny lewy górny róg pod zieloną ikonę karty</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="04">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#04</span>
+          <div>
+            <h3>Karta oferty #2 – Wsparcie działów IT</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Serwerownia</span>
+              <code class="filename-code">GettyImages-2170384534-1.jpg-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 300 / 397;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/04_karta-wsparcie-dzialow-it.jpg" alt="Modyfikacja: Karta oferty #2 – Wsparcie działów IT" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/04_karta-wsparcie-dzialow-it.jpg" alt="Oryginał: Karta oferty #2 – Wsparcie działów IT" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 04">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="01_originals/04_karta-wsparcie-dzialow-it.jpg" alt="Oryginał: Karta oferty #2 – Wsparcie działów IT" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Oryginał (300×397 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="02_modified/jpg/04_karta-wsparcie-dzialow-it.jpg" alt="Modyfikacja: Karta oferty #2 – Wsparcie działów IT" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (864×1143 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 300×397 px (0.756)</span><span><strong>Eksport:</strong> 864×1143 px (0.756)</span><span><strong>Odchylenie proporcji:</strong> 0.02%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/04_karta-wsparcie-dzialow-it.png" download>PNG <small>1.51 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/04_karta-wsparcie-dzialow-it.jpg" download>JPG <small>326 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/04_karta-wsparcie-dzialow-it.webp" download>WebP <small>216 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/04_karta-wsparcie-dzialow-it.jpg" target="_blank" rel="noopener">Oryginał <small>159 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="04"
+            data-title="Karta oferty #2 – Wsparcie działów IT"
+            data-orig="01_originals/04_karta-wsparcie-dzialow-it.jpg"
+            data-mod="02_modified/jpg/04_karta-wsparcie-dzialow-it.jpg"
+            data-ar="300 / 397"
+            data-ar-num="0.75567">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> Zastąpiono domowy grzejnik i żaluzje profesjonalną alejką serwerowni; elegancka granatowa koszula z podwiniętymi rękawami, poprawna anatomia dłoni i czysty lewy górny róg.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Usunięto domowy kaloryfer i żaluzje, zastępując je autentyczną serwerownią z szafami rack i podłogą techniczną</li><li>Zamieniono casualową bluzę na granatową koszulę kołnierzykową z podwiniętymi rękawami</li><li>Ujednolicono neutralne oświetlenie i paletę barwną z resztą sesji</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="05">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#05</span>
+          <div>
+            <h3>Karta oferty #3 – Audyt IT</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Specjalistka</span>
+              <code class="filename-code">GettyImages-2170384534-1.jpg-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-polish">Gotowe · drobny retusz w kolejce</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 300 / 397;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/05_karta-audyt-it.jpg" alt="Modyfikacja: Karta oferty #3 – Audyt IT" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/05_karta-audyt-it.jpg" alt="Oryginał: Karta oferty #3 – Audyt IT" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 05">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="01_originals/05_karta-audyt-it.jpg" alt="Oryginał: Karta oferty #3 – Audyt IT" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Oryginał (300×397 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="02_modified/jpg/05_karta-audyt-it.jpg" alt="Modyfikacja: Karta oferty #3 – Audyt IT" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (864×1143 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 300×397 px (0.756)</span><span><strong>Eksport:</strong> 864×1143 px (0.756)</span><span><strong>Odchylenie proporcji:</strong> 0.02%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/05_karta-audyt-it.png" download>PNG <small>1.14 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/05_karta-audyt-it.jpg" download>JPG <small>226 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/05_karta-audyt-it.webp" download>WebP <small>100 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/05_karta-audyt-it.jpg" target="_blank" rel="noopener">Oryginał <small>111 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="05"
+            data-title="Karta oferty #3 – Audyt IT"
+            data-orig="01_originals/05_karta-audyt-it.jpg"
+            data-mod="02_modified/jpg/05_karta-audyt-it.jpg"
+            data-ar="300 / 397"
+            data-ar-num="0.75567">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--polish_queued">
+          <strong>Notatka QA:</strong> Świetna postać, światło, tło biurowe z zespołem, monitor zewnętrzny i laptop na podstawce; do szybkiej korekty po resecie limitu: odwrócona orientacja klawiatury na pierwszym planie.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Zachowano wyraz twarzy, dłoń z długopisem, białą koszulę i układ dokumentów na biurku</li><li>Dodano matowy monitor zewnętrzny oraz laptop na aluminiowej podstawce zamiast samego niskiego laptopa</li><li>Zastąpiono ciemne puste tło jasnym, działającym polskim biurem z pracownikami, regałami i szklaną salą</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="06">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#06</span>
+          <div>
+            <h3>Karta oferty #4 – Serwis i pomoc</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Serwis</span>
+              <code class="filename-code">GettyImages-2170384534-1.jpg-3.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 300 / 397;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/06_karta-serwis-i-pomoc.jpg" alt="Modyfikacja: Karta oferty #4 – Serwis i pomoc" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/06_karta-serwis-i-pomoc.jpg" alt="Oryginał: Karta oferty #4 – Serwis i pomoc" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 06">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="01_originals/06_karta-serwis-i-pomoc.jpg" alt="Oryginał: Karta oferty #4 – Serwis i pomoc" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Oryginał (300×397 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 300 / 397;">
+                <img src="02_modified/jpg/06_karta-serwis-i-pomoc.jpg" alt="Modyfikacja: Karta oferty #4 – Serwis i pomoc" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:6%;top:5%;width:20%;height:15%;"><span>Ikona karty (lewy górny róg)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (864×1143 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 300×397 px (0.756)</span><span><strong>Eksport:</strong> 864×1143 px (0.756)</span><span><strong>Odchylenie proporcji:</strong> 0.02%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/06_karta-serwis-i-pomoc.png" download>PNG <small>1.23 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/06_karta-serwis-i-pomoc.jpg" download>JPG <small>238 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/06_karta-serwis-i-pomoc.webp" download>WebP <small>123 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/06_karta-serwis-i-pomoc.jpg" target="_blank" rel="noopener">Oryginał <small>224 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="06"
+            data-title="Karta oferty #4 – Serwis i pomoc"
+            data-orig="01_originals/06_karta-serwis-i-pomoc.jpg"
+            data-mod="02_modified/jpg/06_karta-serwis-i-pomoc.jpg"
+            data-ar="300 / 397"
+            data-ar-num="0.75567">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> Wzorcowa fotografia serwisowa: dojrzały europejski inżynier IT w granatowej koszuli, realistyczne wnętrze laptopa na macie ESD, włączony monitor diagnostyczny i regały w tle, 5 palców w obu dłoniach.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Zastąpiono brodacza w flanelowej koszuli dojrzałym inżynierem serwisu IT (~45 lat) w granatowej koszuli</li><li>Zamieniono surową deskę na profesjonalną matę antystatyczną ESD i realistyczne wnętrze laptopa biznesowego</li><li>Zastąpiono pustą czarną ścianę warsztatem serwisowym z włączonym monitorem diagnostycznym i sprzętem na regałach</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strona główna" data-id="07">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#07</span>
+          <div>
+            <h3>Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Konsultacja</span>
+              <code class="filename-code">dfefd9de-3bc0-4d01-ab47-d60c6a8615e0-1-scaled.jpeg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span><span class="page-chip">/kontakt/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 2560 / 1707;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/07_konsultacja-kontakt.jpg" alt="Modyfikacja: Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/07_konsultacja-kontakt.jpeg" alt="Oryginał: Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:25%;top:83%;width:60%;height:11%;"><span>Pigułka numeru telefonu (dół)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 07">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 2560 / 1707;">
+                <img src="01_originals/07_konsultacja-kontakt.jpeg" alt="Oryginał: Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:25%;top:83%;width:60%;height:11%;"><span>Pigułka numeru telefonu (dół)</span></div></div>
+              </div>
+              <figcaption>Oryginał (2560×1707 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 2560 / 1707;">
+                <img src="02_modified/jpg/07_konsultacja-kontakt.jpg" alt="Modyfikacja: Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:25%;top:83%;width:60%;height:11%;"><span>Pigułka numeru telefonu (dół)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (1248×832 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 2560×1707 px (1.500)</span><span><strong>Eksport:</strong> 1248×832 px (1.500)</span><span><strong>Odchylenie proporcji:</strong> 0.03%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/07_konsultacja-kontakt.png" download>PNG <small>1.09 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/07_konsultacja-kontakt.jpg" download>JPG <small>225 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/07_konsultacja-kontakt.webp" download>WebP <small>94 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/07_konsultacja-kontakt.jpeg" target="_blank" rel="noopener">Oryginał <small>303 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="07"
+            data-title="Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)"
+            data-orig="01_originals/07_konsultacja-kontakt.jpeg"
+            data-mod="02_modified/jpg/07_konsultacja-kontakt.jpg"
+            data-ar="2560 / 1707"
+            data-ar-num="1.49971">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — idealnie zachowane proporcje 3:2, bezpieczna strefa po lewej pod formularz i na dole pod pigułkę telefonu; pełna ergonomia (monitor, laptop na podstawce, klawiatura, mysz na podkładce), polska architektura za oknami i żyjące biuro.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Podniesiono wiarygodność postaci (specjalistka ~40 lat w granatowej marynarce i białej bluzce, naturalne skupienie)</li><li>Zbudowano wzorcowe stanowisko ergonomiczne (monitor na regulowanej podstawie, laptop na podstawce, osobna klawiatura, mysz na podkładce, uporządkowane kable)</li><li>Zastąpiono surową białą cegłę i czarną rurę nowoczesnym biurem z ciepłym drewnem, panelami akustycznymi, szklaną salą i zespołem w tle</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strony ogólne" data-id="08">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#08</span>
+          <div>
+            <h3>Hero podstrony Oferta – spotkanie zespołu</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">III – Rozmowa biznesowa</span>
+              <code class="filename-code">pexels-vlada-karpovich-7433848-2048x900.jpg.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1280 / 600;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/08_oferta-hero-spotkanie.jpg" alt="Modyfikacja: Hero podstrony Oferta – spotkanie zespołu" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/08_oferta-hero-spotkanie.jpg" alt="Oryginał: Hero podstrony Oferta – spotkanie zespołu" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 08">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1280 / 600;">
+                <img src="01_originals/08_oferta-hero-spotkanie.jpg" alt="Oryginał: Hero podstrony Oferta – spotkanie zespołu" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1280×600 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1280 / 600;">
+                <img src="02_modified/jpg/08_oferta-hero-spotkanie.jpg" alt="Modyfikacja: Hero podstrony Oferta – spotkanie zespołu" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1280×600 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1280×600 px (2.133)</span><span><strong>Eksport:</strong> 1280×600 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/08_oferta-hero-spotkanie.png" download>PNG <small>1.07 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/08_oferta-hero-spotkanie.jpg" download>JPG <small>230 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/08_oferta-hero-spotkanie.webp" download>WebP <small>122 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/08_oferta-hero-spotkanie.jpg" target="_blank" rel="noopener">Oryginał <small>456 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="08"
+            data-title="Hero podstrony Oferta – spotkanie zespołu"
+            data-orig="01_originals/08_oferta-hero-spotkanie.jpg"
+            data-mod="02_modified/jpg/08_oferta-hero-spotkanie.jpg"
+            data-ar="1280 / 600"
+            data-ar-num="2.13333">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — zachowany układ 5 menedżerów i charakter oryginału; usunięte obie filiżanki z kawą, dodany laptop na podstawce, ekran LED na drewniano-antracytowym słupie, roślinność i miejska panorama za oknami.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Usunięto obie białe filiżanki ze spodkami ze stołu konferencyjnego</li><li>Dodano laptop biznesowy na niskiej podstawce oraz uporządkowane dokumenty z wykresami</li><li>Zastąpiono surowy betonowy filar panelem z drewna i antracytu z ekranem LED oraz roślinnością</li><li>Zastąpiono prześwietlone białe okna realistyczną panoramą miasta i naturalnym światłem dziennym</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strony ogólne" data-id="09">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#09</span>
+          <div>
+            <h3>Hero podstrony O nas – rozmowa doradców</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">III – Rozmowa biznesowa</span>
+              <code class="filename-code">pexels-vlada-karpovich-7433825-2048x900.jpg.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/o-nas/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1280 / 600;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/09_o-nas-hero-rozmowa.jpg" alt="Modyfikacja: Hero podstrony O nas – rozmowa doradców" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/09_o-nas-hero-rozmowa.jpg" alt="Oryginał: Hero podstrony O nas – rozmowa doradców" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 09">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1280 / 600;">
+                <img src="01_originals/09_o-nas-hero-rozmowa.jpg" alt="Oryginał: Hero podstrony O nas – rozmowa doradców" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1280×600 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1280 / 600;">
+                <img src="02_modified/jpg/09_o-nas-hero-rozmowa.jpg" alt="Modyfikacja: Hero podstrony O nas – rozmowa doradców" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1280×600 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1280×600 px (2.133)</span><span><strong>Eksport:</strong> 1280×600 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/09_o-nas-hero-rozmowa.png" download>PNG <small>1021 KB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/09_o-nas-hero-rozmowa.jpg" download>JPG <small>200 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/09_o-nas-hero-rozmowa.webp" download>WebP <small>98 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/09_o-nas-hero-rozmowa.jpg" target="_blank" rel="noopener">Oryginał <small>770 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="09"
+            data-title="Hero podstrony O nas – rozmowa doradców"
+            data-orig="01_originals/09_o-nas-hero-rozmowa.jpg"
+            data-mod="02_modified/jpg/09_o-nas-hero-rozmowa.jpg"
+            data-ar="1280 / 600"
+            data-ar-num="2.13333">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — pełna metamorfoza: usunięto ciemny pomarańczowy loft, znak „WC”, kolczyk i T-shirt; wstawiono wiarygodnych europejskich doradców 38–46 lat w marynarkach, oba stanowiska w pełnej ergonomii (podstawki pod laptopy, monitory zewnętrzne, klawiatury, myszy na podkładkach) i jasne żywe biuro z zespołem.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Zastąpiono młodą parę w casualu dojrzałymi europejskimi doradcami IT (38–46 lat) w marynarkach i koszulach business casual</li><li>Zastąpiono dwa gołe laptopy pełnymi ergonomicznymi stanowiskami (laptopy na podstawkach, monitory zewnętrzne, osobne klawiatury, myszy w całości na podkładkach)</li><li>Usunięto ciemny loft z pomarańczowym światłem i tabliczką „WC”, wprowadzając jasne polskie biuro z przeszkloną salą, zielenią, panelami akustycznymi i 3 współpracownikami w tle</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strony ogólne" data-id="10">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#10</span>
+          <div>
+            <h3>Sekcja wartości podstrony O nas</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Praca przy stanowisku</span>
+              <code class="filename-code">Image-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/o-nas/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 630 / 619;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/10_o-nas-wartosci.jpg" alt="Modyfikacja: Sekcja wartości podstrony O nas" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/10_o-nas-wartosci.jpg" alt="Oryginał: Sekcja wartości podstrony O nas" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 10">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 630 / 619;">
+                <img src="01_originals/10_o-nas-wartosci.jpg" alt="Oryginał: Sekcja wartości podstrony O nas" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (630×619 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 630 / 619;">
+                <img src="02_modified/jpg/10_o-nas-wartosci.jpg" alt="Modyfikacja: Sekcja wartości podstrony O nas" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1024×1006 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 630×619 px (1.018)</span><span><strong>Eksport:</strong> 1024×1006 px (1.018)</span><span><strong>Odchylenie proporcji:</strong> 0.01%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/10_o-nas-wartosci.png" download>PNG <small>1.29 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/10_o-nas-wartosci.jpg" download>JPG <small>259 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/10_o-nas-wartosci.webp" download>WebP <small>133 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/10_o-nas-wartosci.jpg" target="_blank" rel="noopener">Oryginał <small>498 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="10"
+            data-title="Sekcja wartości podstrony O nas"
+            data-orig="01_originals/10_o-nas-wartosci.jpg"
+            data-mod="02_modified/jpg/10_o-nas-wartosci.jpg"
+            data-ar="630 / 619"
+            data-ar-num="1.01777">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — zachowane rysy twarzy i kadr, pełna transformacja z kanapy/dżinsów na ergonomiczne stanowisko z monitorem na wysokości wzroku, laptopem na podstawce, myszą na podkładce i bez przepalonej flary.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Przeniesiono postać z kanapy na ergonomiczne krzesło biurowe i drewniane biurko w wyprostowanej postawie</li><li>Zamieniono obcisłą bluzkę i dżinsy na żakiet w odcieniu taupe i jasną elegancką bluzkę</li><li>Dodano włączony monitor zewnętrzny na wysokości wzroku, laptop na aluminiowej podstawce, klawiaturę i mysz w całości na podkładce</li><li>Usunięto sztuczną flarę słoneczną i zastąpiono tło nowoczesnym biurem z pracowniczką, szklaną ścianą, panelami akustycznymi i roślinnością</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Strony ogólne" data-id="11">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#11</span>
+          <div>
+            <h3>Hero podstrony Finansowanie – urządzenia sieciowe</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Infrastruktura</span>
+              <code class="filename-code">finansowanie-serwerownia.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/finansowanie/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1280 / 600;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/11_finansowanie-serwerownia.jpg" alt="Modyfikacja: Hero podstrony Finansowanie – urządzenia sieciowe" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/11_finansowanie-serwerownia.jpg" alt="Oryginał: Hero podstrony Finansowanie – urządzenia sieciowe" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 11">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1280 / 600;">
+                <img src="01_originals/11_finansowanie-serwerownia.jpg" alt="Oryginał: Hero podstrony Finansowanie – urządzenia sieciowe" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1280×600 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1280 / 600;">
+                <img src="02_modified/jpg/11_finansowanie-serwerownia.jpg" alt="Modyfikacja: Hero podstrony Finansowanie – urządzenia sieciowe" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1280×600 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1280×600 px (2.133)</span><span><strong>Eksport:</strong> 1280×600 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/11_finansowanie-serwerownia.png" download>PNG <small>1.06 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/11_finansowanie-serwerownia.jpg" download>JPG <small>217 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/11_finansowanie-serwerownia.webp" download>WebP <small>114 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/11_finansowanie-serwerownia.jpg" target="_blank" rel="noopener">Oryginał <small>118 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="11"
+            data-title="Hero podstrony Finansowanie – urządzenia sieciowe"
+            data-orig="01_originals/11_finansowanie-serwerownia.jpg"
+            data-mod="02_modified/jpg/11_finansowanie-serwerownia.jpg"
+            data-ar="1280 / 600"
+            data-ar-num="2.13333">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — usunięto wbudowane białe zaokrąglone rogi z oryginału (pełny prostokątny kadr), uporządkowano okablowanie w spójnej palecie granat/grafit, a technika w T-shircie zmieniono na inżyniera IT w granatowej koszuli i ciemnych spodniach.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Usunięto wbudowane w oryginał białe zaokrąglone narożniki (czysty pełny kadr bez artefaktów UI)</li><li>Zastąpiono plątaninę jaskrawożółtych kabli i taśm uporządkowanym okablowaniem w spójnej palecie grafit/granat/antracyt</li><li>Zamieniono rozmytego technika w czarnym T-shircie na specjalistę IT w granatowej koszuli kołnierzykowej i spodniach wizytowych</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="12">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#12</span>
+          <div>
+            <h3>Audyt IT (Hero) / Case study (Hero + Follow Legal)</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">III – Rozmowa biznesowa (wysoki kąt)</span>
+              <code class="filename-code">kanardi-audyt-it-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/audyt-it-dla-firm/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/follow-legal/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1832 / 859;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/12_kanardi-audyt-it-1.jpg" alt="Modyfikacja: Audyt IT (Hero) / Case study (Hero + Follow Legal)" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/12_kanardi-audyt-it-1.jpg" alt="Oryginał: Audyt IT (Hero) / Case study (Hero + Follow Legal)" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 12">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="01_originals/12_kanardi-audyt-it-1.jpg" alt="Oryginał: Audyt IT (Hero) / Case study (Hero + Follow Legal)" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1832×859 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="02_modified/jpg/12_kanardi-audyt-it-1.jpg" alt="Modyfikacja: Audyt IT (Hero) / Case study (Hero + Follow Legal)" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×630 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1832×859 px (2.133)</span><span><strong>Eksport:</strong> 1344×630 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.06%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/12_kanardi-audyt-it-1.png" download>PNG <small>1.25 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/12_kanardi-audyt-it-1.jpg" download>JPG <small>280 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/12_kanardi-audyt-it-1.webp" download>WebP <small>164 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/12_kanardi-audyt-it-1.jpg" target="_blank" rel="noopener">Oryginał <small>235 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="12"
+            data-title="Audyt IT (Hero) / Case study (Hero + Follow Legal)"
+            data-orig="01_originals/12_kanardi-audyt-it-1.jpg"
+            data-mod="02_modified/jpg/12_kanardi-audyt-it-1.jpg"
+            data-ar="1832 / 859"
+            data-ar-num="2.13271">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — zachowany wysoki kąt z antresoli, ciepłe drewno i dojrzali rozmówcy; usunięto kubek kawy i szklankę z wodą, dodano podstawkę pod laptopa, osobną klawiaturę, mysz na podkładce, ergonomiczne krzesła oraz kolegę pracującego w szklanym biurze w tle.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Usunięto kubek kawy po lewej i szklankę z wodą przy laptopie po prawej</li><li>Rozbudowano stanowisko o aluminiową podstawkę pod laptopa, osobną klawiaturę, mysz w całości na podkładce oraz ergonomiczne krzesła z podłokietnikami</li><li>Zamieniono luźny kardigan kobiety na dopasowany antracytowy żakiet z jasną bluzką</li><li>Wzbogacono tło o segregatory na komodzie, panele akustyczne i aktywnego pracownika przy monitorze za przeszkloną ścianą</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="13">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#13</span>
+          <div>
+            <h3>Audyt IT – sekcja korzyści i karta oferty</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Audyt serwerowni</span>
+              <code class="filename-code">kanardi-audyt-it-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/audyt-it-dla-firm/</span><span class="page-chip">/oferta/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1254 / 1254;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/13_kanardi-audyt-it-2.jpg" alt="Modyfikacja: Audyt IT – sekcja korzyści i karta oferty" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/13_kanardi-audyt-it-2.jpg" alt="Oryginał: Audyt IT – sekcja korzyści i karta oferty" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 13">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="01_originals/13_kanardi-audyt-it-2.jpg" alt="Oryginał: Audyt IT – sekcja korzyści i karta oferty" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1254×1254 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="02_modified/jpg/13_kanardi-audyt-it-2.jpg" alt="Modyfikacja: Audyt IT – sekcja korzyści i karta oferty" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1024×1024 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1254×1254 px (1.000)</span><span><strong>Eksport:</strong> 1024×1024 px (1.000)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/13_kanardi-audyt-it-2.png" download>PNG <small>1.41 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/13_kanardi-audyt-it-2.jpg" download>JPG <small>294 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/13_kanardi-audyt-it-2.webp" download>WebP <small>164 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/13_kanardi-audyt-it-2.jpg" target="_blank" rel="noopener">Oryginał <small>199 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="13"
+            data-title="Audyt IT – sekcja korzyści i karta oferty"
+            data-orig="01_originals/13_kanardi-audyt-it-2.jpg"
+            data-mod="02_modified/jpg/13_kanardi-audyt-it-2.jpg"
+            data-ar="1254 / 1254"
+            data-ar-num="1.00000">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — zachowano twarz i autentyczność dojrzałego specjalisty IT (~50 lat), podniesiono dress code (granatowy sweter na białej koszuli, eleganckie spodnie grafitowe bez smyczy) i zastąpiono surową piwniczną ścianę nowoczesną serwerownią z korytkami kablowymi.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Zastąpiono odrapaną białą ścianę gospodarczą z puszkami nowoczesną alejką serwerowni z szafami rack i korytkami kablowymi</li><li>Dopracowano dress code: granatowy sweter w serek na białej koszuli kołnierzykowej i grafitowe spodnie (usunięto smycz)</li><li>Ujednolicono naturalną, neutralną tonację z resztą sesji przy zachowaniu anatomii dłoni i rysów twarzy</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="14">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#14</span>
+          <div>
+            <h3>Dobór sprzętu komputerowego (Hero) / Case study Fabrity</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Dobór sprzętu / CAD</span>
+              <code class="filename-code">kanardi-dobor-sprzetu-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/dobor-sprzetu-komputerowego/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/fabrity/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1832 / 859;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/14_kanardi-dobor-sprzetu-1.jpg" alt="Modyfikacja: Dobór sprzętu komputerowego (Hero) / Case study Fabrity" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/14_kanardi-dobor-sprzetu-1.jpg" alt="Oryginał: Dobór sprzętu komputerowego (Hero) / Case study Fabrity" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 14">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="01_originals/14_kanardi-dobor-sprzetu-1.jpg" alt="Oryginał: Dobór sprzętu komputerowego (Hero) / Case study Fabrity" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1832×859 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="02_modified/jpg/14_kanardi-dobor-sprzetu-1.jpg" alt="Modyfikacja: Dobór sprzętu komputerowego (Hero) / Case study Fabrity" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×630 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1832×859 px (2.133)</span><span><strong>Eksport:</strong> 1344×630 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.06%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/14_kanardi-dobor-sprzetu-1.png" download>PNG <small>1.10 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/14_kanardi-dobor-sprzetu-1.jpg" download>JPG <small>238 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/14_kanardi-dobor-sprzetu-1.webp" download>WebP <small>132 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/14_kanardi-dobor-sprzetu-1.jpg" target="_blank" rel="noopener">Oryginał <small>192 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="14"
+            data-title="Dobór sprzętu komputerowego (Hero) / Case study Fabrity"
+            data-orig="01_originals/14_kanardi-dobor-sprzetu-1.jpg"
+            data-mod="02_modified/jpg/14_kanardi-dobor-sprzetu-1.jpg"
+            data-ar="1832 / 859"
+            data-ar-num="2.13271">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — europejski specjalista w jasnoniebieskiej koszuli przy monitorze z modelem 3D CAD, usunięty czarny kubek i zwinięty kabel, mysz na podkładce, a surowa sklejka OSB zastąpiona eleganckimi lamelami dębowymi, panelami akustycznymi i żywym biurem z zespołem.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Dostosowano postać po lewej do briefu (europejski specjalista ok. 42 lat w jasnoniebieskiej koszuli kołnierzykowej)</li><li>Usunięto czarny kubek z kawą oraz luzem zwinięty czarny kabel z biurka</li><li>Zastąpiono ścianki z surowej sklejki eleganckimi drewnianymi lamelami, panelami akustycznymi, przeszkloną salą i pracownikami w tle</li><li>Zachowano ostry projekt 3D CAD na monitorze, ergonomiczne krzesła i mysz na ciemnej podkładce</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="15">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#15</span>
+          <div>
+            <h3>Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">IV – Opinia klienta</span>
+              <code class="filename-code">kanardi-dobor-sprzetu-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/</span><span class="page-chip">/oferta/</span><span class="page-chip">/oferta/dobor-sprzetu-komputerowego/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/killargo/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1254 / 1254;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/15_kanardi-dobor-sprzetu-2.jpg" alt="Modyfikacja: Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/15_kanardi-dobor-sprzetu-2.jpg" alt="Oryginał: Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo" loading="lazy">
+              </div>
+              <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:5%;top:60%;width:90%;height:34%;"><span>Biała karta opinii klienta na / (dolna 1/3)</span></div></div>
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 15">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="01_originals/15_kanardi-dobor-sprzetu-2.jpg" alt="Oryginał: Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:5%;top:60%;width:90%;height:34%;"><span>Biała karta opinii klienta na / (dolna 1/3)</span></div></div>
+              </div>
+              <figcaption>Oryginał (1254×1254 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="02_modified/jpg/15_kanardi-dobor-sprzetu-2.jpg" alt="Modyfikacja: Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo" loading="lazy">
+                <div class="ui-zones-layer" aria-hidden="true"><div class="ui-zone" style="left:5%;top:60%;width:90%;height:34%;"><span>Biała karta opinii klienta na / (dolna 1/3)</span></div></div>
+              </div>
+              <figcaption>Modyfikacja Kanardi (1024×1024 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1254×1254 px (1.000)</span><span><strong>Eksport:</strong> 1024×1024 px (1.000)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/15_kanardi-dobor-sprzetu-2.png" download>PNG <small>1.18 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/15_kanardi-dobor-sprzetu-2.jpg" download>JPG <small>246 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/15_kanardi-dobor-sprzetu-2.webp" download>WebP <small>110 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/15_kanardi-dobor-sprzetu-2.jpg" target="_blank" rel="noopener">Oryginał <small>152 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="15"
+            data-title="Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo"
+            data-orig="01_originals/15_kanardi-dobor-sprzetu-2.jpg"
+            data-mod="02_modified/jpg/15_kanardi-dobor-sprzetu-2.jpg"
+            data-ar="1254 / 1254"
+            data-ar-num="1.00000">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — wzorcowy Archetyp IV (Opinia klienta): mała głębia ostrości, wyraźny profil europejskiej menedżerki ~42 lat, zachowana strefa dolna pod kartę cytatu, pełna ergonomia i 3 naturalnie rozmytych współpracowników w tle.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Dostosowano postać do briefu (europejska menedżerka ~42 lat, jasna karnacja, naturalna faktura skóry, antracytowy żakiet i biała bluzka)</li><li>Rozbudowano stanowisko z samego laptopa do pełnego zestawu (monitor zewnętrzny na podstawie, laptop na aluminiowej podstawce, osobna klawiatura, mysz na podkładce, krzesło ergonomiczne)</li><li>Zachowano małą głębię ostrości, naturalne dzienne światło z lewej i realistycznie rozmyte biuro z 3 pracownikami w tle</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="16">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#16</span>
+          <div>
+            <h3>Instalacja i konfiguracja IT (Hero) / Case study Pasibus</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Serwerownia / Sieć</span>
+              <code class="filename-code">kanardi-instalacja-konfiguracja-it-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/instalacja-i-konfiguracja-sprzetu-it/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/pasibus/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1832 / 859;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/16_kanardi-instalacja-konfiguracja-it-1.jpg" alt="Modyfikacja: Instalacja i konfiguracja IT (Hero) / Case study Pasibus" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/16_kanardi-instalacja-konfiguracja-it-1.jpg" alt="Oryginał: Instalacja i konfiguracja IT (Hero) / Case study Pasibus" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 16">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="01_originals/16_kanardi-instalacja-konfiguracja-it-1.jpg" alt="Oryginał: Instalacja i konfiguracja IT (Hero) / Case study Pasibus" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1832×859 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="02_modified/jpg/16_kanardi-instalacja-konfiguracja-it-1.jpg" alt="Modyfikacja: Instalacja i konfiguracja IT (Hero) / Case study Pasibus" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×630 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1832×859 px (2.133)</span><span><strong>Eksport:</strong> 1344×630 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.06%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/16_kanardi-instalacja-konfiguracja-it-1.png" download>PNG <small>1.11 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/16_kanardi-instalacja-konfiguracja-it-1.jpg" download>JPG <small>247 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/16_kanardi-instalacja-konfiguracja-it-1.webp" download>WebP <small>140 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/16_kanardi-instalacja-konfiguracja-it-1.jpg" target="_blank" rel="noopener">Oryginał <small>209 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="16"
+            data-title="Instalacja i konfiguracja IT (Hero) / Case study Pasibus"
+            data-orig="01_originals/16_kanardi-instalacja-konfiguracja-it-1.jpg"
+            data-mod="02_modified/jpg/16_kanardi-instalacja-konfiguracja-it-1.jpg"
+            data-ar="1832 / 859"
+            data-ar-num="2.13271">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — jaskrawożółta plątanina zastąpiona spójnym okablowaniem w kolorach granat/grafit z opaskami rzepowymi, usunięte kartony z tła, a technik w T-shircie zamieniony na europejskiego specjalistę IT w granatowej koszuli przy wózku technicznym.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Uporządkowano i spięto rzepami okablowanie w szafie sieciowej w stonowanej palecie granatowo-grafitowej (usunięto jaskrawą żółć)</li><li>Zastąpiono postać w T-shircie europejskim inżynierem IT (~42 lat) w granatowej koszuli kołnierzykowej i spodniach grafitowych</li><li>Usunięto kartony i puste krzesło z lewego tła, zastępując je nowoczesną alejką z szafami serwerowymi i korytkami kablowymi</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="17">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#17</span>
+          <div>
+            <h3>Instalacja i konfiguracja IT (korzyści) / Case study Koksztys</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Stanowisko ze stacją dokującą</span>
+              <code class="filename-code">kanardi-instalacja-konfiguracja-it-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/instalacja-i-konfiguracja-sprzetu-it/</span><span class="page-chip">/oferta/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/koksztys/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1254 / 1254;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/17_kanardi-instalacja-konfiguracja-it-2.jpg" alt="Modyfikacja: Instalacja i konfiguracja IT (korzyści) / Case study Koksztys" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/17_kanardi-instalacja-konfiguracja-it-2.jpg" alt="Oryginał: Instalacja i konfiguracja IT (korzyści) / Case study Koksztys" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 17">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="01_originals/17_kanardi-instalacja-konfiguracja-it-2.jpg" alt="Oryginał: Instalacja i konfiguracja IT (korzyści) / Case study Koksztys" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1254×1254 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="02_modified/jpg/17_kanardi-instalacja-konfiguracja-it-2.jpg" alt="Modyfikacja: Instalacja i konfiguracja IT (korzyści) / Case study Koksztys" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1024×1024 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1254×1254 px (1.000)</span><span><strong>Eksport:</strong> 1024×1024 px (1.000)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/17_kanardi-instalacja-konfiguracja-it-2.png" download>PNG <small>1.31 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/17_kanardi-instalacja-konfiguracja-it-2.jpg" download>JPG <small>277 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/17_kanardi-instalacja-konfiguracja-it-2.webp" download>WebP <small>149 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/17_kanardi-instalacja-konfiguracja-it-2.jpg" target="_blank" rel="noopener">Oryginał <small>172 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="17"
+            data-title="Instalacja i konfiguracja IT (korzyści) / Case study Koksztys"
+            data-orig="01_originals/17_kanardi-instalacja-konfiguracja-it-2.jpg"
+            data-mod="02_modified/jpg/17_kanardi-instalacja-konfiguracja-it-2.jpg"
+            data-ar="1254 / 1254"
+            data-ar-num="1.00000">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — usunięta biała butelka/termos i bałagan kabli, koszula dżinsowa zamieniona na granatowy żakiet, oba ekrany (monitor i laptop na podstawce) włączone z realistyczną treścią, czysta stacja dokująca USB-C oraz jasne żywe polskie biuro w tle.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Usunięto białą butelkę/termos oraz splątane kable spod podstawy monitora</li><li>Włączono monitor zewnętrzny i laptop na aluminiowej podstawce z realistycznym interfejsem biurowym, połączone elegancką stacją USB-C</li><li>Dodano osobną klawiaturę bezprzewodową i mysz w całości na filcowej podkładce</li><li>Zamieniono koszulę dżinsową na granatowy żakiet biznesowy i zastąpiono szarą ściankę jasnym biurem z zespołem i widokiem miejskim</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="18">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#18</span>
+          <div>
+            <h3>Serwis sprzętu IT (Hero) / Case study Tarczyński</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Pracownia serwisowa</span>
+              <code class="filename-code">kanardi-serwis-sprzetu-it-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/serwis-sprzetu-it/</span><span class="page-chip">/oferta/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/tarczynski/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1831 / 859;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/18_kanardi-serwis-sprzetu-it-1.jpg" alt="Modyfikacja: Serwis sprzętu IT (Hero) / Case study Tarczyński" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/18_kanardi-serwis-sprzetu-it-1.jpg" alt="Oryginał: Serwis sprzętu IT (Hero) / Case study Tarczyński" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 18">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1831 / 859;">
+                <img src="01_originals/18_kanardi-serwis-sprzetu-it-1.jpg" alt="Oryginał: Serwis sprzętu IT (Hero) / Case study Tarczyński" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1831×859 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1831 / 859;">
+                <img src="02_modified/jpg/18_kanardi-serwis-sprzetu-it-1.jpg" alt="Modyfikacja: Serwis sprzętu IT (Hero) / Case study Tarczyński" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×631 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1831×859 px (2.132)</span><span><strong>Eksport:</strong> 1344×631 px (2.130)</span><span><strong>Odchylenie proporcji:</strong> 0.16%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/18_kanardi-serwis-sprzetu-it-1.png" download>PNG <small>1.14 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/18_kanardi-serwis-sprzetu-it-1.jpg" download>JPG <small>265 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/18_kanardi-serwis-sprzetu-it-1.webp" download>WebP <small>145 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/18_kanardi-serwis-sprzetu-it-1.jpg" target="_blank" rel="noopener">Oryginał <small>211 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="18"
+            data-title="Serwis sprzętu IT (Hero) / Case study Tarczyński"
+            data-orig="01_originals/18_kanardi-serwis-sprzetu-it-1.jpg"
+            data-mod="02_modified/jpg/18_kanardi-serwis-sprzetu-it-1.jpg"
+            data-ar="1831 / 859"
+            data-ar-num="2.13155">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — zachowano realizm doświadczonego serwisanta i otwartego PC na macie ESD, włączono wygaszony monitor diagnostyczny po lewej, ujednolicono naturalną kolorystykę dzienną i stonowano pojemniki na górnych półkach.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Włączono monitor w lewym tle, wyświetlając realistyczny panel diagnostyczny</li><li>Ujednolicono oświetlenie do naturalnego neutralnego światła dziennego spójnego z całą sesją</li><li>Stonowano górne niebieskie kuwety serwisowe na grafitowo-antracytowe i dopracowano granatową koszulkę polo</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="19">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#19</span>
+          <div>
+            <h3>Serwis sprzętu IT – sekcja korzyści</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Montaż serwerowy</span>
+              <code class="filename-code">kanardi-serwis-sprzetu-it-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/serwis-sprzetu-it/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1254 / 1254;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/19_kanardi-serwis-sprzetu-it-2.jpg" alt="Modyfikacja: Serwis sprzętu IT – sekcja korzyści" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/19_kanardi-serwis-sprzetu-it-2.jpg" alt="Oryginał: Serwis sprzętu IT – sekcja korzyści" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 19">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="01_originals/19_kanardi-serwis-sprzetu-it-2.jpg" alt="Oryginał: Serwis sprzętu IT – sekcja korzyści" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1254×1254 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="02_modified/jpg/19_kanardi-serwis-sprzetu-it-2.jpg" alt="Modyfikacja: Serwis sprzętu IT – sekcja korzyści" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1024×1024 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1254×1254 px (1.000)</span><span><strong>Eksport:</strong> 1024×1024 px (1.000)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/19_kanardi-serwis-sprzetu-it-2.png" download>PNG <small>1.42 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/19_kanardi-serwis-sprzetu-it-2.jpg" download>JPG <small>305 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/19_kanardi-serwis-sprzetu-it-2.webp" download>WebP <small>177 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/19_kanardi-serwis-sprzetu-it-2.jpg" target="_blank" rel="noopener">Oryginał <small>218 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="19"
+            data-title="Serwis sprzętu IT – sekcja korzyści"
+            data-orig="01_originals/19_kanardi-serwis-sprzetu-it-2.jpg"
+            data-mod="02_modified/jpg/19_kanardi-serwis-sprzetu-it-2.jpg"
+            data-ar="1254 / 1254"
+            data-ar-num="1.00000">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — casualową bluzkę zmieniono na elegancką granatową koszulę kołnierzykową i grafitowe spodnie z paskiem, a pustą beżową ścianę zastąpiono nowoczesną serwerownią z szafami rack i korytkami kablowymi.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Zamieniono casualową koszulkę z długim rękawem na dopasowaną granatową koszulę kołnierzykową i eleganckie grafitowe spodnie</li><li>Zastąpiono pustą beżową ścianę nowoczesną alejką serwerowni z rzędem szaf rack i korytkami kablowymi</li><li>Zachowano realistyczne dłonie, perforowany panel serwerowy i neutralną kolorystykę sesji</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="20">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#20</span>
+          <div>
+            <h3>Wdrożenia Microsoft 365 (Hero)</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Praca przy monitorze</span>
+              <code class="filename-code">kanardi-wdrozenie-microsoft-365-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/wdrozenia-microsoft-365/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1832 / 859;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/20_kanardi-wdrozenie-microsoft-365-1.jpg" alt="Modyfikacja: Wdrożenia Microsoft 365 (Hero)" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/20_kanardi-wdrozenie-microsoft-365-1.jpg" alt="Oryginał: Wdrożenia Microsoft 365 (Hero)" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 20">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="01_originals/20_kanardi-wdrozenie-microsoft-365-1.jpg" alt="Oryginał: Wdrożenia Microsoft 365 (Hero)" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1832×859 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="02_modified/jpg/20_kanardi-wdrozenie-microsoft-365-1.jpg" alt="Modyfikacja: Wdrożenia Microsoft 365 (Hero)" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×630 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1832×859 px (2.133)</span><span><strong>Eksport:</strong> 1344×630 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.06%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/20_kanardi-wdrozenie-microsoft-365-1.png" download>PNG <small>977 KB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/20_kanardi-wdrozenie-microsoft-365-1.jpg" download>JPG <small>190 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/20_kanardi-wdrozenie-microsoft-365-1.webp" download>WebP <small>89 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/20_kanardi-wdrozenie-microsoft-365-1.jpg" target="_blank" rel="noopener">Oryginał <small>144 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="20"
+            data-title="Wdrożenia Microsoft 365 (Hero)"
+            data-orig="01_originals/20_kanardi-wdrozenie-microsoft-365-1.jpg"
+            data-mod="02_modified/jpg/20_kanardi-wdrozenie-microsoft-365-1.jpg"
+            data-ar="1832 / 859"
+            data-ar-num="2.13271">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — usunięto czarny kubek, srebrny termos i zwisające kable spod monitora, dodano laptop na aluminiowej podstawce, mysz na podkładce oraz ciepłe drewno, przeszkloną salę i 2 aktywnych współpracowników w tle.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Usunięto czarny kubek z kawą, metalowy termos z pierwszego planu oraz zwisające kable za ramieniem monitora</li><li>Rozbudowano ergonomię stanowiska o laptop na aluminiowej podstawce, osobną klawiaturę i mysz w całości na podkładce</li><li>Wypełniono tło dębową zabudową, przeszkloną salą konferencyjną, roślinnością i dwoma pracownikami przy włączonych monitorach</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="21">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#21</span>
+          <div>
+            <h3>Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Biuro – Wideorozmowa M365</span>
+              <code class="filename-code">kanardi-wdrozenie-microsoft-365-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/wdrozenia-microsoft-365/</span><span class="page-chip">/oferta/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1254 / 1254;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/21_kanardi-wdrozenie-microsoft-365-2.jpg" alt="Modyfikacja: Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/21_kanardi-wdrozenie-microsoft-365-2.jpg" alt="Oryginał: Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 21">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="01_originals/21_kanardi-wdrozenie-microsoft-365-2.jpg" alt="Oryginał: Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1254×1254 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1254 / 1254;">
+                <img src="02_modified/jpg/21_kanardi-wdrozenie-microsoft-365-2.jpg" alt="Modyfikacja: Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1024×1024 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1254×1254 px (1.000)</span><span><strong>Eksport:</strong> 1024×1024 px (1.000)</span><span><strong>Odchylenie proporcji:</strong> 0.00%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/21_kanardi-wdrozenie-microsoft-365-2.png" download>PNG <small>1.38 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/21_kanardi-wdrozenie-microsoft-365-2.jpg" download>JPG <small>304 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/21_kanardi-wdrozenie-microsoft-365-2.webp" download>WebP <small>161 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/21_kanardi-wdrozenie-microsoft-365-2.jpg" target="_blank" rel="noopener">Oryginał <small>195 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="21"
+            data-title="Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty"
+            data-orig="01_originals/21_kanardi-wdrozenie-microsoft-365-2.jpg"
+            data-mod="02_modified/jpg/21_kanardi-wdrozenie-microsoft-365-2.jpg"
+            data-ar="1254 / 1254"
+            data-ar-num="1.00000">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — znakomita transformacja z domowego szklanego stołu z kubkiem i szklanką wody na nowoczesne biuro z dębowym biurkiem, monitorem zewnętrznym z realistyczną wideokonferencją Teams, laptopem na podstawce, klawiaturą/myszą na podkładce i zespołem w tle.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (4)</summary>
+          <ul><li>Usunięto kubek i szklankę z wodą oraz zamieniono domowy szklany stolik i półki ze zdjęciami na profesjonalne biuro</li><li>Dodano monitor zewnętrzny na regulowanej podstawie z realistyczną wideokonferencją Microsoft Teams (3 europejskich rozmówców)</li><li>Ustawiono laptopa na aluminiowej podstawce z osobną klawiaturą i myszą w całości na ciemnej podkładce oraz ergonomicznym krzesłem</li><li>Wypełniono tło przeszkloną salą, zielenią, regałami z dokumentacją i naturalnie rozmytymi pracownikami</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="completed" data-group="Oferta i Case Studies" data-id="22">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#22</span>
+          <div>
+            <h3>Zarządzanie sprzętem IT (Hero) / Case study Scania</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Magazyn sprzętu IT</span>
+              <code class="filename-code">kanardi-zarzadzanie-sprzetem-it-1.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzone QA</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/zarzadzanie-sprzetem-it/</span><span class="page-chip">/case-study/</span><span class="page-chip">/case-study/scania/</span></div>
+      
+        <div class="compare-stage" data-mode="slider">
+          <div class="slider-view">
+            <div class="ba-box" style="aspect-ratio: 1832 / 859;" data-pos="50">
+              <img class="ba-img ba-img--mod" src="02_modified/jpg/22_kanardi-zarzadzanie-sprzetem-it-1.jpg" alt="Modyfikacja: Zarządzanie sprzętem IT (Hero) / Case study Scania" loading="lazy">
+              <div class="ba-orig-clip">
+                <img class="ba-img ba-img--orig" src="01_originals/22_kanardi-zarzadzanie-sprzetem-it-1.jpg" alt="Oryginał: Zarządzanie sprzętem IT (Hero) / Case study Scania" loading="lazy">
+              </div>
+              
+              <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+              <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+              <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+              <input class="ba-range" type="range" min="0" max="100" value="50"
+                     aria-label="Porównanie oryginału i modyfikacji dla zdjęcia 22">
+            </div>
+          </div>
+          <div class="side-view">
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="01_originals/22_kanardi-zarzadzanie-sprzetem-it-1.jpg" alt="Oryginał: Zarządzanie sprzętem IT (Hero) / Case study Scania" loading="lazy">
+                
+              </div>
+              <figcaption>Oryginał (1832×859 px)</figcaption>
+            </figure>
+            <figure class="side-pane">
+              <div class="side-frame" style="aspect-ratio: 1832 / 859;">
+                <img src="02_modified/jpg/22_kanardi-zarzadzanie-sprzetem-it-1.jpg" alt="Modyfikacja: Zarządzanie sprzętem IT (Hero) / Case study Scania" loading="lazy">
+                
+              </div>
+              <figcaption>Modyfikacja Kanardi (1344×630 px)</figcaption>
+            </figure>
+          </div>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Oryginał:</strong> 1832×859 px (2.133)</span><span><strong>Eksport:</strong> 1344×630 px (2.133)</span><span><strong>Odchylenie proporcji:</strong> 0.06%</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/22_kanardi-zarzadzanie-sprzetem-it-1.png" download>PNG <small>1.02 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/22_kanardi-zarzadzanie-sprzetem-it-1.jpg" download>JPG <small>221 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/22_kanardi-zarzadzanie-sprzetem-it-1.webp" download>WebP <small>108 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/22_kanardi-zarzadzanie-sprzetem-it-1.jpg" target="_blank" rel="noopener">Oryginał <small>188 KB</small></a>
+          <button type="button" class="dl-btn dl-btn--dark js-open-lightbox"
+            data-id="22"
+            data-title="Zarządzanie sprzętem IT (Hero) / Case study Scania"
+            data-orig="01_originals/22_kanardi-zarzadzanie-sprzetem-it-1.jpg"
+            data-mod="02_modified/jpg/22_kanardi-zarzadzanie-sprzetem-it-1.jpg"
+            data-ar="1832 / 859"
+            data-ar-num="2.13271">
+            Powiększ porównanie
+          </button>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Notatka QA:</strong> 10/10 — rozpiętą koszulę z szarym T-shirtem zamieniono na elegancką zapiętą granatową koszulę kołnierzykową, a puste biurko po lewej zamieniono na aktywne ergonomiczne stanowisko z włączonym monitorem, laptopem na podstawce i roślinnością.
+        </div>
+        <details class="changes-details">
+          <summary>Zakres wprowadzonych zmian (3)</summary>
+          <ul><li>Poprawiono dress code: zapięta granatowa koszula biznesowa zamiast rozpiętej koszuli wierzchniej na T-shircie</li><li>Przekształcono puste biurko w lewym tle w aktywne ergonomiczne stanowisko z włączonym monitorem, laptopem na podstawce, podkładką z klawiaturą/myszą i roślinnością</li><li>Zachowano realistyczną postać menedżera IT z tabletem i uporządkowane regały ze sprzętem</li></ul>
+        </details>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="approved_original" data-group="Oferta i Case Studies" data-id="23">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#23</span>
+          <div>
+            <h3>Zarządzanie sprzętem IT – sekcja korzyści i karta oferty</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Techniczne – Zbliżenie ewidencji</span>
+              <code class="filename-code">kanardi-zarzadzanie-sprzetem-it-2.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzony oryginał</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">/oferta/zarzadzanie-sprzetem-it/</span><span class="page-chip">/oferta/</span></div>
+      
+        <div class="approved-orig-stage">
+          <figure class="side-pane">
+            <div class="side-frame" style="aspect-ratio: 1254 / 1254; max-width: 720px; margin: 0 auto;">
+              <img src="01_originals/23_kanardi-zarzadzanie-sprzetem-it-2.jpg" alt="Zatwierdzony oryginał: Zarządzanie sprzętem IT – sekcja korzyści i karta oferty" loading="lazy">
+              
+            </div>
+            <figcaption>Oryginał zatwierdzony bez zmian (1254×1254 px)</figcaption>
+          </figure>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Wymiary:</strong> 1254×1254 px (1.000)</span><span><strong>Status:</strong> Zaakceptowane bez modyfikacji (eksport 3 formatów)</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/23_kanardi-zarzadzanie-sprzetem-it-2.png" download>PNG <small>1.26 MB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/23_kanardi-zarzadzanie-sprzetem-it-2.jpg" download>JPG <small>233 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/23_kanardi-zarzadzanie-sprzetem-it-2.webp" download>WebP <small>140 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/23_kanardi-zarzadzanie-sprzetem-it-2.jpg" target="_blank" rel="noopener">Oryginał <small>166 KB</small></a>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Status:</strong> Zatwierdzony oryginał — zaakceptowany przez klienta bez dalszych modyfikacji (wyeksportowany również do PNG, JPG i WebP).
+        </div>
+        
+    </article>
+    
+
+    <article class="photo-card" data-status="approved_original" data-group="Dodatkowe" data-id="25">
+      <header class="card-head">
+        <div class="card-title-wrap">
+          <span class="photo-id">#25</span>
+          <div>
+            <h3>Grafika Open Graph (og:image)</h3>
+            <div class="card-sub">
+              <span class="archetype-tag">Meta Open Graph</span>
+              <code class="filename-code">kanardi-og.jpg</code>
+            </div>
+          </div>
+        </div>
+        <span class="status-badge badge-ok">Zatwierdzony oryginał</span>
+      </header>
+      <div class="pages-row"><span class="pages-lbl">Podstrony:</span> <span class="page-chip">meta og:image (8 stron)</span></div>
+      
+        <div class="approved-orig-stage">
+          <figure class="side-pane">
+            <div class="side-frame" style="aspect-ratio: 1200 / 630; max-width: 720px; margin: 0 auto;">
+              <img src="01_originals/25_kanardi-og.jpg" alt="Zatwierdzony oryginał: Grafika Open Graph (og:image)" loading="lazy">
+              
+            </div>
+            <figcaption>Oryginał zatwierdzony bez zmian (1200×630 px)</figcaption>
+          </figure>
+        </div>
+        
+      <div class="dims-bar"><span><strong>Wymiary:</strong> 1200×630 px (1.905)</span><span><strong>Status:</strong> Zaakceptowane bez modyfikacji (eksport 3 formatów)</span></div>
+      
+        <div class="downloads">
+          <span class="dl-label">Pobierz / otwórz:</span>
+          <a class="dl-btn" href="02_modified/png/25_kanardi-og.png" download>PNG <small>587 KB</small></a>
+          <a class="dl-btn" href="02_modified/jpg/25_kanardi-og.jpg" download>JPG <small>127 KB</small></a>
+          <a class="dl-btn dl-btn--accent" href="02_modified/webp/25_kanardi-og.webp" download>WebP <small>58 KB</small></a>
+          <a class="dl-btn dl-btn--ghost" href="01_originals/25_kanardi-og.jpg" target="_blank" rel="noopener">Oryginał <small>82 KB</small></a>
+        </div>
+        
+      
+        <div class="qa-box qa-box--pass">
+          <strong>Status:</strong> Zatwierdzony oryginał (grafika Open Graph og:image) — zaakceptowany przez klienta bez dalszych modyfikacji (wyeksportowany również do PNG, JPG i WebP).
+        </div>
+        
+    </article>
+    
+    </section>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lb-head">
+      <h1 id="lightboxTitle">Porównanie</h1>
+      <form method="dialog">
+        <button type="submit" class="lb-close" autofocus>Zamknij (Esc)</button>
+      </form>
+    </div>
+    <div class="lb-body">
+      <div class="ba-box" id="lbBox" style="--pos: 50%;">
+        <img class="ba-img ba-img--mod" id="lbMod" src="" alt="">
+        <div class="ba-orig-clip">
+          <img class="ba-img ba-img--orig" id="lbOrig" src="" alt="">
+        </div>
+        <div class="ba-divider" aria-hidden="true"><div class="ba-handle">⇄</div></div>
+        <span class="ba-tag ba-tag--left">ORYGINAŁ</span>
+        <span class="ba-tag ba-tag--right">MODYFIKACJA KANARDI</span>
+        <input class="ba-range" id="lbRange" type="range" min="0" max="100" value="50" aria-label="Suwak porównania w powiększeniu">
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // Before/After range bindings
+    function bindSlider(box) {
+      const range = box.querySelector('.ba-range');
+      if (!range) return;
+      const update = () => box.style.setProperty('--pos', range.value + '%');
+      range.addEventListener('input', update);
+      update();
+    }
+    document.querySelectorAll('.ba-box').forEach(bindSlider);
+
+    // Filter pills
+    const filterBtns = document.querySelectorAll('.js-filter');
+    const cards = document.querySelectorAll('.photo-card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.filter;
+        filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        cards.forEach(card => {
+          const show =
+            key === 'all' ||
+            card.dataset.status === key ||
+            card.dataset.group === key;
+          card.hidden = !show;
+        });
+      });
+    });
+
+    // View mode toggle (Slider vs Side-by-Side)
+    const viewBtns = document.querySelectorAll('.js-view');
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.view;
+        viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        document.body.classList.toggle('mode-side', mode === 'side');
+      });
+    });
+
+    // UI safe-zone preview overlay toggle
+    const uiToggle = document.getElementById('toggleUiZones');
+    uiToggle.addEventListener('change', () => {
+      document.body.classList.toggle('show-ui-zones', uiToggle.checked);
+    });
+
+    // Native <dialog> lightbox with closedby fallback for Safari
+    const dialog = document.getElementById('lightbox');
+    const lbTitle = document.getElementById('lightboxTitle');
+    const lbBox = document.getElementById('lbBox');
+    const lbOrig = document.getElementById('lbOrig');
+    const lbMod = document.getElementById('lbMod');
+    const lbRange = document.getElementById('lbRange');
+
+    document.querySelectorAll('.js-open-lightbox').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lbTitle.textContent = '#' + btn.dataset.id + ' — ' + btn.dataset.title;
+        lbOrig.src = btn.dataset.orig;
+        lbOrig.alt = 'Oryginał: ' + btn.dataset.title;
+        lbMod.src = btn.dataset.mod;
+        lbMod.alt = 'Modyfikacja: ' + btn.dataset.title;
+        lbBox.style.aspectRatio = btn.dataset.ar;
+        lbBox.style.setProperty('--ar-num', btn.dataset.arNum || '1.5');
+        lbRange.value = 50;
+        lbBox.style.setProperty('--pos', '50%');
+        dialog.showModal();
+      });
+    });
+
+    // Fallback for browsers without native dialog closedby support (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+      });
+    }
+  </script>
+</body>
+</html>
