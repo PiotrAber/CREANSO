@@ -1,0 +1,1278 @@
+{
+  "site": "https://kanardi.dwgdesign.pl/",
+  "photos": [
+    {
+      "id": "01",
+      "slug": "kanardi-hero-home",
+      "filename": "kanardi-hero-home.jpg",
+      "group": "Strona główna",
+      "archetype": "III – Rozmowa biznesowa",
+      "title": "Hero strony głównej – rozmowa biznesowa",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/kanardi-hero-home.jpg",
+      "pages": [
+        "/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/kanardi-hero-home.jpg",
+      "original_local": "01_originals/01_kanardi-hero-home.jpg",
+      "orig_width": 2560,
+      "orig_height": 960,
+      "orig_aspect": 2.66667,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 288450,
+      "status": "completed",
+      "qa_status": "polish_queued",
+      "qa_note": "Świetny fotoreportaż, ergonomia i tło; do drobnego retuszu po resecie limitu: mały kubek papierowy na dalszym biurku w tle oraz krótka końcówka kabla przy podstawce laptopa.",
+      "changes": [
+        "Zastąpiono młodą parę w casualu (flanela/żółty T-shirt) specjalistami 38–46 lat w marynarkach i koszulach business casual",
+        "Usunięto oba białe kubki z pierwszego planu oraz domowy sosnowy regał z drewnianym manekinem",
+        "Wprowadzono ergonomiczne krzesła biurowe, laptop na aluminiowej podstawce, zewnętrzny monitor z wykresem, klawiaturę i mysz w całości na podkładce",
+        "Wypełniono tło nowoczesnym polskim biurem (przeszklona sala, regały, roślinność, pracownicy, widok miejski za oknem)"
+      ],
+      "mod_width": 1344,
+      "mod_height": 504,
+      "mod_aspect": 2.66667,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/01_kanardi-hero-home.png",
+          "bytes": 924763
+        },
+        "jpg": {
+          "path": "02_modified/jpg/01_kanardi-hero-home.jpg",
+          "bytes": 198225
+        },
+        "webp": {
+          "path": "02_modified/webp/01_kanardi-hero-home.webp",
+          "bytes": 111194
+        }
+      }
+    },
+    {
+      "id": "02",
+      "slug": "bg_2",
+      "filename": "bg_2.png",
+      "group": "Strona główna",
+      "archetype": "I – Strona główna",
+      "title": "Sekcja „Dlaczego my? / Sprzęt IT bez zgadywania” (20 podstron)",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/bg_2.png",
+      "pages": [
+        "/",
+        "/oferta/",
+        "/o-nas/",
+        "/finansowanie/",
+        "/kontakt/",
+        "/case-study/",
+        "/oferta/* (6)",
+        "/case-study/* (7)",
+        "/wiedza/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Biała karta UI (Dlaczego my?)",
+          "left": 4,
+          "top": 52,
+          "width": 65,
+          "height": 42
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/bg_2.png",
+      "original_local": "01_originals/02_bg_2.png",
+      "orig_width": 1920,
+      "orig_height": 852,
+      "orig_aspect": 2.25352,
+      "orig_format": "PNG",
+      "orig_mode": "P",
+      "orig_bytes": 733536,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "Zgodne z Archetypem I (duża głębia ostrości, widok z góry, ciepła podłoga i zachowana wolna strefa w lewym dolnym rogu pod białą kartę UI na 20 podstronach). Bez kubka i odsłoniętych ramion.",
+      "changes": [
+        "Zachowano kąt z góry, fakturę drewnianej podłogi, promienie słońca i pustą strefę lewy-dół pod kartę UI",
+        "Zamieniono bluzkę z odsłoniętymi ramionami na granatową marynarkę i koszulę business casual",
+        "Usunięto kubek kawy i zamieniono fotele na ergonomiczne krzesła biurowe",
+        "Rozbudowano oba stanowiska o zewnętrzne monitory na regulowanych podstawach, laptop na podstawce, osobne klawiatury i mysz na podkładce"
+      ],
+      "mod_width": 1344,
+      "mod_height": 596,
+      "mod_aspect": 2.25503,
+      "aspect_diff": 0.00151,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/02_bg_2.png",
+          "bytes": 1243535
+        },
+        "jpg": {
+          "path": "02_modified/jpg/02_bg_2.jpg",
+          "bytes": 261604
+        },
+        "webp": {
+          "path": "02_modified/webp/02_bg_2.webp",
+          "bytes": 159346
+        }
+      }
+    },
+    {
+      "id": "03",
+      "slug": "karta-sprzet-it-dla-firm",
+      "orig_wp_name": "GettyImages-2170384534-1.jpg.jpg",
+      "filename": "GettyImages-2170384534-1.jpg.jpg",
+      "group": "Strona główna",
+      "archetype": "II – Sprzęt IT dla firm",
+      "title": "Karta oferty #1 – Sprzęt IT dla Firm",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg.jpg",
+      "pages": [
+        "/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Ikona karty (lewy górny róg)",
+          "left": 6,
+          "top": 5,
+          "width": 20,
+          "height": 15
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg.jpg",
+      "original_local": "01_originals/03_karta-sprzet-it-dla-firm.jpg",
+      "orig_width": 300,
+      "orig_height": 397,
+      "orig_aspect": 0.75567,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 167924,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "Zgodne z Archetypem II: ostre twarze europejskich specjalistów 38–46 lat, rozmyty monitor z przodu, dłoń bez tatuaży na myszy w całości na podkładce, miękkie tło z innymi pracownikami i szklaną salą.",
+      "changes": [
+        "Zastąpiono postacie wiarygodnymi europejskimi menedżerami IT w marynarkach (bez tatuaży, bez sztucznego szerokiego uśmiechu)",
+        "Dodano ciemną podkładkę pod mysz (mysz spoczywa w całości na podkładce) oraz osobną klawiaturę",
+        "Wypełniono miękko rozmyte tło współpracownikami, szklaną salą konferencyjną, panelami akustycznymi i zielenią",
+        "Zachowano spokojny lewy górny róg pod zieloną ikonę karty"
+      ],
+      "mod_width": 864,
+      "mod_height": 1143,
+      "mod_aspect": 0.75591,
+      "aspect_diff": 0.00024,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/03_karta-sprzet-it-dla-firm.png",
+          "bytes": 1224353
+        },
+        "jpg": {
+          "path": "02_modified/jpg/03_karta-sprzet-it-dla-firm.jpg",
+          "bytes": 236767
+        },
+        "webp": {
+          "path": "02_modified/webp/03_karta-sprzet-it-dla-firm.webp",
+          "bytes": 109274
+        }
+      }
+    },
+    {
+      "id": "04",
+      "slug": "karta-wsparcie-dzialow-it",
+      "orig_wp_name": "GettyImages-2170384534-1.jpg-1.jpg",
+      "filename": "GettyImages-2170384534-1.jpg-1.jpg",
+      "group": "Strona główna",
+      "archetype": "Techniczne – Serwerownia",
+      "title": "Karta oferty #2 – Wsparcie działów IT",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg-1.jpg",
+      "pages": [
+        "/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Ikona karty (lewy górny róg)",
+          "left": 6,
+          "top": 5,
+          "width": 20,
+          "height": 15
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg-1.jpg",
+      "original_local": "01_originals/04_karta-wsparcie-dzialow-it.jpg",
+      "orig_width": 300,
+      "orig_height": 397,
+      "orig_aspect": 0.75567,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 162719,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "Zastąpiono domowy grzejnik i żaluzje profesjonalną alejką serwerowni; elegancka granatowa koszula z podwiniętymi rękawami, poprawna anatomia dłoni i czysty lewy górny róg.",
+      "changes": [
+        "Usunięto domowy kaloryfer i żaluzje, zastępując je autentyczną serwerownią z szafami rack i podłogą techniczną",
+        "Zamieniono casualową bluzę na granatową koszulę kołnierzykową z podwiniętymi rękawami",
+        "Ujednolicono neutralne oświetlenie i paletę barwną z resztą sesji"
+      ],
+      "mod_width": 864,
+      "mod_height": 1143,
+      "mod_aspect": 0.75591,
+      "aspect_diff": 0.00024,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/04_karta-wsparcie-dzialow-it.png",
+          "bytes": 1582345
+        },
+        "jpg": {
+          "path": "02_modified/jpg/04_karta-wsparcie-dzialow-it.jpg",
+          "bytes": 333820
+        },
+        "webp": {
+          "path": "02_modified/webp/04_karta-wsparcie-dzialow-it.webp",
+          "bytes": 221300
+        }
+      }
+    },
+    {
+      "id": "05",
+      "slug": "karta-audyt-it",
+      "orig_wp_name": "GettyImages-2170384534-1.jpg-2.jpg",
+      "filename": "GettyImages-2170384534-1.jpg-2.jpg",
+      "group": "Strona główna",
+      "archetype": "Biuro – Specjalistka",
+      "title": "Karta oferty #3 – Audyt IT",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg-2.jpg",
+      "pages": [
+        "/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Ikona karty (lewy górny róg)",
+          "left": 6,
+          "top": 5,
+          "width": 20,
+          "height": 15
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg-2.jpg",
+      "original_local": "01_originals/05_karta-audyt-it.jpg",
+      "orig_width": 300,
+      "orig_height": 397,
+      "orig_aspect": 0.75567,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 114051,
+      "status": "completed",
+      "qa_status": "polish_queued",
+      "qa_note": "Świetna postać, światło, tło biurowe z zespołem, monitor zewnętrzny i laptop na podstawce; do szybkiej korekty po resecie limitu: odwrócona orientacja klawiatury na pierwszym planie.",
+      "changes": [
+        "Zachowano wyraz twarzy, dłoń z długopisem, białą koszulę i układ dokumentów na biurku",
+        "Dodano matowy monitor zewnętrzny oraz laptop na aluminiowej podstawce zamiast samego niskiego laptopa",
+        "Zastąpiono ciemne puste tło jasnym, działającym polskim biurem z pracownikami, regałami i szklaną salą"
+      ],
+      "mod_width": 864,
+      "mod_height": 1143,
+      "mod_aspect": 0.75591,
+      "aspect_diff": 0.00024,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/05_karta-audyt-it.png",
+          "bytes": 1193066
+        },
+        "jpg": {
+          "path": "02_modified/jpg/05_karta-audyt-it.jpg",
+          "bytes": 230964
+        },
+        "webp": {
+          "path": "02_modified/webp/05_karta-audyt-it.webp",
+          "bytes": 102550
+        }
+      }
+    },
+    {
+      "id": "06",
+      "slug": "karta-serwis-i-pomoc",
+      "orig_wp_name": "GettyImages-2170384534-1.jpg-3.jpg",
+      "filename": "GettyImages-2170384534-1.jpg-3.jpg",
+      "group": "Strona główna",
+      "archetype": "Techniczne – Serwis",
+      "title": "Karta oferty #4 – Serwis i pomoc",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg-3.jpg",
+      "pages": [
+        "/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Ikona karty (lewy górny róg)",
+          "left": 6,
+          "top": 5,
+          "width": 20,
+          "height": 15
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/GettyImages-2170384534-1.jpg-3.jpg",
+      "original_local": "01_originals/06_karta-serwis-i-pomoc.jpg",
+      "orig_width": 300,
+      "orig_height": 397,
+      "orig_aspect": 0.75567,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 229586,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "Wzorcowa fotografia serwisowa: dojrzały europejski inżynier IT w granatowej koszuli, realistyczne wnętrze laptopa na macie ESD, włączony monitor diagnostyczny i regały w tle, 5 palców w obu dłoniach.",
+      "changes": [
+        "Zastąpiono brodacza w flanelowej koszuli dojrzałym inżynierem serwisu IT (~45 lat) w granatowej koszuli",
+        "Zamieniono surową deskę na profesjonalną matę antystatyczną ESD i realistyczne wnętrze laptopa biznesowego",
+        "Zastąpiono pustą czarną ścianę warsztatem serwisowym z włączonym monitorem diagnostycznym i sprzętem na regałach"
+      ],
+      "mod_width": 864,
+      "mod_height": 1143,
+      "mod_aspect": 0.75591,
+      "aspect_diff": 0.00024,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/06_karta-serwis-i-pomoc.png",
+          "bytes": 1287888
+        },
+        "jpg": {
+          "path": "02_modified/jpg/06_karta-serwis-i-pomoc.jpg",
+          "bytes": 243239
+        },
+        "webp": {
+          "path": "02_modified/webp/06_karta-serwis-i-pomoc.webp",
+          "bytes": 126324
+        }
+      }
+    },
+    {
+      "id": "07",
+      "slug": "konsultacja-kontakt",
+      "orig_wp_name": "dfefd9de-3bc0-4d01-ab47-d60c6a8615e0-1-scaled.jpeg",
+      "filename": "dfefd9de-3bc0-4d01-ab47-d60c6a8615e0-1-scaled.jpeg",
+      "group": "Strona główna",
+      "archetype": "Biuro – Konsultacja",
+      "title": "Sekcja formularza konsultacji („Gotowy, aby przejąć kontrolę nad swoim IT?”)",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/dfefd9de-3bc0-4d01-ab47-d60c6a8615e0-1-scaled.jpeg",
+      "pages": [
+        "/",
+        "/kontakt/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Pigułka numeru telefonu (dół)",
+          "left": 25,
+          "top": 83,
+          "width": 60,
+          "height": 11
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/dfefd9de-3bc0-4d01-ab47-d60c6a8615e0-1-scaled.jpeg",
+      "original_local": "01_originals/07_konsultacja-kontakt.jpeg",
+      "orig_width": 2560,
+      "orig_height": 1707,
+      "orig_aspect": 1.49971,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 309973,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "10/10 — idealnie zachowane proporcje 3:2, bezpieczna strefa po lewej pod formularz i na dole pod pigułkę telefonu; pełna ergonomia (monitor, laptop na podstawce, klawiatura, mysz na podkładce), polska architektura za oknami i żyjące biuro.",
+      "changes": [
+        "Podniesiono wiarygodność postaci (specjalistka ~40 lat w granatowej marynarce i białej bluzce, naturalne skupienie)",
+        "Zbudowano wzorcowe stanowisko ergonomiczne (monitor na regulowanej podstawie, laptop na podstawce, osobna klawiatura, mysz na podkładce, uporządkowane kable)",
+        "Zastąpiono surową białą cegłę i czarną rurę nowoczesnym biurem z ciepłym drewnem, panelami akustycznymi, szklaną salą i zespołem w tle"
+      ],
+      "mod_width": 1248,
+      "mod_height": 832,
+      "mod_aspect": 1.5,
+      "aspect_diff": 0.00029,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/07_konsultacja-kontakt.png",
+          "bytes": 1140252
+        },
+        "jpg": {
+          "path": "02_modified/jpg/07_konsultacja-kontakt.jpg",
+          "bytes": 229993
+        },
+        "webp": {
+          "path": "02_modified/webp/07_konsultacja-kontakt.webp",
+          "bytes": 96480
+        }
+      }
+    },
+    {
+      "id": "08",
+      "slug": "oferta-hero-spotkanie",
+      "orig_wp_name": "pexels-vlada-karpovich-7433848-2048x900.jpg.jpg",
+      "filename": "pexels-vlada-karpovich-7433848-2048x900.jpg.jpg",
+      "group": "Strony ogólne",
+      "archetype": "III – Rozmowa biznesowa",
+      "title": "Hero podstrony Oferta – spotkanie zespołu",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/pexels-vlada-karpovich-7433848-2048x900.jpg.jpg",
+      "pages": [
+        "/oferta/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/pexels-vlada-karpovich-7433848-2048x900.jpg.jpg",
+      "original_local": "01_originals/08_oferta-hero-spotkanie.jpg",
+      "orig_width": 1280,
+      "orig_height": 600,
+      "orig_aspect": 2.13333,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 467194,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "10/10 — zachowany układ 5 menedżerów i charakter oryginału; usunięte obie filiżanki z kawą, dodany laptop na podstawce, ekran LED na drewniano-antracytowym słupie, roślinność i miejska panorama za oknami.",
+      "changes": [
+        "Usunięto obie białe filiżanki ze spodkami ze stołu konferencyjnego",
+        "Dodano laptop biznesowy na niskiej podstawce oraz uporządkowane dokumenty z wykresami",
+        "Zastąpiono surowy betonowy filar panelem z drewna i antracytu z ekranem LED oraz roślinnością",
+        "Zastąpiono prześwietlone białe okna realistyczną panoramą miasta i naturalnym światłem dziennym"
+      ],
+      "mod_width": 1280,
+      "mod_height": 600,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/08_oferta-hero-spotkanie.png",
+          "bytes": 1124218
+        },
+        "jpg": {
+          "path": "02_modified/jpg/08_oferta-hero-spotkanie.jpg",
+          "bytes": 235043
+        },
+        "webp": {
+          "path": "02_modified/webp/08_oferta-hero-spotkanie.webp",
+          "bytes": 124704
+        }
+      }
+    },
+    {
+      "id": "09",
+      "slug": "o-nas-hero-rozmowa",
+      "orig_wp_name": "pexels-vlada-karpovich-7433825-2048x900.jpg.jpg",
+      "filename": "pexels-vlada-karpovich-7433825-2048x900.jpg.jpg",
+      "group": "Strony ogólne",
+      "archetype": "III – Rozmowa biznesowa",
+      "title": "Hero podstrony O nas – rozmowa doradców",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/pexels-vlada-karpovich-7433825-2048x900.jpg.jpg",
+      "pages": [
+        "/o-nas/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/pexels-vlada-karpovich-7433825-2048x900.jpg.jpg",
+      "original_local": "01_originals/09_o-nas-hero-rozmowa.jpg",
+      "orig_width": 1280,
+      "orig_height": 600,
+      "orig_aspect": 2.13333,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 788166,
+      "status": "completed",
+      "planned_brief": "Hero /o-nas/: zastąpić młodą parę (kolczyk, T-shirt) doradcami 36–48 lat w business casual; usunąć ciemny loft i znak „WC”; wstawić jasne polskie biuro z zespołem i pełną ergonomią stanowisk.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — pełna metamorfoza: usunięto ciemny pomarańczowy loft, znak „WC”, kolczyk i T-shirt; wstawiono wiarygodnych europejskich doradców 38–46 lat w marynarkach, oba stanowiska w pełnej ergonomii (podstawki pod laptopy, monitory zewnętrzne, klawiatury, myszy na podkładkach) i jasne żywe biuro z zespołem.",
+      "changes": [
+        "Zastąpiono młodą parę w casualu dojrzałymi europejskimi doradcami IT (38–46 lat) w marynarkach i koszulach business casual",
+        "Zastąpiono dwa gołe laptopy pełnymi ergonomicznymi stanowiskami (laptopy na podstawkach, monitory zewnętrzne, osobne klawiatury, myszy w całości na podkładkach)",
+        "Usunięto ciemny loft z pomarańczowym światłem i tabliczką „WC”, wprowadzając jasne polskie biuro z przeszkloną salą, zielenią, panelami akustycznymi i 3 współpracownikami w tle"
+      ],
+      "mod_width": 1280,
+      "mod_height": 600,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/09_o-nas-hero-rozmowa.png",
+          "bytes": 1045811
+        },
+        "jpg": {
+          "path": "02_modified/jpg/09_o-nas-hero-rozmowa.jpg",
+          "bytes": 204404
+        },
+        "webp": {
+          "path": "02_modified/webp/09_o-nas-hero-rozmowa.webp",
+          "bytes": 100790
+        }
+      }
+    },
+    {
+      "id": "10",
+      "slug": "o-nas-wartosci",
+      "orig_wp_name": "Image-1.jpg",
+      "filename": "Image-1.jpg",
+      "group": "Strony ogólne",
+      "archetype": "Biuro – Praca przy stanowisku",
+      "title": "Sekcja wartości podstrony O nas",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/Image-1.jpg",
+      "pages": [
+        "/o-nas/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/Image-1.jpg",
+      "original_local": "01_originals/10_o-nas-wartosci.jpg",
+      "orig_width": 630,
+      "orig_height": 619,
+      "orig_aspect": 1.01777,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 509712,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "10/10 — zachowane rysy twarzy i kadr, pełna transformacja z kanapy/dżinsów na ergonomiczne stanowisko z monitorem na wysokości wzroku, laptopem na podstawce, myszą na podkładce i bez przepalonej flary.",
+      "changes": [
+        "Przeniesiono postać z kanapy na ergonomiczne krzesło biurowe i drewniane biurko w wyprostowanej postawie",
+        "Zamieniono obcisłą bluzkę i dżinsy na żakiet w odcieniu taupe i jasną elegancką bluzkę",
+        "Dodano włączony monitor zewnętrzny na wysokości wzroku, laptop na aluminiowej podstawce, klawiaturę i mysz w całości na podkładce",
+        "Usunięto sztuczną flarę słoneczną i zastąpiono tło nowoczesnym biurem z pracowniczką, szklaną ścianą, panelami akustycznymi i roślinnością"
+      ],
+      "mod_width": 1024,
+      "mod_height": 1006,
+      "mod_aspect": 1.01789,
+      "aspect_diff": 0.00012,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/10_o-nas-wartosci.png",
+          "bytes": 1354125
+        },
+        "jpg": {
+          "path": "02_modified/jpg/10_o-nas-wartosci.jpg",
+          "bytes": 265275
+        },
+        "webp": {
+          "path": "02_modified/webp/10_o-nas-wartosci.webp",
+          "bytes": 136644
+        }
+      }
+    },
+    {
+      "id": "11",
+      "slug": "finansowanie-serwerownia",
+      "filename": "finansowanie-serwerownia.jpg",
+      "group": "Strony ogólne",
+      "archetype": "Techniczne – Infrastruktura",
+      "title": "Hero podstrony Finansowanie – urządzenia sieciowe",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/09/finansowanie-serwerownia.jpg",
+      "pages": [
+        "/finansowanie/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/09/finansowanie-serwerownia.jpg",
+      "original_local": "01_originals/11_finansowanie-serwerownia.jpg",
+      "orig_width": 1280,
+      "orig_height": 600,
+      "orig_aspect": 2.13333,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 120639,
+      "status": "completed",
+      "planned_brief": "Hero /finansowanie/: usunąć wbudowane białe zaokrąglone rogi, uporządkować jaskrawożółte kable w spójnej palecie grafit/granat, zmienić rozmytego technika w T-shircie na specjalistę 38–48 lat w koszuli/polo.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — usunięto wbudowane białe zaokrąglone rogi z oryginału (pełny prostokątny kadr), uporządkowano okablowanie w spójnej palecie granat/grafit, a technika w T-shircie zmieniono na inżyniera IT w granatowej koszuli i ciemnych spodniach.",
+      "changes": [
+        "Usunięto wbudowane w oryginał białe zaokrąglone narożniki (czysty pełny kadr bez artefaktów UI)",
+        "Zastąpiono plątaninę jaskrawożółtych kabli i taśm uporządkowanym okablowaniem w spójnej palecie grafit/granat/antracyt",
+        "Zamieniono rozmytego technika w czarnym T-shircie na specjalistę IT w granatowej koszuli kołnierzykowej i spodniach wizytowych"
+      ],
+      "mod_width": 1280,
+      "mod_height": 600,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/11_finansowanie-serwerownia.png",
+          "bytes": 1114639
+        },
+        "jpg": {
+          "path": "02_modified/jpg/11_finansowanie-serwerownia.jpg",
+          "bytes": 221814
+        },
+        "webp": {
+          "path": "02_modified/webp/11_finansowanie-serwerownia.webp",
+          "bytes": 117048
+        }
+      }
+    },
+    {
+      "id": "12",
+      "slug": "kanardi-audyt-it-1",
+      "filename": "kanardi-audyt-it-1.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "III – Rozmowa biznesowa (wysoki kąt)",
+      "title": "Audyt IT (Hero) / Case study (Hero + Follow Legal)",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-audyt-it-1.jpg",
+      "pages": [
+        "/oferta/audyt-it-dla-firm/",
+        "/case-study/",
+        "/case-study/follow-legal/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-audyt-it-1.jpg",
+      "original_local": "01_originals/12_kanardi-audyt-it-1.jpg",
+      "orig_width": 1832,
+      "orig_height": 859,
+      "orig_aspect": 2.13271,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 240273,
+      "status": "completed",
+      "planned_brief": "Hero /oferta/audyt-it-dla-firm/ & /case-study/: zachować wysoki kąt i dojrzałą parę; usunąć kubek i szklankę wody; poprawić ergonomię krzeseł/zestawu i ożywić puste tło biurem z zespołem i zielenią.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — zachowany wysoki kąt z antresoli, ciepłe drewno i dojrzali rozmówcy; usunięto kubek kawy i szklankę z wodą, dodano podstawkę pod laptopa, osobną klawiaturę, mysz na podkładce, ergonomiczne krzesła oraz kolegę pracującego w szklanym biurze w tle.",
+      "changes": [
+        "Usunięto kubek kawy po lewej i szklankę z wodą przy laptopie po prawej",
+        "Rozbudowano stanowisko o aluminiową podstawkę pod laptopa, osobną klawiaturę, mysz w całości na podkładce oraz ergonomiczne krzesła z podłokietnikami",
+        "Zamieniono luźny kardigan kobiety na dopasowany antracytowy żakiet z jasną bluzką",
+        "Wzbogacono tło o segregatory na komodzie, panele akustyczne i aktywnego pracownika przy monitorze za przeszkloną ścianą"
+      ],
+      "mod_width": 1344,
+      "mod_height": 630,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.00062,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/12_kanardi-audyt-it-1.png",
+          "bytes": 1314523
+        },
+        "jpg": {
+          "path": "02_modified/jpg/12_kanardi-audyt-it-1.jpg",
+          "bytes": 286250
+        },
+        "webp": {
+          "path": "02_modified/webp/12_kanardi-audyt-it-1.webp",
+          "bytes": 168364
+        }
+      }
+    },
+    {
+      "id": "13",
+      "slug": "kanardi-audyt-it-2",
+      "filename": "kanardi-audyt-it-2.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Techniczne – Audyt serwerowni",
+      "title": "Audyt IT – sekcja korzyści i karta oferty",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-audyt-it-2.jpg",
+      "fallback_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-audyt-it-2-1024x1024.jpg",
+      "pages": [
+        "/oferta/audyt-it-dla-firm/",
+        "/oferta/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-audyt-it-2.jpg",
+      "original_local": "01_originals/13_kanardi-audyt-it-2.jpg",
+      "orig_width": 1254,
+      "orig_height": 1254,
+      "orig_aspect": 1.0,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 203700,
+      "status": "completed",
+      "planned_brief": "Audyt IT (korzyści): delikatne uporządkowanie luźnych pętli kabli w szafie rack, bardziej profesjonalne wnętrze serwerowni i ujednolicenie kolorystyki sesji.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — zachowano twarz i autentyczność dojrzałego specjalisty IT (~50 lat), podniesiono dress code (granatowy sweter na białej koszuli, eleganckie spodnie grafitowe bez smyczy) i zastąpiono surową piwniczną ścianę nowoczesną serwerownią z korytkami kablowymi.",
+      "changes": [
+        "Zastąpiono odrapaną białą ścianę gospodarczą z puszkami nowoczesną alejką serwerowni z szafami rack i korytkami kablowymi",
+        "Dopracowano dress code: granatowy sweter w serek na białej koszuli kołnierzykowej i grafitowe spodnie (usunięto smycz)",
+        "Ujednolicono naturalną, neutralną tonację z resztą sesji przy zachowaniu anatomii dłoni i rysów twarzy"
+      ],
+      "mod_width": 1024,
+      "mod_height": 1024,
+      "mod_aspect": 1.0,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/13_kanardi-audyt-it-2.png",
+          "bytes": 1480148
+        },
+        "jpg": {
+          "path": "02_modified/jpg/13_kanardi-audyt-it-2.jpg",
+          "bytes": 300574
+        },
+        "webp": {
+          "path": "02_modified/webp/13_kanardi-audyt-it-2.webp",
+          "bytes": 168078
+        }
+      }
+    },
+    {
+      "id": "14",
+      "slug": "kanardi-dobor-sprzetu-1",
+      "filename": "kanardi-dobor-sprzetu-1.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Biuro – Dobór sprzętu / CAD",
+      "title": "Dobór sprzętu komputerowego (Hero) / Case study Fabrity",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-dobor-sprzetu-1.jpg",
+      "pages": [
+        "/oferta/dobor-sprzetu-komputerowego/",
+        "/case-study/",
+        "/case-study/fabrity/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-dobor-sprzetu-1.jpg",
+      "original_local": "01_originals/14_kanardi-dobor-sprzetu-1.jpg",
+      "orig_width": 1832,
+      "orig_height": 859,
+      "orig_aspect": 2.13271,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 197027,
+      "status": "completed",
+      "planned_brief": "Hero /oferta/dobor-sprzetu-komputerowego/ & /case-study/fabrity/: zmienić mężczyznę na europejski typ urody 35–50 lat w business casual, usunąć czarny kubek i zwinięty kabel, ustawić laptopa na podstawce, mysz na podkładce, zamienić sklejkę na nowoczesne biuro.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — europejski specjalista w jasnoniebieskiej koszuli przy monitorze z modelem 3D CAD, usunięty czarny kubek i zwinięty kabel, mysz na podkładce, a surowa sklejka OSB zastąpiona eleganckimi lamelami dębowymi, panelami akustycznymi i żywym biurem z zespołem.",
+      "changes": [
+        "Dostosowano postać po lewej do briefu (europejski specjalista ok. 42 lat w jasnoniebieskiej koszuli kołnierzykowej)",
+        "Usunięto czarny kubek z kawą oraz luzem zwinięty czarny kabel z biurka",
+        "Zastąpiono ścianki z surowej sklejki eleganckimi drewnianymi lamelami, panelami akustycznymi, przeszkloną salą i pracownikami w tle",
+        "Zachowano ostry projekt 3D CAD na monitorze, ergonomiczne krzesła i mysz na ciemnej podkładce"
+      ],
+      "mod_width": 1344,
+      "mod_height": 630,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.00062,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/14_kanardi-dobor-sprzetu-1.png",
+          "bytes": 1151660
+        },
+        "jpg": {
+          "path": "02_modified/jpg/14_kanardi-dobor-sprzetu-1.jpg",
+          "bytes": 244136
+        },
+        "webp": {
+          "path": "02_modified/webp/14_kanardi-dobor-sprzetu-1.webp",
+          "bytes": 135484
+        }
+      }
+    },
+    {
+      "id": "15",
+      "slug": "kanardi-dobor-sprzetu-2",
+      "filename": "kanardi-dobor-sprzetu-2.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "IV – Opinia klienta",
+      "title": "Dobór sprzętu (korzyści) / Opinia klienta na stronie głównej / Case study Killargo",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-dobor-sprzetu-2.jpg",
+      "fallback_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-dobor-sprzetu-2-1024x1024.jpg",
+      "pages": [
+        "/",
+        "/oferta/",
+        "/oferta/dobor-sprzetu-komputerowego/",
+        "/case-study/",
+        "/case-study/killargo/"
+      ],
+      "ui_zones": [
+        {
+          "label": "Biała karta opinii klienta na / (dolna 1/3)",
+          "left": 5,
+          "top": 60,
+          "width": 90,
+          "height": 34
+        }
+      ],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-dobor-sprzetu-2.jpg",
+      "original_local": "01_originals/15_kanardi-dobor-sprzetu-2.jpg",
+      "orig_width": 1254,
+      "orig_height": 1254,
+      "orig_aspect": 1.0,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 155231,
+      "status": "completed",
+      "qa_status": "pass",
+      "qa_note": "10/10 — wzorcowy Archetyp IV (Opinia klienta): mała głębia ostrości, wyraźny profil europejskiej menedżerki ~42 lat, zachowana strefa dolna pod kartę cytatu, pełna ergonomia i 3 naturalnie rozmytych współpracowników w tle.",
+      "changes": [
+        "Dostosowano postać do briefu (europejska menedżerka ~42 lat, jasna karnacja, naturalna faktura skóry, antracytowy żakiet i biała bluzka)",
+        "Rozbudowano stanowisko z samego laptopa do pełnego zestawu (monitor zewnętrzny na podstawie, laptop na aluminiowej podstawce, osobna klawiatura, mysz na podkładce, krzesło ergonomiczne)",
+        "Zachowano małą głębię ostrości, naturalne dzienne światło z lewej i realistycznie rozmyte biuro z 3 pracownikami w tle"
+      ],
+      "mod_width": 1024,
+      "mod_height": 1024,
+      "mod_aspect": 1.0,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/15_kanardi-dobor-sprzetu-2.png",
+          "bytes": 1237698
+        },
+        "jpg": {
+          "path": "02_modified/jpg/15_kanardi-dobor-sprzetu-2.jpg",
+          "bytes": 251777
+        },
+        "webp": {
+          "path": "02_modified/webp/15_kanardi-dobor-sprzetu-2.webp",
+          "bytes": 113106
+        }
+      }
+    },
+    {
+      "id": "16",
+      "slug": "kanardi-instalacja-konfiguracja-it-1",
+      "filename": "kanardi-instalacja-konfiguracja-it-1.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Techniczne – Serwerownia / Sieć",
+      "title": "Instalacja i konfiguracja IT (Hero) / Case study Pasibus",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-instalacja-konfiguracja-it-1.jpg",
+      "pages": [
+        "/oferta/instalacja-i-konfiguracja-sprzetu-it/",
+        "/case-study/",
+        "/case-study/pasibus/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-instalacja-konfiguracja-it-1.jpg",
+      "original_local": "01_originals/16_kanardi-instalacja-konfiguracja-it-1.jpg",
+      "orig_width": 1832,
+      "orig_height": 859,
+      "orig_aspect": 2.13271,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 213915,
+      "status": "completed",
+      "planned_brief": "Hero /oferta/instalacja-i-konfiguracja-sprzetu-it/ & /case-study/pasibus/: uporządkować żółto-niebieskie kable i stonować paletę, zmienić rozmytego technika w T-shircie na europejskiego specjalistę 35–50 lat w koszuli/polo, usunąć kartony z tła.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — jaskrawożółta plątanina zastąpiona spójnym okablowaniem w kolorach granat/grafit z opaskami rzepowymi, usunięte kartony z tła, a technik w T-shircie zamieniony na europejskiego specjalistę IT w granatowej koszuli przy wózku technicznym.",
+      "changes": [
+        "Uporządkowano i spięto rzepami okablowanie w szafie sieciowej w stonowanej palecie granatowo-grafitowej (usunięto jaskrawą żółć)",
+        "Zastąpiono postać w T-shircie europejskim inżynierem IT (~42 lat) w granatowej koszuli kołnierzykowej i spodniach grafitowych",
+        "Usunięto kartony i puste krzesło z lewego tła, zastępując je nowoczesną alejką z szafami serwerowymi i korytkami kablowymi"
+      ],
+      "mod_width": 1344,
+      "mod_height": 630,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.00062,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/16_kanardi-instalacja-konfiguracja-it-1.png",
+          "bytes": 1165934
+        },
+        "jpg": {
+          "path": "02_modified/jpg/16_kanardi-instalacja-konfiguracja-it-1.jpg",
+          "bytes": 252909
+        },
+        "webp": {
+          "path": "02_modified/webp/16_kanardi-instalacja-konfiguracja-it-1.webp",
+          "bytes": 143426
+        }
+      }
+    },
+    {
+      "id": "17",
+      "slug": "kanardi-instalacja-konfiguracja-it-2",
+      "filename": "kanardi-instalacja-konfiguracja-it-2.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Biuro – Stanowisko ze stacją dokującą",
+      "title": "Instalacja i konfiguracja IT (korzyści) / Case study Koksztys",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-instalacja-konfiguracja-it-2.jpg",
+      "fallback_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-instalacja-konfiguracja-it-2-1024x1024.jpg",
+      "pages": [
+        "/oferta/instalacja-i-konfiguracja-sprzetu-it/",
+        "/oferta/",
+        "/case-study/",
+        "/case-study/koksztys/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-instalacja-konfiguracja-it-2.jpg",
+      "original_local": "01_originals/17_kanardi-instalacja-konfiguracja-it-2.jpg",
+      "orig_width": 1254,
+      "orig_height": 1254,
+      "orig_aspect": 1.0,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 175777,
+      "status": "completed",
+      "planned_brief": "Instalacja IT (korzyści) & /case-study/koksztys/: usunąć białą butelkę/termos, zamienić dżinsową koszulę na business casual, włączyć czarny monitor z treścią roboczą, ustawić laptopa na podstawce z klawiaturą/myszą na podkładce i ożywić tło.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — usunięta biała butelka/termos i bałagan kabli, koszula dżinsowa zamieniona na granatowy żakiet, oba ekrany (monitor i laptop na podstawce) włączone z realistyczną treścią, czysta stacja dokująca USB-C oraz jasne żywe polskie biuro w tle.",
+      "changes": [
+        "Usunięto białą butelkę/termos oraz splątane kable spod podstawy monitora",
+        "Włączono monitor zewnętrzny i laptop na aluminiowej podstawce z realistycznym interfejsem biurowym, połączone elegancką stacją USB-C",
+        "Dodano osobną klawiaturę bezprzewodową i mysz w całości na filcowej podkładce",
+        "Zamieniono koszulę dżinsową na granatowy żakiet biznesowy i zastąpiono szarą ściankę jasnym biurem z zespołem i widokiem miejskim"
+      ],
+      "mod_width": 1024,
+      "mod_height": 1024,
+      "mod_aspect": 1.0,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/17_kanardi-instalacja-konfiguracja-it-2.png",
+          "bytes": 1371956
+        },
+        "jpg": {
+          "path": "02_modified/jpg/17_kanardi-instalacja-konfiguracja-it-2.jpg",
+          "bytes": 283838
+        },
+        "webp": {
+          "path": "02_modified/webp/17_kanardi-instalacja-konfiguracja-it-2.webp",
+          "bytes": 153074
+        }
+      }
+    },
+    {
+      "id": "18",
+      "slug": "kanardi-serwis-sprzetu-it-1",
+      "filename": "kanardi-serwis-sprzetu-it-1.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Techniczne – Pracownia serwisowa",
+      "title": "Serwis sprzętu IT (Hero) / Case study Tarczyński",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-serwis-sprzetu-it-1.jpg",
+      "pages": [
+        "/oferta/serwis-sprzetu-it/",
+        "/oferta/",
+        "/case-study/",
+        "/case-study/tarczynski/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-serwis-sprzetu-it-1.jpg",
+      "original_local": "01_originals/18_kanardi-serwis-sprzetu-it-1.jpg",
+      "orig_width": 1831,
+      "orig_height": 859,
+      "orig_aspect": 2.13155,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 216311,
+      "status": "completed",
+      "planned_brief": "Hero /oferta/serwis-sprzetu-it/ & /case-study/tarczynski/: zachować realistycznego technika przy PC, włączyć monitor diagnostyczny w tle po lewej i ujednolicić naturalne światło dzienne z całą sesją.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — zachowano realizm doświadczonego serwisanta i otwartego PC na macie ESD, włączono wygaszony monitor diagnostyczny po lewej, ujednolicono naturalną kolorystykę dzienną i stonowano pojemniki na górnych półkach.",
+      "changes": [
+        "Włączono monitor w lewym tle, wyświetlając realistyczny panel diagnostyczny",
+        "Ujednolicono oświetlenie do naturalnego neutralnego światła dziennego spójnego z całą sesją",
+        "Stonowano górne niebieskie kuwety serwisowe na grafitowo-antracytowe i dopracowano granatową koszulkę polo"
+      ],
+      "mod_width": 1344,
+      "mod_height": 631,
+      "mod_aspect": 2.12995,
+      "aspect_diff": 0.0016,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/18_kanardi-serwis-sprzetu-it-1.png",
+          "bytes": 1199741
+        },
+        "jpg": {
+          "path": "02_modified/jpg/18_kanardi-serwis-sprzetu-it-1.jpg",
+          "bytes": 271505
+        },
+        "webp": {
+          "path": "02_modified/webp/18_kanardi-serwis-sprzetu-it-1.webp",
+          "bytes": 148138
+        }
+      }
+    },
+    {
+      "id": "19",
+      "slug": "kanardi-serwis-sprzetu-it-2",
+      "filename": "kanardi-serwis-sprzetu-it-2.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Techniczne – Montaż serwerowy",
+      "title": "Serwis sprzętu IT – sekcja korzyści",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-serwis-sprzetu-it-2.jpg",
+      "fallback_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-serwis-sprzetu-it-2-1024x1024.jpg",
+      "pages": [
+        "/oferta/serwis-sprzetu-it/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-serwis-sprzetu-it-2.jpg",
+      "original_local": "01_originals/19_kanardi-serwis-sprzetu-it-2.jpg",
+      "orig_width": 1254,
+      "orig_height": 1254,
+      "orig_aspect": 1.0,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 223124,
+      "status": "completed",
+      "planned_brief": "Serwis IT (korzyści): zamienić ciemną koszulkę na elegancką koszulę/polo, uporządkować tło serwerowni, zweryfikować anatomię dłoni i ujednolicić kolorystykę.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — casualową bluzkę zmieniono na elegancką granatową koszulę kołnierzykową i grafitowe spodnie z paskiem, a pustą beżową ścianę zastąpiono nowoczesną serwerownią z szafami rack i korytkami kablowymi.",
+      "changes": [
+        "Zamieniono casualową koszulkę z długim rękawem na dopasowaną granatową koszulę kołnierzykową i eleganckie grafitowe spodnie",
+        "Zastąpiono pustą beżową ścianę nowoczesną alejką serwerowni z rzędem szaf rack i korytkami kablowymi",
+        "Zachowano realistyczne dłonie, perforowany panel serwerowy i neutralną kolorystykę sesji"
+      ],
+      "mod_width": 1024,
+      "mod_height": 1024,
+      "mod_aspect": 1.0,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/19_kanardi-serwis-sprzetu-it-2.png",
+          "bytes": 1487548
+        },
+        "jpg": {
+          "path": "02_modified/jpg/19_kanardi-serwis-sprzetu-it-2.jpg",
+          "bytes": 311938
+        },
+        "webp": {
+          "path": "02_modified/webp/19_kanardi-serwis-sprzetu-it-2.webp",
+          "bytes": 180758
+        }
+      }
+    },
+    {
+      "id": "20",
+      "slug": "kanardi-wdrozenie-microsoft-365-1",
+      "filename": "kanardi-wdrozenie-microsoft-365-1.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Biuro – Praca przy monitorze",
+      "title": "Wdrożenia Microsoft 365 (Hero)",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-wdrozenie-microsoft-365-1.jpg",
+      "pages": [
+        "/oferta/wdrozenia-microsoft-365/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-wdrozenie-microsoft-365-1.jpg",
+      "original_local": "01_originals/20_kanardi-wdrozenie-microsoft-365-1.jpg",
+      "orig_width": 1832,
+      "orig_height": 859,
+      "orig_aspect": 2.13271,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 147636,
+      "status": "completed",
+      "planned_brief": "Hero /oferta/wdrozenia-microsoft-365/: usunąć czarny kubek i metalowy termos, schować zwisające kable za monitorem, dodać pełną ergonomię i wypełnić puste ceglane tło żyjącym biurem z pracownikami i roślinnością.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — usunięto czarny kubek, srebrny termos i zwisające kable spod monitora, dodano laptop na aluminiowej podstawce, mysz na podkładce oraz ciepłe drewno, przeszkloną salę i 2 aktywnych współpracowników w tle.",
+      "changes": [
+        "Usunięto czarny kubek z kawą, metalowy termos z pierwszego planu oraz zwisające kable za ramieniem monitora",
+        "Rozbudowano ergonomię stanowiska o laptop na aluminiowej podstawce, osobną klawiaturę i mysz w całości na podkładce",
+        "Wypełniono tło dębową zabudową, przeszkloną salą konferencyjną, roślinnością i dwoma pracownikami przy włączonych monitorach"
+      ],
+      "mod_width": 1344,
+      "mod_height": 630,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.00062,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/20_kanardi-wdrozenie-microsoft-365-1.png",
+          "bytes": 999986
+        },
+        "jpg": {
+          "path": "02_modified/jpg/20_kanardi-wdrozenie-microsoft-365-1.jpg",
+          "bytes": 194087
+        },
+        "webp": {
+          "path": "02_modified/webp/20_kanardi-wdrozenie-microsoft-365-1.webp",
+          "bytes": 91284
+        }
+      }
+    },
+    {
+      "id": "21",
+      "slug": "kanardi-wdrozenie-microsoft-365-2",
+      "filename": "kanardi-wdrozenie-microsoft-365-2.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Biuro – Wideorozmowa M365",
+      "title": "Wdrożenia Microsoft 365 – sekcja korzyści i karta oferty",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-wdrozenie-microsoft-365-2.jpg",
+      "fallback_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-wdrozenie-microsoft-365-2-1024x1024.jpg",
+      "pages": [
+        "/oferta/wdrozenia-microsoft-365/",
+        "/oferta/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-wdrozenie-microsoft-365-2.jpg",
+      "original_local": "01_originals/21_kanardi-wdrozenie-microsoft-365-2.jpg",
+      "orig_width": 1254,
+      "orig_height": 1254,
+      "orig_aspect": 1.0,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 199485,
+      "status": "completed",
+      "planned_brief": "Microsoft 365 (korzyści): usunąć kubek i szklankę wody, zamienić szklany stolik i domowe półki na drewniane biurko w nowoczesnym biurze, dodać monitor zewnętrzny z wideorozmową, laptop na podstawce, klawiaturę i mysz na podkładce.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — znakomita transformacja z domowego szklanego stołu z kubkiem i szklanką wody na nowoczesne biuro z dębowym biurkiem, monitorem zewnętrznym z realistyczną wideokonferencją Teams, laptopem na podstawce, klawiaturą/myszą na podkładce i zespołem w tle.",
+      "changes": [
+        "Usunięto kubek i szklankę z wodą oraz zamieniono domowy szklany stolik i półki ze zdjęciami na profesjonalne biuro",
+        "Dodano monitor zewnętrzny na regulowanej podstawie z realistyczną wideokonferencją Microsoft Teams (3 europejskich rozmówców)",
+        "Ustawiono laptopa na aluminiowej podstawce z osobną klawiaturą i myszą w całości na ciemnej podkładce oraz ergonomicznym krzesłem",
+        "Wypełniono tło przeszkloną salą, zielenią, regałami z dokumentacją i naturalnie rozmytymi pracownikami"
+      ],
+      "mod_width": 1024,
+      "mod_height": 1024,
+      "mod_aspect": 1.0,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/21_kanardi-wdrozenie-microsoft-365-2.png",
+          "bytes": 1442008
+        },
+        "jpg": {
+          "path": "02_modified/jpg/21_kanardi-wdrozenie-microsoft-365-2.jpg",
+          "bytes": 311121
+        },
+        "webp": {
+          "path": "02_modified/webp/21_kanardi-wdrozenie-microsoft-365-2.webp",
+          "bytes": 164922
+        }
+      }
+    },
+    {
+      "id": "22",
+      "slug": "kanardi-zarzadzanie-sprzetem-it-1",
+      "filename": "kanardi-zarzadzanie-sprzetem-it-1.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Techniczne – Magazyn sprzętu IT",
+      "title": "Zarządzanie sprzętem IT (Hero) / Case study Scania",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-zarzadzanie-sprzetem-it-1.jpg",
+      "pages": [
+        "/oferta/zarzadzanie-sprzetem-it/",
+        "/case-study/",
+        "/case-study/scania/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-zarzadzanie-sprzetem-it-1.jpg",
+      "original_local": "01_originals/22_kanardi-zarzadzanie-sprzetem-it-1.jpg",
+      "orig_width": 1832,
+      "orig_height": 859,
+      "orig_aspect": 2.13271,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 192033,
+      "status": "completed",
+      "planned_brief": "Hero /oferta/zarzadzanie-sprzetem-it/ & /case-study/scania/: zamienić rozpiętą koszulę na T-shircie na zapiętą koszulę/marynarkę business casual, ożywić puste biurko w lewym tle włączonym monitorem i ujednolicić kolory.",
+      "qa_status": "pass",
+      "qa_note": "10/10 — rozpiętą koszulę z szarym T-shirtem zamieniono na elegancką zapiętą granatową koszulę kołnierzykową, a puste biurko po lewej zamieniono na aktywne ergonomiczne stanowisko z włączonym monitorem, laptopem na podstawce i roślinnością.",
+      "changes": [
+        "Poprawiono dress code: zapięta granatowa koszula biznesowa zamiast rozpiętej koszuli wierzchniej na T-shircie",
+        "Przekształcono puste biurko w lewym tle w aktywne ergonomiczne stanowisko z włączonym monitorem, laptopem na podstawce, podkładką z klawiaturą/myszą i roślinnością",
+        "Zachowano realistyczną postać menedżera IT z tabletem i uporządkowane regały ze sprzętem"
+      ],
+      "mod_width": 1344,
+      "mod_height": 630,
+      "mod_aspect": 2.13333,
+      "aspect_diff": 0.00062,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/22_kanardi-zarzadzanie-sprzetem-it-1.png",
+          "bytes": 1069079
+        },
+        "jpg": {
+          "path": "02_modified/jpg/22_kanardi-zarzadzanie-sprzetem-it-1.jpg",
+          "bytes": 226189
+        },
+        "webp": {
+          "path": "02_modified/webp/22_kanardi-zarzadzanie-sprzetem-it-1.webp",
+          "bytes": 110836
+        }
+      }
+    },
+    {
+      "id": "23",
+      "slug": "kanardi-zarzadzanie-sprzetem-it-2",
+      "filename": "kanardi-zarzadzanie-sprzetem-it-2.jpg",
+      "group": "Oferta i Case Studies",
+      "archetype": "Techniczne – Zbliżenie ewidencji",
+      "title": "Zarządzanie sprzętem IT – sekcja korzyści i karta oferty",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-zarzadzanie-sprzetem-it-2.jpg",
+      "fallback_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-zarzadzanie-sprzetem-it-2-1024x1024.jpg",
+      "pages": [
+        "/oferta/zarzadzanie-sprzetem-it/",
+        "/oferta/"
+      ],
+      "ui_zones": [],
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/10/kanardi-zarzadzanie-sprzetem-it-2.jpg",
+      "original_local": "01_originals/23_kanardi-zarzadzanie-sprzetem-it-2.jpg",
+      "orig_width": 1254,
+      "orig_height": 1254,
+      "orig_aspect": 1.0,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 169548,
+      "status": "approved_original",
+      "planned_brief": "Zarządzanie sprzętem (korzyści): dostosować karnację dłoni do pkt 3 briefu (jasna karnacja) oraz mankiet na koszulę/marynarkę, uporządkować przewód w tle, zachować czyste etykiety i 5 palców.",
+      "qa_status": "pass",
+      "qa_note": "Zatwierdzony oryginał — zaakceptowany przez klienta bez dalszych modyfikacji (wyeksportowany również do PNG, JPG i WebP).",
+      "changes": [
+        "Zachowano oryginalną fotografię zgodnie z decyzją akceptującą."
+      ],
+      "mod_width": 1254,
+      "mod_height": 1254,
+      "mod_aspect": 1.0,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/23_kanardi-zarzadzanie-sprzetem-it-2.png",
+          "bytes": 1326047
+        },
+        "jpg": {
+          "path": "02_modified/jpg/23_kanardi-zarzadzanie-sprzetem-it-2.jpg",
+          "bytes": 238439
+        },
+        "webp": {
+          "path": "02_modified/webp/23_kanardi-zarzadzanie-sprzetem-it-2.webp",
+          "bytes": 143698
+        }
+      }
+    },
+    {
+      "id": "24",
+      "slug": "avatar-marek-krasinski",
+      "orig_wp_name": "Background.png",
+      "filename": "Background.png",
+      "group": "Dodatkowe",
+      "archetype": "Awatar opinii (51x51)",
+      "title": "Awatar przy cytacie „Marek Krasiński”",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/Background.png",
+      "pages": [
+        "/oferta/audyt-it-dla-firm/"
+      ],
+      "ui_zones": [],
+      "extra": true,
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/06/Background.png",
+      "original_local": "01_originals/24_avatar-marek-krasinski.png",
+      "orig_width": 51,
+      "orig_height": 51,
+      "orig_aspect": 1.0,
+      "orig_format": "PNG",
+      "orig_mode": "RGBA",
+      "orig_bytes": 6351,
+      "status": "excluded",
+      "qa_note": "Mały awatar 51×51 px (Marek Krasiński) — wyłączony z modyfikacji redakcyjnych."
+    },
+    {
+      "id": "25",
+      "slug": "kanardi-og",
+      "filename": "kanardi-og.jpg",
+      "group": "Dodatkowe",
+      "archetype": "Meta Open Graph",
+      "title": "Grafika Open Graph (og:image)",
+      "url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/09/kanardi-og.jpg",
+      "pages": [
+        "meta og:image (8 stron)"
+      ],
+      "ui_zones": [],
+      "extra": true,
+      "used_url": "https://kanardi.dwgdesign.pl/wp-content/uploads/2026/09/kanardi-og.jpg",
+      "original_local": "01_originals/25_kanardi-og.jpg",
+      "orig_width": 1200,
+      "orig_height": 630,
+      "orig_aspect": 1.90476,
+      "orig_format": "JPEG",
+      "orig_mode": "RGB",
+      "orig_bytes": 84108,
+      "status": "approved_original",
+      "planned_brief": "Grafika Open Graph (kanardi-og.jpg): usunąć oba papierowe kubki po kawie ze stołu, rozjaśnić i ożywić tło nowoczesną salą konferencyjną z naturalnym światłem dziennym, zachowując układ rozmówców i ekranu LED.",
+      "qa_status": "pass",
+      "qa_note": "Zatwierdzony oryginał (grafika Open Graph og:image) — zaakceptowany przez klienta bez dalszych modyfikacji (wyeksportowany również do PNG, JPG i WebP).",
+      "changes": [
+        "Zachowano oryginalną fotografię zgodnie z decyzją akceptującą."
+      ],
+      "mod_width": 1200,
+      "mod_height": 630,
+      "mod_aspect": 1.90476,
+      "aspect_diff": 0.0,
+      "exports": {
+        "png": {
+          "path": "02_modified/png/25_kanardi-og.png",
+          "bytes": 601088
+        },
+        "jpg": {
+          "path": "02_modified/jpg/25_kanardi-og.jpg",
+          "bytes": 129676
+        },
+        "webp": {
+          "path": "02_modified/webp/25_kanardi-og.webp",
+          "bytes": 59180
+        }
+      }
+    }
+  ]
+}
