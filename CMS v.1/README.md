@@ -10,6 +10,10 @@
 4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Zakres dat dotyczy wszystkich widoków. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
 5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Koszty są przypisane do kategorii. Przy filtrze klienta lub typu CMS pomija koszty i wynik. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
 
+### Pisownia nazw użytkowników
+
+Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy tematach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
+
 ### Terminy i archiwum klientów
 
 Nowy klient ma domyślnie 14 dni na płatność. Możesz wpisać własny termin. Po wyczyszczeniu pola i zapisaniu wraca 14 dni. W kartotekach bez zapisanego terminu oznaczenie „domyślnie” wskazuje wartość podpowiadaną przez CMS. Kolumnę **Termin płatności** można sortować.
@@ -55,6 +59,7 @@ npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_gigantic_the_captain.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_entry_notes.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_client_archive.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_user_spelling.sql
 npm start
 ```
 

@@ -895,7 +895,7 @@ export function Settings({ data, open, period }: Props & { period: Period }) {
             <div className="record" key={u.id}>
               <Contact />
               <span>
-                <b>{u.username}</b>
+                <b>{u.displayName}</b>
                 <small>
                   {u.admin
                     ? "Administrator"
@@ -904,6 +904,16 @@ export function Settings({ data, open, period }: Props & { period: Period }) {
                       : "Konto wyłączone"}
                 </small>
               </span>
+              {admin && (
+                <button
+                  className="bare"
+                  title="Zmień pisownię"
+                  aria-label={"Zmień pisownię nazwy " + u.displayName}
+                  onClick={() => open({ type: "userSpelling", item: u })}
+                >
+                  <Pencil />
+                </button>
+              )}
               {u.id === data.user.id ? (
                 <button onClick={() => open({ type: "password" })}>
                   Zmień hasło

@@ -139,6 +139,7 @@ export function Editor({
     cost: item ? "Edytuj koszt" : "Dodaj koszt",
     password: "Zmień hasło",
     user: "Dodaj użytkownika",
+    userSpelling: "Zmień pisownię nazwy",
     toggleUser:
       m.type === "toggleUser" && m.item.active
         ? "Wyłącz dostęp"
@@ -155,6 +156,7 @@ export function Editor({
     category: "Zapisano kategorię",
     cost: "Zapisano koszt",
     user: "Dodano użytkownika",
+    userSpelling: "Zapisano pisownię nazwy",
     password: "Zmieniono hasło",
     toggleUser: "Zmieniono dostęp",
     archiveClient: "Przeniesiono klienta do archiwum",
@@ -430,12 +432,39 @@ export function Editor({
                 Login
                 <input
                   name="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   minLength={2}
                   maxLength={32}
                   required
                   autoComplete="off"
                 />
+                <small>
+                  Wpisz login tak, jak ma się wyświetlać w panelu. Przy
+                  logowaniu wielkość liter nie ma znaczenia.
+                </small>
               </label>
+            </>
+          )}
+          {m.type === "userSpelling" && (
+            <>
+              <label>
+                Nazwa użytkownika
+                <input
+                  name="displayName"
+                  required
+                  minLength={2}
+                  maxLength={32}
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  defaultValue={m.item.displayName}
+                />
+              </label>
+              <p className="hint">
+                Możesz zmienić wielkość liter. Nowa pisownia pojawi się także
+                przy wcześniejszych tematach i notatkach. Logowanie pozostanie
+                bez zmian.
+              </p>
             </>
           )}
           {m.type === "password" && (
@@ -452,7 +481,7 @@ export function Editor({
               {m.item.active
                 ? "Natychmiast wylogować i zablokować konto"
                 : "Ponownie włączyć konto"}{" "}
-              <b>{m.item.username}</b>?
+              <b>{m.item.displayName}</b>?
             </p>
           )}
           {m.type === "archiveClient" && (
@@ -512,7 +541,7 @@ export function Editor({
           <div className="actions">
             {m.type === "entry" &&
               m.item &&
-              (data.user.admin || data.user.username === m.item.author) && (
+              (data.user.admin || data.user.id === m.item.authorId) && (
                 <button
                   type="button"
                   className="bare danger"

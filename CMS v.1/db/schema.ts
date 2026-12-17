@@ -5,6 +5,7 @@ const id = () => integer("id").primaryKey({ autoIncrement: true });
 export const users = sqliteTable("cms_users", {
   id: id(),
   username: text("username").notNull().unique(),
+  displayName: text("display_name"),
   passwordHash: text("password_hash").notNull(),
   admin: integer("admin").notNull().default(0),
   active: integer("active").notNull().default(1),

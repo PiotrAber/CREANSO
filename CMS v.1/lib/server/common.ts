@@ -2,6 +2,7 @@ export type Fields = Record<string, unknown>;
 export type Account = {
   id: number;
   username: string;
+  displayName: string | null;
   admin: number;
   active: number;
 };

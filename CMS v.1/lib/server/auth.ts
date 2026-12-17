@@ -140,7 +140,7 @@ export async function account(db: D1Database, request: Request) {
   if (!digest) return null;
   return db
     .prepare(
-      "SELECT u.id,u.username,u.admin,u.active FROM cms_sessions s JOIN cms_users u ON u.id=s.user_id " +
+      "SELECT u.id,u.username,u.display_name AS displayName,u.admin,u.active FROM cms_sessions s JOIN cms_users u ON u.id=s.user_id " +
         "WHERE s.digest=? AND s.expires>? AND u.active=1",
     )
     .bind(digest, Date.now())
@@ -261,13 +261,32 @@ export async function changePassword(
 export async function manageUser(db: D1Database, actor: Account, body: Fields) {
   requireAdmin(actor);
   if (body.action === "user") {
+    const displayName = str(body.username, 32, "Login");
     await db
-      .prepare("INSERT INTO cms_users (username,password_hash) VALUES (?,?)")
-      .bind(username(body.username), await passwordHash(body.password))
+      .prepare(
+        "INSERT INTO cms_users (username,display_name,password_hash) VALUES (?,?,?)",
+      )
+      .bind(
+        username(displayName),
+        displayName,
+        await passwordHash(body.password),
+      )
       .run();
     return;
   }
   const target = id(body.id);
+  if (body.action === "userSpelling") {
+    const displayName = str(body.displayName, 32, "Nazwa użytkownika");
+    const result = await db
+      .prepare("UPDATE cms_users SET display_name=? WHERE id=? AND username=?")
+      .bind(displayName, target, username(displayName))
+      .run();
+    if (!result.meta.changes)
+      throw new CmsError(
+        "Możesz zmienić tylko wielkość liter w nazwie użytkownika.",
+      );
+    return;
+  }
   if (target === actor.id)
     throw new CmsError("Nie można wyłączyć własnego konta.");
   const [result] = await db.batch([

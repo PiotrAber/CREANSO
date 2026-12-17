@@ -113,6 +113,7 @@ export async function POST(request: Request) {
           await changePassword(db, request, actor, body),
         );
       case "user":
+      case "userSpelling":
       case "toggleUser":
         await manageUser(db, actor, body);
         break;

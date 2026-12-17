@@ -37,7 +37,7 @@ export type Modal =
   | { type: "cost"; item?: Cost }
   | { type: "category"; item?: Category }
   | { type: "user" | "password" }
-  | { type: "toggleUser"; item: User }
+  | { type: "toggleUser" | "userSpelling"; item: User }
   | { type: "deleteEntry"; item: Entry }
   | { type: "deleteCost"; item: Cost };
 export type Open = (m: Modal) => void;

@@ -179,6 +179,7 @@ test("anonymous access, origin checks, session cookie and logout", async (t) => 
   assert.deepEqual(Object.keys(state.users[0]).sort(), [
     "active",
     "admin",
+    "displayName",
     "id",
     "username",
   ]);
@@ -370,7 +371,7 @@ test("task notes stay separate, preserve authors and reject stale edits", async 
   await send(boss, "entry", { ...item, id: entryId, amount: 900 });
   const state = await read(boss);
   const note = state.entries.find((e) => e.id === entryId).notes[0];
-  assert.equal(note.author, "boss");
+  assert.equal(note.author, "Boss");
   assert.equal(note.editor, worker.username);
   assert.equal(note.version, 2);
   assert.equal(note.body, "Korekta");
@@ -479,4 +480,65 @@ test("delete requires the right name and counts across all periods, isolates oth
     entryCount: 0,
     noteCount: 0,
   });
+});
+
+test("display names keep their spelling across sign-in, historical entries and notes", async (t) => {
+  const boss = await signIn(setup(t));
+  const worker = { username: "ŁuKasz", password: random() };
+  await send(boss, "user", worker);
+  await send(boss, "user", { ...worker, username: "łukasz" }, 409);
+  const token = await signIn({ ...worker, username: "ŁUKASZ" });
+  const account = (await read(token)).user;
+  assert.equal(account.displayName, "ŁuKasz");
+  const { id: clientId } = await send(token, "client", { name: "Alfa" });
+  const { id } = await send(token, "entry", {
+    clientId,
+    categoryId: 1,
+    kind: "free",
+    amount: 0,
+    date: "2027-01-03",
+    title: "Test",
+    initialNote: "Wiadomość",
+  });
+  const first = (await read(boss)).entries[0];
+  assert.equal(first.author, worker.username);
+  assert.equal(first.notes[0].author, worker.username);
+  await send(token, "entryNote", {
+    entryId: id,
+    id: first.notes[0].id,
+    body: "Zmiana",
+    version: 1,
+  });
+  await send(
+    token,
+    "userSpelling",
+    { id: account.id, displayName: "Łukasz" },
+    403,
+  );
+  await send(
+    boss,
+    "userSpelling",
+    { id: account.id, displayName: "Boss" },
+    400,
+  );
+  await send(boss, "userSpelling", { id: account.id, displayName: "Łukasz" });
+  const updated = await read(token);
+  assert.equal(updated.user.displayName, "Łukasz");
+  assert.equal(updated.entries[0].author, "Łukasz");
+  assert.equal(updated.entries[0].authorId, account.id);
+  assert.equal(updated.entries[0].notes[0].author, "Łukasz");
+  assert.equal(updated.entries[0].notes[0].editor, "Łukasz");
+  assert.equal(updated.entries[0].notes[0].authorId, account.id);
+  await send(token, "deleteEntry", { id });
+  const legacy = { username: "piotrek", password: random() };
+  await send(boss, "user", legacy);
+  env.DB.prepare(
+    "UPDATE cms_users SET display_name=NULL WHERE username='piotrek'",
+  ).run();
+  const piotrek = await signIn(legacy);
+  assert.equal((await read(piotrek)).user.displayName, "Piotrek");
+  assert.equal(
+    (await read(boss)).users.find((u) => u.username === "piotrek").displayName,
+    "Piotrek",
+  );
 });

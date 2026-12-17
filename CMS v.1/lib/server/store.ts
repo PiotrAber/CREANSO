@@ -15,10 +15,15 @@ import {
 import { standardTerms } from "../format";
 import type { Entry, EntryNote } from "../types";
 
+// Legacy accounts only retained their lowercase login. Keep exact case for all new names.
+function label(name: string) {
+  return name.replace(/^./u, (initial) => initial.toLocaleUpperCase("pl-PL"));
+}
 function publicAccount(user: Account) {
   return {
     id: user.id,
     username: user.username,
+    displayName: user.displayName ?? label(user.username),
     admin: !!user.admin,
     active: !!user.active,
   };
@@ -34,27 +39,38 @@ export async function summary(db: D1Database, actor: Account) {
       db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
       db.prepare(
         "SELECT e.id,e.client_id AS clientId,e.category_id AS categoryId,e.title,e.date,e.amount,e.kind," +
-          "u.username AS author FROM cms_entries e JOIN cms_users u ON u.id=e.author_id ORDER BY e.date DESC,e.id DESC",
+          "e.author_id AS authorId,u.username AS author,u.display_name AS authorDisplay FROM cms_entries e JOIN cms_users u ON u.id=e.author_id ORDER BY e.date DESC,e.id DESC",
       ),
       db.prepare(
         "SELECT id,category_id AS categoryId,date,amount FROM cms_costs ORDER BY date DESC,id DESC",
       ),
       db
         .prepare(
-          "SELECT id,username,admin,active FROM cms_users WHERE ?=1 ORDER BY admin DESC,username",
+          "SELECT id,username,display_name AS displayName,admin,active FROM cms_users WHERE ?=1 ORDER BY admin DESC,username",
         )
         .bind(actor.admin),
       db.prepare(`SELECT n.id,n.entry_id AS entryId,n.body,n.version,n.created_at AS createdAt,
-      n.updated_at AS updatedAt,author.username AS author,editor.username AS editor
+      n.updated_at AS updatedAt,n.author_id AS authorId,author.username AS author,author.display_name AS authorDisplay,
+      editor.username AS editor,editor.display_name AS editorDisplay
       FROM cms_entry_notes n JOIN cms_users author ON author.id=n.author_id
       LEFT JOIN cms_users editor ON editor.id=n.editor_id
       ORDER BY n.created_at DESC,n.id DESC`),
     ],
   );
   const byEntry = new Map<number, EntryNote[]>();
-  for (const note of notes.results as EntryNote[]) {
+  type AuthorDisplay = { authorDisplay: string | null };
+  for (const {
+    authorDisplay,
+    editorDisplay,
+    ...note
+  } of notes.results as (EntryNote &
+    AuthorDisplay & { editorDisplay: string | null })[]) {
     const list = byEntry.get(note.entryId) ?? [];
-    list.push(note);
+    list.push({
+      ...note,
+      author: authorDisplay ?? label(note.author),
+      editor: editorDisplay ?? (note.editor ? label(note.editor) : null),
+    });
     byEntry.set(note.entryId, list);
   }
   return {
@@ -62,10 +78,13 @@ export async function summary(db: D1Database, actor: Account) {
     users: (accounts.results as Account[]).map(publicAccount),
     clients: clients.results,
     categories: categories.results,
-    entries: (entries.results as Omit<Entry, "notes">[]).map((e) => ({
-      ...e,
-      notes: byEntry.get(Number(e.id)) ?? [],
-    })),
+    entries: (entries.results as (Omit<Entry, "notes"> & AuthorDisplay)[]).map(
+      ({ authorDisplay, ...e }) => ({
+        ...e,
+        author: authorDisplay ?? label(e.author),
+        notes: byEntry.get(Number(e.id)) ?? [],
+      }),
+    ),
     costs: costs.results,
   };
 }

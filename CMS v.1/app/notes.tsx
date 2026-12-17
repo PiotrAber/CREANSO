@@ -149,7 +149,7 @@ export function Notes({
                       <Pencil />
                       Edytuj
                     </button>
-                    {(data.user.admin || data.user.username === n.author) && (
+                    {(data.user.admin || data.user.id === n.authorId) && (
                       <button
                         className="bare"
                         aria-label="Usuń notatkę"

@@ -330,9 +330,11 @@ function Workspace({
               onClick={() => toggle(!menu)}
             >
               <span className="avatar">
-                {data.user.username[0].toUpperCase()}
+                {Array.from(data.user.displayName)[0].toLocaleUpperCase(
+                  "pl-PL",
+                )}
               </span>
-              <span>{data.user.username}</span>
+              <span title={data.user.displayName}>{data.user.displayName}</span>
               <ChevronDown size={18} />
             </button>
             {menu && (

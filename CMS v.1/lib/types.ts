@@ -1,6 +1,7 @@
 export type User = {
   id: number;
   username: string;
+  displayName: string;
   admin: boolean;
   active: boolean;
 };
@@ -28,6 +29,7 @@ export type EntryNote = {
   id: number;
   entryId: number;
   body: string;
+  authorId: number;
   author: string;
   createdAt: number;
   editor: string | null;
@@ -42,6 +44,7 @@ export type Entry = {
   date: string;
   amount: number;
   kind: "free" | "paid" | "estimate";
+  authorId: number;
   author: string;
   notes: EntryNote[];
 };
