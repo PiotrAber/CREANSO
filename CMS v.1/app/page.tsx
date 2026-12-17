@@ -185,19 +185,7 @@ function Workspace({
   expire: () => void;
 }) {
   const [hash, setHash] = useState(() => location.hash.slice(1));
-  const [period, choose] = useState<Period>(() => {
-    try {
-      const p = JSON.parse(sessionStorage.getItem("cms-period") || "null");
-      if (
-        p &&
-        /^\d{4}-\d{2}-\d{2}$/.test(p.from) &&
-        /^\d{4}-\d{2}-\d{2}$/.test(p.to) &&
-        p.from <= p.to
-      )
-        return p;
-    } catch {}
-    return monthRange(2027, 1, 3);
-  });
+  const [period, setPeriod] = useState<Period>(() => monthRange(2027, 1, 12));
   const [modal, show] = useState<Exclude<Modal, { type: "notes" }> | null>(
     null,
   );
@@ -238,12 +226,6 @@ function Workspace({
       : undefined;
   const detail = page === "klienci" ? client : undefined;
   const r = report(data, period);
-  function setPeriod(p: Period) {
-    try {
-      sessionStorage.setItem("cms-period", JSON.stringify(p));
-    } catch {}
-    choose(p);
-  }
   function notify(s: string) {
     clearTimeout(timer.current);
     tell(s);

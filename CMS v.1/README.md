@@ -7,7 +7,7 @@
 1. W **Ustawieniach** administrator dodaje konta, kategorie i koszty działów. Wyłączenie konta kończy jego sesje. Każdy użytkownik może zmienić własne hasło w menu konta.
 2. **Klienci** zawierają kartotekę kontaktową i rozliczeniową. Wybierz firmę, aby uzupełnić dane, dodać temat albo wyświetlić jej raport. Wyszukiwarka obejmuje też NIP, osobę kontaktową, telefon i adresy e-mail.
 3. **Tematy** obejmują pozycje rozliczeniowe, darmowe i estymacje. Po rozliczeniu estymacji zmień jej typ w istniejącym wpisie. Dodanie drugiego wpisu podwoiłoby kwotę.
-4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Zakres dat dotyczy wszystkich widoków. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
+4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Po zalogowaniu i odświeżeniu strony panel otwiera cały 2027 rok. Ręcznie wybrany zakres dat obowiązuje we wszystkich zakładkach do ponownego wczytania strony. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
 5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Koszty są przypisane do kategorii. Przy filtrze klienta lub typu CMS pomija koszty i wynik. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
 
 ### Pisownia nazw użytkowników
