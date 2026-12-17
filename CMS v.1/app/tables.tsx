@@ -1,10 +1,11 @@
+import { Grid, Mode, MonthlyGrid, MetricField, type Column } from "./grid";
 import { useState } from "react";
 import {
   ChevronRight,
+  StickyNote,
   Plus,
   Pencil,
   Contact,
-  ReceiptText,
   Download,
   Printer,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import {
   report,
   type Filters,
   type Totals,
+  type Metric,
 } from "@/lib/reports";
 import type { Data, Client, Entry } from "@/lib/types";
 type Result = ReturnType<typeof report>;
@@ -103,28 +105,111 @@ export function Directory({
   r,
   open,
   home = false,
-}: {
-  r: Result;
-  open: Open;
-  home?: boolean;
-}) {
+  data,
+  period,
+}: Props & { r: Result; home?: boolean; period: Period }) {
   const [query, change] = useState("");
-  const found = r.clients.filter((c) =>
-    [
-      c.name,
-      c.company,
-      c.contactName,
-      c.taxId,
-      c.email,
-      c.phone,
-      c.billingEmail,
-    ].some((s) => norm(s).includes(norm(query))),
+  const [monthly, toggle] = useState(false);
+  const [metric, measure] = useState<Metric>("revenue");
+  const [category, choose] = useState(0);
+  const result =
+    monthly && category ? report(data, { ...period, categoryId: category }) : r;
+  const needle = norm(query);
+  const found = result.clients.filter(
+    (c) =>
+      (!monthly || !category || c.count) &&
+      [
+        c.name,
+        c.company,
+        c.contactName,
+        c.taxId,
+        c.email,
+        c.phone,
+        c.billingEmail,
+      ].some((s) => norm(s).includes(needle)),
   );
-  if (!home) found.sort(byName);
+  const label = home ? "Klienci" : "Kartoteka klientów";
+  type Row = Result["clients"][number];
+  const first: Column<Row> = {
+    label: "Klient",
+    get: (c) => c.name,
+    render: (c) => (
+      <a href={"#klienci/" + c.id} className="entity">
+        <Initials name={c.name} />
+        <span>{c.name}</span>
+      </a>
+    ),
+  };
+  const columns: Column<Row>[] = [first];
+  if (!home)
+    columns.push(
+      {
+        label: "Kontakt",
+        className: "optional",
+        get: (c) => c.contactName || c.email || c.phone,
+        render: (c) => (
+          <>
+            {c.contactName || c.email || c.phone || "—"}
+            {c.contactName && <small>{c.email || c.phone}</small>}
+          </>
+        ),
+      },
+      {
+        label: "NIP / VAT ID",
+        className: "optional",
+        get: (c) => c.taxId,
+        render: (c) => c.taxId || "—",
+      },
+    );
+  const categories = (row: Row) =>
+    r.categories.filter((cat) => row.categoryIds.includes(cat.id));
+  columns.push(
+    {
+      label: "Kategorie",
+      className: "secondary",
+      get: (c) =>
+        categories(c)
+          .map((cat) => cat.code)
+          .join(" "),
+      render: (c) => (
+        <div className="badges">
+          {categories(c).map((cat) => (
+            <Badge key={cat.id} cat={cat} />
+          ))}
+          {!c.categoryIds.length && "—"}
+        </div>
+      ),
+    },
+    {
+      label: "Tematy",
+      className: "secondary center",
+      get: (c) => c.count,
+      first: "descending",
+    },
+    {
+      label: "Darmowe",
+      className: "optional center",
+      get: (c) => c.free,
+      first: "descending",
+    },
+    {
+      label: "Przychód",
+      className: "num",
+      get: (c) => c.revenue,
+      render: (c) => <b>{money(c.revenue)}</b>,
+      first: "descending",
+    },
+  );
+  function details(c: Row) {
+    location.hash = "klienci/" + c.id;
+  }
   return (
     <section className="panel list">
       <div className="bar">
-        <h2>{home ? "Klienci" : "Kartoteka klientów"}</h2>
+        <div className="bar-title">
+          <h2>{label}</h2>
+          <Mode monthly={monthly} set={toggle} />
+        </div>
         <div className="tools">
           <SearchBox value={query} change={change} label="Szukaj klienta" />
           <button className="outline" onClick={() => open({ type: "client" })}>
@@ -133,75 +218,53 @@ export function Directory({
           </button>
         </div>
       </div>
-      <div className="scroll">
-        <table className="directory">
-          <thead>
-            <tr>
-              <th>Klient</th>
-              {!home && (
-                <>
-                  <th className="optional">Kontakt</th>
-                  <th className="optional">NIP / VAT ID</th>
-                </>
-              )}
-              <th className="secondary">Kategorie</th>
-              <th className="secondary center">Tematy</th>
-              <th className="optional center">Darmowe</th>
-              <th className="num">Przychód</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {found.map((c) => (
-              <tr
-                key={c.id}
-                className="clickable"
-                onClick={() => {
-                  location.hash = "klienci/" + c.id;
-                }}
-              >
-                <td>
-                  <a href={"#klienci/" + c.id} className="entity">
-                    <Initials name={c.name} />
-                    <span>{c.name}</span>
-                  </a>
-                </td>
-                {!home && (
-                  <>
-                    <td className="optional">
-                      {c.contactName || c.email || c.phone || "—"}
-                      {c.contactName && <small>{c.email || c.phone}</small>}
-                    </td>
-                    <td className="optional">{c.taxId || "—"}</td>
-                  </>
-                )}
-                <td className="secondary">
-                  <div className="badges">
-                    {r.categories
-                      .filter((cat) => c.categoryIds.includes(cat.id))
-                      .map((cat) => (
-                        <Badge key={cat.id} cat={cat} />
-                      ))}
-                    {!c.categoryIds.length && "—"}
-                  </div>
-                </td>
-                <td className="secondary center">{c.count}</td>
-                <td className="optional center">{c.free}</td>
-                <td className="num">
-                  <b>{money(c.revenue)}</b>
-                </td>
-                <td className="end">
-                  <ChevronRight aria-hidden size={18} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {monthly ? (
+        <>
+          <div className="month-tools">
+            <MetricField value={metric} set={measure} />
+            <select
+              aria-label="Kategoria w widoku miesięcznym"
+              value={category}
+              onChange={(e) => choose(Number(e.target.value))}
+            >
+              <option value="0">Wszystkie kategorie</option>
+              {r.categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code} · {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <MonthlyGrid
+            label={label}
+            months={result.months}
+            rows={found}
+            metric={metric}
+            first={first}
+            onRow={details}
+            alphabetical={!home}
+          />
+        </>
+      ) : (
+        <Grid
+          label={label}
+          columns={columns}
+          data={found}
+          className="directory"
+          onRow={details}
+          rowKey={(c) => c.id}
+          initial={
+            home
+              ? { column: "Przychód", direction: "descending" }
+              : { column: "Klient", direction: "ascending" }
+          }
+          action={() => <ChevronRight aria-hidden size={18} />}
+        />
+      )}
       {!found.length && (
         <Empty>
-          {query
-            ? "Brak klientów pasujących do wyszukiwania."
+          {query || (category && monthly)
+            ? "Brak klientów pasujących do filtrów."
             : "Dodaj pierwszego klienta, aby przypisać mu tematy."}
         </Empty>
       )}
@@ -297,22 +360,124 @@ export function Entries({
 }: Props & { period: Period; clientId?: number }) {
   const [filters, set] = useState<Chooser>({ clientId });
   const [q, change] = useState("");
+  const [monthly, toggle] = useState(false);
   const clients = new Map(data.clients.map((c) => [c.id, c.name]));
+  const cats = new Map(data.categories.map((c) => [c.id, c]));
   const rows = report(data, { ...period, ...filters })
     .entries.reverse()
     .filter((e) =>
-      norm([e.title, e.author, clients.get(e.clientId)].join(" ")).includes(
-        norm(q),
-      ),
+      norm(
+        [
+          e.title,
+          e.author,
+          clients.get(e.clientId),
+          ...e.notes.map((n) => n.body),
+        ].join(" "),
+      ).includes(norm(q)),
     );
+  const label = clientId ? "Tematy klienta" : "Lista tematów";
+  const edit = (item: Entry) => open({ type: "entry", item });
+  const columns: Column<Entry>[] = [
+    {
+      label: "Data",
+      className: "secondary",
+      get: (e) => e.date,
+      render: (e) => datePL(e.date),
+      first: "descending",
+    },
+    {
+      label: "Temat",
+      get: (e) => e.title,
+      render: (e) => (
+        <>
+          <button
+            className="text-button"
+            onClick={(ev) => {
+              ev.stopPropagation();
+              edit(e);
+            }}
+          >
+            {e.title}
+          </button>
+          <small className="mobile-only">
+            {datePL(e.date)} · {cats.get(e.categoryId)?.code} · {kinds[e.kind]}
+          </small>
+          {!clientId && (
+            <small className="medium-only">{clients.get(e.clientId)}</small>
+          )}
+        </>
+      ),
+    },
+  ];
+  if (!clientId)
+    columns.push({
+      label: "Klient",
+      className: "optional",
+      get: (e) => clients.get(e.clientId),
+      render: (e) => (
+        <a
+          className="link"
+          onClick={(ev) => ev.stopPropagation()}
+          href={"#klienci/" + e.clientId}
+        >
+          {clients.get(e.clientId)}
+        </a>
+      ),
+    });
+  columns.push(
+    {
+      label: "Kategoria",
+      className: "secondary",
+      get: (e) => cats.get(e.categoryId)?.code,
+      render: (e) => <Badge cat={cats.get(e.categoryId)!} />,
+    },
+    { label: "Typ", className: "secondary", get: (e) => kinds[e.kind] },
+    { label: "Autor", className: "optional", get: (e) => e.author },
+    {
+      label: "Notatki",
+      className: "note-column center",
+      get: (e) => e.notes.length,
+      first: "descending",
+      render: (e) => (
+        <button
+          type="button"
+          className={"note-link" + (e.notes.length ? " has-notes" : "")}
+          aria-label={
+            "Notatki do tematu " + e.title + " (" + e.notes.length + ")"
+          }
+          title={e.notes.length ? "Pokaż notatki" : "Dodaj notatkę"}
+          onClick={(event) => {
+            event.stopPropagation();
+            open({ type: "notes", item: e });
+          }}
+        >
+          <StickyNote />
+          {e.notes.length || "+"}
+        </button>
+      ),
+    },
+    {
+      label: "Kwota",
+      className: "num",
+      get: (e) => e.amount,
+      render: (e) => <b>{money(e.amount)}</b>,
+      first: "descending",
+    },
+  );
   return (
     <section className="panel list">
       <div className="bar">
-        <h2>
-          {clientId ? "Tematy klienta" : "Lista tematów"}{" "}
-          <small>{rows.length}</small>
-        </h2>
-        <SearchBox label="Szukaj tematu" value={q} change={change} />
+        <div className="bar-title">
+          <h2>
+            {label} <small>{rows.length}</small>
+          </h2>
+          <Mode monthly={monthly} set={toggle} list />
+        </div>
+        <SearchBox
+          label="Szukaj tematu lub notatki"
+          value={q}
+          change={change}
+        />
       </div>
       <FiltersRow
         data={data}
@@ -320,74 +485,23 @@ export function Entries({
         set={set}
         hideClient={!!clientId}
       />
-      <div className="scroll">
-        <table className="entries">
-          <thead>
-            <tr>
-              <th className="secondary">Data</th>
-              <th>Temat</th>
-              {!clientId && <th className="optional">Klient</th>}
-              <th className="secondary">Kategoria</th>
-              <th className="secondary">Typ</th>
-              <th className="optional">Autor</th>
-              <th className="num">Kwota</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((e) => {
-              const cat = data.categories.find((c) => c.id === e.categoryId)!;
-              return (
-                <tr
-                  key={e.id}
-                  className="clickable"
-                  onClick={() => open({ type: "entry", item: e })}
-                >
-                  <td className="secondary">{datePL(e.date)}</td>
-                  <td>
-                    <button
-                      className="text-button"
-                      onClick={() => open({ type: "entry", item: e })}
-                    >
-                      {e.title}
-                    </button>
-                    <small className="mobile-only">
-                      {datePL(e.date)} · {cat.code} · {kinds[e.kind]}
-                    </small>
-                    {!clientId && (
-                      <small className="medium-only">
-                        {clients.get(e.clientId)}
-                      </small>
-                    )}
-                  </td>
-                  {!clientId && (
-                    <td className="optional">
-                      <a
-                        className="link"
-                        onClick={(ev) => ev.stopPropagation()}
-                        href={"#klienci/" + e.clientId}
-                      >
-                        {clients.get(e.clientId)}
-                      </a>
-                    </td>
-                  )}
-                  <td className="secondary">
-                    <Badge cat={cat} />
-                  </td>
-                  <td className="secondary">{kinds[e.kind]}</td>
-                  <td className="optional">{e.author}</td>
-                  <td className="num">
-                    <b>{money(e.amount)}</b>
-                  </td>
-                  <td className="end">
-                    <Pencil size={16} aria-hidden />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <Grid
+        key={monthly ? "months" : "list"}
+        className="entries"
+        label={label}
+        data={rows}
+        columns={columns}
+        initial={{
+          column: "Data",
+          direction: monthly ? "ascending" : "descending",
+        }}
+        onRow={edit}
+        rowKey={(e) => e.id}
+        action={() => <Pencil size={16} aria-hidden />}
+        groupByMonth={
+          monthly ? { date: (e) => e.date, amount: (e) => e.amount } : undefined
+        }
+      />
       {!rows.length ? (
         <Empty>Brak tematów dla wybranego okresu i filtrów.</Empty>
       ) : (
@@ -398,6 +512,74 @@ export function Entries({
     </section>
   );
 }
+
+function Financial({
+  title,
+  first,
+  rows,
+  costs,
+  initial,
+}: {
+  title: string;
+  first: Column<SummaryRow>;
+  rows: SummaryRow[];
+  costs: boolean;
+  initial: OrderBy;
+}) {
+  const columns: Column<SummaryRow>[] = [
+    first,
+    { label: "Tematy", get: (r) => r.count, first: "descending" },
+    { label: "Darmowe", get: (r) => r.free, first: "descending" },
+    {
+      label: "Rozliczeniowe",
+      get: (r) => r.paid,
+      render: (r) => money(r.paid),
+      first: "descending",
+    },
+    {
+      label: "Estymacje",
+      get: (r) => r.estimate,
+      render: (r) => money(r.estimate),
+      first: "descending",
+    },
+    {
+      label: "Przychód",
+      get: (r) => r.revenue,
+      render: (r) => <b>{money(r.revenue)}</b>,
+      first: "descending",
+    },
+  ];
+  if (costs)
+    columns.push(
+      {
+        label: "Koszty",
+        get: (r) => r.costs,
+        render: (r) => money(r.costs),
+        first: "descending",
+      },
+      {
+        label: "Wynik",
+        get: (r) => r.profit,
+        render: (r) => money(r.profit, true),
+        first: "descending",
+      },
+    );
+  return (
+    <>
+      <Grid
+        label={title}
+        className="financial"
+        data={rows}
+        columns={columns}
+        rowKey={(r) => r.label}
+        initial={initial}
+      />
+      {!rows.length && <Empty />}
+    </>
+  );
+}
+type SummaryRow = Totals & { label: string };
+type OrderBy = { column: string; direction: "ascending" | "descending" };
 
 export function Reports({
   data,
@@ -413,74 +595,30 @@ export function Reports({
   const filters = { ...period, ...f };
   const r = report(data, filters);
   const a = r.totals;
+  const [monthly, toggle] = useState(false);
+  const [metric, measure] = useState<Metric>("revenue");
+  const cats = r.categories.filter((c) => c.count || c.costs);
+  const clients = r.clients.filter((c) => c.count);
   function download(print = false) {
     try {
       warn("");
-      (print ? printReport : exportCsv)(data, filters);
+      (print ? printReport : exportCsv)(
+        data,
+        filters,
+        monthly ? metric : undefined,
+      );
     } catch (e) {
       warn(e instanceof Error ? e.message : "Błąd eksportu.");
     }
-  }
-  function section(
-    title: string,
-    heading: string,
-    rows: [string, Totals][],
-    costs = r.includeCosts,
-  ) {
-    return (
-      <section className="panel list" key={title}>
-        <div className="bar">
-          <h2>{title}</h2>
-        </div>
-        <div className="scroll">
-          <table className="financial">
-            <thead>
-              <tr>
-                <th>{heading}</th>
-                <th>Tematy</th>
-                <th>Darmowe</th>
-                <th>Rozliczeniowe</th>
-                <th>Estymacje</th>
-                <th>Przychód</th>
-                {costs && (
-                  <>
-                    <th>Koszty</th>
-                    <th>Wynik</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([name, t]) => (
-                <tr key={name}>
-                  <td>{name}</td>
-                  <td>{t.count}</td>
-                  <td>{t.free}</td>
-                  <td>{money(t.paid)}</td>
-                  <td>{money(t.estimate)}</td>
-                  <td>
-                    <b>{money(t.revenue)}</b>
-                  </td>
-                  {costs && (
-                    <>
-                      <td>{money(t.costs)}</td>
-                      <td>{money(t.profit, true)}</td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!rows.length && <Empty />}
-      </section>
-    );
   }
   return (
     <>
       <section className="panel list">
         <div className="bar">
-          <h2>Eksport raportu</h2>
+          <div className="bar-title">
+            <h2>Eksport raportu</h2>
+            <Mode monthly={monthly} set={toggle} />
+          </div>
           <div className="tools">
             <button onClick={() => download(true)}>
               <Printer />
@@ -493,6 +631,15 @@ export function Reports({
           </div>
         </div>
         <FiltersRow data={data} filters={f} set={set} />
+        {monthly && (
+          <div className="month-tools">
+            <MetricField value={metric} set={measure} />
+            <span className="hint">
+              Podział na miesiące obejmuje kategorie i klientów, również w
+              eksporcie.
+            </span>
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
         <div className="subtotal">
           <span>
@@ -527,22 +674,80 @@ export function Reports({
           </p>
         )}
       </section>
-      {section(
-        "Miesiące",
-        "Miesiąc",
-        r.months.map((m) => [shortMonth(m.month), m]),
-      )}
-      {section(
-        "Kategorie",
-        "Kategoria",
-        r.categories.filter((c) => c.count || c.costs).map((c) => [c.code, c]),
-      )}
-      {section(
-        "Klienci",
-        "Klient",
-        r.clients.filter((c) => c.count).map((c) => [c.name, c]),
-        false,
-      )}
+      <section className="panel list">
+        <div className="bar">
+          <h2>Miesiące</h2>
+        </div>
+        <Financial
+          title="Miesiące"
+          first={{
+            label: "Miesiąc",
+            get: (r) => r.label,
+            render: (r) => shortMonth(r.label),
+          }}
+          initial={{ column: "Miesiąc", direction: "ascending" }}
+          rows={r.months.map((m) => ({ ...m, label: m.month }))}
+          costs={r.includeCosts}
+        />
+      </section>
+      <section className="panel list">
+        <div className="bar">
+          <h2>Kategorie</h2>
+        </div>
+        {monthly ? (
+          <MonthlyGrid
+            rows={cats}
+            months={r.months}
+            first={{
+              label: "Kategoria",
+              get: (c) => c.code,
+              render: (c) => <Badge cat={c} />,
+            }}
+            metric={metric}
+            label="Kategorie"
+          />
+        ) : (
+          <Financial
+            title="Kategorie"
+            first={{ label: "Kategoria", get: (c) => c.label }}
+            initial={{ column: "Kategoria", direction: "ascending" }}
+            rows={cats.map((c) => ({ ...c, label: c.code }))}
+            costs={r.includeCosts}
+          />
+        )}
+        {monthly && !cats.length && <Empty />}
+      </section>
+      <section className="panel list">
+        <div className="bar">
+          <h2>Klienci</h2>
+        </div>
+        {monthly ? (
+          <MonthlyGrid
+            rows={clients}
+            months={r.months}
+            first={{
+              label: "Klient",
+              get: (c) => c.name,
+              render: (c) => (
+                <a href={"#klienci/" + c.id} className="link">
+                  {c.name}
+                </a>
+              ),
+            }}
+            metric={metric}
+            label="Klienci"
+          />
+        ) : (
+          <Financial
+            title="Klienci"
+            first={{ label: "Klient", get: (c) => c.label }}
+            initial={{ column: "Przychód", direction: "descending" }}
+            rows={clients.map((c) => ({ ...c, label: c.name }))}
+            costs={false}
+          />
+        )}
+        {monthly && !clients.length && <Empty />}
+      </section>
     </>
   );
 }
@@ -550,6 +755,7 @@ export function Reports({
 export function Settings({ data, open, period }: Props & { period: Period }) {
   const admin = data.user.admin;
   const costs = report(data, period).costs.reverse();
+  const cats = new Map(data.categories.map((c) => [c.id, c]));
   return (
     <>
       <div className="split">
@@ -633,23 +839,47 @@ export function Settings({ data, open, period }: Props & { period: Period }) {
             </button>
           )}
         </div>
-        {costs.map((c) => (
-          <div key={c.id} className="record">
-            <ReceiptText className="secondary" />
-            <span>{datePL(c.date)}</span>
-            <Badge cat={data.categories.find((v) => v.id === c.categoryId)!} />
-            <b>{money(c.amount)}</b>
-            {admin && (
-              <button
-                className="bare"
-                aria-label={"Edytuj koszt " + datePL(c.date)}
-                onClick={() => open({ type: "cost", item: c })}
-              >
-                <Pencil />
-              </button>
-            )}
-          </div>
-        ))}
+        <Grid
+          label="Koszty"
+          className="costs-table"
+          data={costs}
+          rowKey={(c) => c.id}
+          initial={{ column: "Data", direction: "descending" }}
+          columns={[
+            {
+              label: "Data",
+              get: (c) => c.date,
+              render: (c) => datePL(c.date),
+              first: "descending",
+            },
+            {
+              label: "Kategoria",
+              get: (c) => cats.get(c.categoryId)?.code,
+              render: (c) => <Badge cat={cats.get(c.categoryId)!} />,
+            },
+            {
+              label: "Kwota",
+              get: (c) => c.amount,
+              render: (c) => <b>{money(c.amount)}</b>,
+              className: "num",
+              first: "descending",
+            },
+          ]}
+          action={
+            admin
+              ? (c) => (
+                  <button
+                    className="bare"
+                    aria-label={"Edytuj koszt " + datePL(c.date)}
+                    onClick={() => open({ type: "cost", item: c })}
+                  >
+                    <Pencil />
+                  </button>
+                )
+              : undefined
+          }
+        />
+
         {!costs.length && <Empty />}
       </section>
     </>

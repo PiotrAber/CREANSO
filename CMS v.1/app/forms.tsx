@@ -12,7 +12,7 @@ import {
 } from "@/lib/format";
 import type { Client, Data, Entry } from "@/lib/types";
 import { Password, Popup } from "./controls";
-import { Trash2 } from "lucide-react";
+import { Trash2, StickyNote } from "lucide-react";
 
 function ClientFields({ client: c }: { client?: Client }) {
   return (
@@ -117,7 +117,7 @@ export function Editor({
   open,
   close,
 }: {
-  m: Modal;
+  m: Exclude<Modal, { type: "notes" }>;
   data: Data;
   period: Period;
   save: (payload: Record<string, unknown>, message: string) => Promise<void>;
@@ -323,6 +323,31 @@ export function Editor({
               )}
             </>
           )}
+          {m.type === "entry" &&
+            (m.item ? (
+              <button
+                type="button"
+                disabled={busy}
+                className="outline"
+                onClick={() => open({ type: "notes", item: m.item! })}
+              >
+                <StickyNote />
+                Notatki do tematu (
+                {data.entries.find((e) => e.id === m.item!.id)?.notes.length ??
+                  0}
+                )
+              </button>
+            ) : (
+              <label>
+                Notatka do tematu (opcjonalnie)
+                <textarea
+                  name="initialNote"
+                  maxLength={5000}
+                  rows={2}
+                  placeholder="Wewnętrzne ustalenia zespołu"
+                />
+              </label>
+            ))}
           {m.type === "category" && (
             <>
               <div className="pair">
@@ -394,7 +419,8 @@ export function Editor({
           )}
           {m.type === "deleteEntry" && (
             <p>
-              Trwale usunąć temat „{m.item.title}” z dnia {datePL(m.item.date)}?
+              Trwale usunąć temat „{m.item.title}” z dnia {datePL(m.item.date)}?{" "}
+              {m.item.notes.length > 0 && "Usuniesz też powiązane notatki."}
             </p>
           )}
           {m.type === "deleteCost" && (

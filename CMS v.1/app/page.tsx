@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Brand, Password, RangeChooser } from "./controls";
+import { Notes } from "./notes";
 import { Editor } from "./forms";
 import { Directory, Entries, Profile, Reports, Settings } from "./tables";
 import { Overview } from "./overview";
@@ -146,7 +147,31 @@ function Workspace({
     } catch {}
     return monthRange(2027, 1, 3);
   });
-  const [modal, open] = useState<Modal | null>(null);
+  const [modal, show] = useState<Exclude<Modal, { type: "notes" }> | null>(
+    null,
+  );
+  const [noteId, thread] = useState<number | null>(null);
+  function open(next: Modal | null) {
+    if (next?.type === "notes") thread(next.item.id);
+    else {
+      thread(null);
+      show(next);
+    }
+  }
+  async function saveNote(payload: Record<string, unknown>) {
+    try {
+      await api(payload);
+    } catch (e) {
+      if (e instanceof Expired) expire();
+      else await reload().catch(() => {});
+      throw e;
+    }
+    try {
+      if (!(await reload())) expire();
+    } catch {
+      throw new Error("Zapisano notatkę. Odśwież stronę, aby wczytać zmiany.");
+    }
+  }
   const [menu, toggle] = useState(false);
   const [message, tell] = useState("");
   const [error, warn] = useState("");
@@ -308,14 +333,14 @@ function Workspace({
         {page === "pulpit" && (
           <>
             <Overview r={r} />
-            <Directory r={r} open={open} home />
+            <Directory data={data} period={period} r={r} open={open} home />
           </>
         )}
         {page === "klienci" &&
           (detail ? (
             <Profile data={data} client={detail} open={open} period={period} />
           ) : (
-            <Directory r={r} open={open} />
+            <Directory data={data} period={period} r={r} open={open} />
           ))}
         {page === "tematy" && (
           <Entries data={data} open={open} period={period} />
@@ -337,6 +362,14 @@ function Workspace({
           <CheckCircle2 />
           {message}
         </div>
+      )}
+      {noteId !== null && (
+        <Notes
+          entryId={noteId}
+          data={data}
+          close={() => thread(null)}
+          save={saveNote}
+        />
       )}
       {modal && (
         <Editor

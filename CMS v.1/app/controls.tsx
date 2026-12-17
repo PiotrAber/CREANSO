@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useId, useState, useRef, useEffect, type ReactNode } from "react";
 import {
   Calendar,
   ChevronDown,
@@ -118,6 +118,7 @@ export function Popup({
   wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
   useEffect(() => {
     const el = ref.current!;
     el.showModal();
@@ -126,7 +127,7 @@ export function Popup({
   return (
     <dialog
       ref={ref}
-      aria-labelledby="modal-heading"
+      aria-labelledby={headingId}
       className={wide ? "wide" : ""}
       onCancel={(e) => {
         e.preventDefault();
@@ -134,7 +135,7 @@ export function Popup({
       }}
     >
       <div className="pop-title">
-        <h2 id="modal-heading">{title}</h2>
+        <h2 id={headingId}>{title}</h2>
         <button
           className="bare"
           aria-label="Zamknij"

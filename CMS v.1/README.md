@@ -10,6 +10,20 @@
 4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Zakres dat dotyczy wszystkich widoków. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
 5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Koszty są przypisane do kategorii. Przy filtrze klienta lub typu CMS pomija koszty i wynik. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
 
+### Notatki do tematów
+
+Pierwszą notatkę możesz wpisać przy dodawaniu tematu. Kliknij ikonę w kolumnie **Notatki** przy konkretnej pozycji w zakładce **Tematy** lub na karcie klienta, aby dodać kolejną albo edytować istniejącą. Licznik pokazuje liczbę notatek przypisanych do tego wpisu. Wyszukiwarka obejmuje treść notatek.
+
+Zalogowane osoby mogą czytać i edytować notatki zespołu. Aplikacja wyświetla autora i datę, a po zmianach także ostatniego redaktora i czas edycji. Samą notatkę może usunąć autor lub administrator. Usunięcie tematu usuwa przypisane mu notatki. Notatki nie trafiają do CSV ani do wydruku.
+
+### Sortowanie i porównanie miesięcy
+
+Kliknij nazwę kolumny, żeby posortować wiersze. Drugie kliknięcie odwraca kolejność. Na mniejszych ekranach lista **Sortuj wg** uwzględnia również schowane kolumny. Brakujące wartości trafiają na koniec.
+
+W widoku **Miesiąc po miesiącu** każdy klient ma osobny wiersz. Kolumny pokazują kolejne miesiące wybranego okresu i sumę. Na pulpicie oraz w kartotece możesz wybrać kategorię i porównać przychody, pozycje rozliczeniowe, estymacje lub liczby tematów. Kreska oznacza brak wpisów. Filtry i wyszukiwanie wpływają na sumy na dole tabeli.
+
+W zakładce **Tematy** ten sam przełącznik grupuje wpisy według miesiąca z podsumowaniem. W **Raportach** dodaje rozbicie miesięczne klientów i kategorii także do CSV i wydruku. Pliki zachowują standardową kolejność raportu.
+
 Wszystkie aktywne konta mają dostęp do wspólnej kartoteki i finansów, w tym kosztów oraz raportów. Mogą tworzyć i edytować tematy i kartoteki. Użytkownik może usunąć własny temat, administrator także tematy innych osób.
 
 ## Architektura
@@ -31,6 +45,7 @@ npm run install:ci
 npm test
 npm run build
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_gigantic_the_captain.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_entry_notes.sql
 npm start
 ```
 

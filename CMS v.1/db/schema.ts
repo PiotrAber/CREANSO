@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 const id = () => integer("id").primaryKey({ autoIncrement: true });
 
@@ -76,3 +76,22 @@ export const imports = sqliteTable("cms_imports", {
   id: integer("id").primaryKey(),
   digest: text("digest").notNull(),
 });
+
+export const entryNotes = sqliteTable(
+  "cms_entry_notes",
+  {
+    id: id(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    authorId: integer("author_id")
+      .notNull()
+      .references(() => users.id),
+    body: text("body").notNull(),
+    createdAt: integer("created_at").notNull(),
+    editorId: integer("editor_id").references(() => users.id),
+    updatedAt: integer("updated_at"),
+    version: integer("version").notNull().default(1),
+  },
+  (table) => [index("cms_entry_notes_entry_idx").on(table.entryId)],
+);

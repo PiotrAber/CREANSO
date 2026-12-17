@@ -23,6 +23,16 @@ export type Category = {
   name: string;
   color: string;
 };
+export type EntryNote = {
+  id: number;
+  entryId: number;
+  body: string;
+  author: string;
+  createdAt: number;
+  editor: string | null;
+  updatedAt: number | null;
+  version: number;
+};
 export type Entry = {
   id: number;
   clientId: number;
@@ -32,6 +42,7 @@ export type Entry = {
   amount: number;
   kind: "free" | "paid" | "estimate";
   author: string;
+  notes: EntryNote[];
 };
 export type Cost = {
   id: number;

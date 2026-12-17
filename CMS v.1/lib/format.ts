@@ -11,6 +11,7 @@ export const months =
 export const quarters = ["I", "II", "III", "IV"];
 export type Period = { from: string; to: string };
 export type Modal =
+  | { type: "notes"; item: Entry }
   | { type: "entry"; item?: Entry; clientId?: number }
   | { type: "client"; item?: Client }
   | { type: "cost"; item?: Cost }

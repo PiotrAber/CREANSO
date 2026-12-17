@@ -325,3 +325,53 @@ test("repeated failed logins are throttled", async (t) => {
   for (let i = 0; i < 10; i++) await send("", "login", bad, 401);
   await send("", "login", bad, 429);
 });
+
+test("task notes stay separate, preserve authors and reject stale edits", async (t) => {
+  const { boss, token, worker } = await twoAccounts(t);
+  const { id: clientId } = await send(boss, "client", {
+    name: "Alfa",
+    notes: "Kartoteka",
+  });
+  const item = {
+    categoryId: 1,
+    clientId,
+    date: "2027-01-03",
+    title: "Temat",
+    amount: 12345,
+    kind: "paid",
+  };
+  const { id: entryId } = await send(token, "entry", {
+    ...item,
+    initialNote: "Wstęp\nDrugi wiersz",
+  });
+  const other = await send(boss, "entry", item);
+  await send("", "entryNote", { entryId, body: "test" }, 401);
+  await send(token, "entryNote", { entryId, body: "  " }, 400);
+  await send(token, "entryNote", { entryId, body: "x".repeat(5001) }, 400);
+  const added = await send(boss, "entryNote", { entryId, body: "Kolejna" });
+  const original = await read(token);
+  const row = original.entries.find((e) => e.id === entryId);
+  assert.equal(row.notes.length, 2);
+  assert.equal(row.notes[1].body, "Wstęp\nDrugi wiersz");
+  assert.equal(row.notes[1].author, worker.username);
+  assert.equal(original.entries.find((e) => e.id === other.id).notes.length, 0);
+  const update = { entryId, id: added.id, version: 1, body: "Korekta" };
+  await send(token, "entryNote", { ...update, entryId: other.id }, 409);
+  await send(token, "entryNote", update);
+  await send(boss, "entryNote", { ...update, body: "Zbyt późno" }, 409);
+  await send(token, "deleteEntryNote", { ...update, version: 2 }, 409);
+  await send(boss, "entry", { ...item, id: entryId, amount: 900 });
+  const state = await read(boss);
+  const note = state.entries.find((e) => e.id === entryId).notes[0];
+  assert.equal(note.author, "boss");
+  assert.equal(note.editor, worker.username);
+  assert.equal(note.version, 2);
+  assert.equal(note.body, "Korekta");
+  assert.equal(state.clients[0].notes, "Kartoteka");
+  await send(boss, "deleteEntryNote", { ...update, version: 2 });
+  await send(token, "deleteEntry", { id: entryId });
+  assert.equal(
+    env.DB.prepare("SELECT COUNT(*) AS n FROM cms_entry_notes").first("n"),
+    0,
+  );
+});

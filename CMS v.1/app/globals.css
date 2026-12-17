@@ -1782,3 +1782,459 @@ legend {
     flex: auto;
   }
 }
+
+/* Table views */
+.bar-title,
+.month-tools,
+.compact-order,
+.group-row div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bar-title {
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+.segments.mode {
+  width: max-content;
+  max-width: 100%;
+  flex-direction: row;
+}
+.segments.mode button {
+  flex: 0 1 auto;
+  padding-inline: 12px;
+  gap: 7px;
+  min-height: 34px;
+  font-size: 0.86rem;
+}
+.segments.mode button svg {
+  width: 16px;
+  height: 16px;
+}
+.month-tools {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.month-tools select {
+  width: auto;
+  max-width: 100%;
+  min-width: 192px;
+  font-size: 0.91rem;
+  min-height: 40px;
+}
+.month-tools .hint {
+  margin-top: 0;
+}
+.compact-order {
+  display: none;
+}
+.grid-scroll {
+  isolation: isolate;
+  overscroll-behavior-x: contain;
+}
+.grid-scroll thead th {
+  padding-block: 0;
+}
+.sort-header {
+  border: none;
+  background: none;
+  display: inline-flex;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  min-height: 42px;
+  padding: 0;
+  gap: 6px;
+  border-radius: 4px;
+  outline-offset: 0;
+}
+.sort-header svg {
+  width: 14px;
+  height: 14px;
+  color: #77839d;
+  stroke-width: 2;
+}
+.sort-header:hover,
+.sort-header:focus-visible,
+th[aria-sort] .sort-header,
+.sort-header:hover svg,
+th[aria-sort] .sort-header svg {
+  color: var(--blue);
+  background: none;
+}
+th[aria-sort] .sort-header svg {
+  stroke-width: 2.5;
+}
+.matrix :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: clamp(210px, 22vw, 335px);
+  max-width: 335px;
+  box-shadow: 1px 0 var(--edge);
+}
+.matrix tbody td:first-child {
+  background: white;
+}
+.matrix tbody tr:hover td,
+.matrix tbody tr:focus-within td {
+  background: #f6f9ff;
+}
+.matrix tfoot :is(th, td) {
+  border-top: 1px solid var(--edge);
+  border-bottom: 0;
+  background: #f1f5ff;
+  font-weight: 690;
+  color: #172761;
+  padding-block: 14px;
+}
+.matrix th.num,
+.matrix td.num {
+  min-width: 128px;
+}
+.matrix .no-data {
+  color: #8794ad;
+}
+.matrix .entity {
+  font-size: 0.97rem;
+}
+.group-row th {
+  background: var(--light);
+  padding-block: 12px;
+}
+.group-row b {
+  color: #1937c2;
+}
+.group-row span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 480;
+}
+.group-row strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.costs-table td:first-child {
+  width: 26%;
+  white-space: nowrap;
+}
+@media (max-width: 980px) {
+  .compact-order {
+    display: flex;
+    font-size: 0.86rem;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .compact-order select,
+  .compact-order button {
+    font-size: 0.87rem;
+    min-height: 38px;
+    padding-block: 6px;
+  }
+  .compact-order button {
+    padding-inline: 10px;
+  }
+  .compact-order select {
+    width: auto;
+    max-width: 60%;
+    flex: 1;
+  }
+  .bar-title {
+    gap: 12px 18px;
+  }
+}
+@media (max-width: 760px) {
+  .bar-title {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .grid-scroll .sort-header {
+    font-size: 0.85rem;
+    gap: 4px;
+  }
+  .grid-scroll .sort-header svg {
+    width: 13px;
+  }
+  .grid-scroll .matrix :is(th, td):first-child {
+    width: 135px;
+    min-width: 135px;
+    max-width: 135px;
+    padding-right: 10px;
+  }
+  .matrix .entity,
+  .matrix td {
+    font-size: 0.87rem;
+  }
+  .matrix .initials {
+    display: none;
+  }
+  .matrix th.num,
+  .matrix td.num {
+    min-width: 108px;
+    padding-inline: 10px;
+  }
+  .matrix td:last-child,
+  .matrix th:last-child {
+    padding-right: 10px;
+  }
+  .grid-scroll .financial :is(th, td):first-child {
+    min-width: 110px;
+  }
+  .costs-table .end button {
+    padding: 3px;
+  }
+  .costs-table .end button svg {
+    width: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .segments.mode {
+    width: 100%;
+  }
+  .segments.mode button {
+    padding-inline: 7px;
+    flex: auto;
+    font-size: 0.82rem;
+    gap: 6px;
+  }
+  .month-tools select {
+    width: 100%;
+  }
+  .bar-title {
+    gap: 14px;
+  }
+  .compact-order {
+    justify-content: space-between;
+  }
+  .group-row div {
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+  .group-row span {
+    font-size: 0.76rem;
+  }
+  .grid-scroll .costs-table td {
+    font-size: 0.83rem;
+  }
+  .grid-scroll .costs-table .sort-header {
+    font-size: 0.78rem;
+  }
+  .grid-scroll .costs-table :is(th, td) {
+    padding-inline: 4px;
+  }
+  .grid-scroll .costs-table .end {
+    width: 24px;
+  }
+}
+@media (max-width: 390px) {
+  .segments.mode button svg {
+    display: none;
+  }
+  .grid-scroll .matrix :is(th, td):first-child {
+    min-width: 113px;
+    max-width: 113px;
+  }
+  .grid-scroll .sort-header {
+    font-size: 0.8rem;
+  }
+  .group-row span {
+    display: none;
+  }
+}
+
+.month-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.month-scroll span {
+  margin-right: 5px;
+}
+.month-scroll button {
+  padding: 5px 7px;
+  min-height: 32px;
+}
+.month-scroll svg {
+  width: 17px;
+  height: 17px;
+}
+.monthly-scroll {
+  max-height: min(70vh, 760px);
+  scroll-padding-left: clamp(210px, 22vw, 335px);
+}
+.matrix {
+  border-collapse: separate;
+}
+.matrix thead th,
+.matrix tfoot :is(th, td) {
+  position: sticky;
+  z-index: 2;
+}
+.matrix thead th {
+  top: 0;
+}
+.matrix tfoot :is(th, td) {
+  bottom: 0;
+}
+.matrix :is(thead, tfoot) th:first-child {
+  z-index: 3;
+}
+@media (min-width: 981px) {
+  .monthly-scroll {
+    scroll-padding-right: 135px;
+  }
+  .matrix tr > :last-child {
+    position: sticky;
+    right: 0;
+    box-shadow: -1px 0 var(--edge);
+  }
+  .matrix tbody td:last-child {
+    background: white;
+  }
+}
+@media (max-width: 760px) {
+  .monthly-scroll {
+    scroll-padding-left: 135px;
+  }
+}
+.note-column {
+  width: 88px;
+}
+.note-link {
+  min-height: 32px;
+  min-width: 52px;
+  padding: 5px 8px;
+  gap: 6px;
+  border: 1px solid transparent;
+  color: #5f6c82;
+  background: #f4f6fb;
+  font-size: 0.86rem;
+}
+.note-link svg,
+.note-buttons .bare svg {
+  width: 16px;
+  height: 16px;
+}
+.note-link.has-notes {
+  color: #143adb;
+  background: #edf2ff;
+}
+.note-link:hover {
+  border-color: var(--blue);
+}
+.thread {
+  padding: 22px 26px 26px;
+  display: grid;
+  gap: 18px;
+}
+.thread-topic {
+  display: grid;
+  gap: 5px;
+}
+.thread form {
+  gap: 12px;
+}
+.thread article {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.thread time {
+  font-size: 0.83rem;
+  color: var(--muted);
+  margin-left: 7px;
+  display: inline-block;
+}
+.note-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.note-actions,
+.note-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.note-actions > div:first-child {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.note-buttons {
+  justify-content: flex-end;
+  gap: 7px;
+}
+.note-buttons .bare {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.thread [role="status"] {
+  font-size: 0.91rem;
+  color: var(--accent);
+  font-weight: 550;
+}
+@media (max-width: 760px) {
+  .entries .note-column {
+    width: 64px;
+    padding-inline: 3px;
+  }
+  .entries .note-column .sort-header {
+    font-size: 0.78rem;
+  }
+  .entries .note-link {
+    min-height: 36px;
+    min-width: 46px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .entries td:nth-child(2) {
+    min-width: 108px;
+  }
+  .thread {
+    padding: 17px 16px;
+  }
+  .thread time {
+    display: block;
+    margin-left: 0;
+  }
+  .thread article .note-actions {
+    align-items: flex-start;
+  }
+  .thread form .note-actions {
+    flex-wrap: wrap;
+  }
+  .thread form .note-actions button {
+    width: 100%;
+  }
+  .thread article small {
+    font-size: 0.8rem;
+  }
+  .thread .note-buttons {
+    gap: 4px;
+  }
+}
+.thread form {
+  padding: 0;
+}
+.thread-topic h3 {
+  margin: 0;
+  padding: 0;
+  border-top: none;
+  font-size: 1.15rem;
+}
+.thread-topic,
+.thread form {
+  min-width: 0;
+}
+.thread {
+  grid-template-columns: minmax(0, 1fr);
+}

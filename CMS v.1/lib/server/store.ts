@@ -12,6 +12,8 @@ import {
   str,
 } from "./common";
 
+import type { Entry, EntryNote } from "../types";
+
 function publicAccount(user: Account) {
   return {
     id: user.id,
@@ -22,31 +24,47 @@ function publicAccount(user: Account) {
 }
 
 export async function summary(db: D1Database, actor: Account) {
-  const [clients, categories, entries, costs, accounts] = await db.batch([
-    db.prepare(
-      "SELECT id,name,contact_name AS contactName,email,phone,company,tax_id AS taxId,address," +
-        "billing_email AS billingEmail,payment_terms AS paymentTerms,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
-    ),
-    db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
-    db.prepare(
-      "SELECT e.id,e.client_id AS clientId,e.category_id AS categoryId,e.title,e.date,e.amount,e.kind," +
-        "u.username AS author FROM cms_entries e JOIN cms_users u ON u.id=e.author_id ORDER BY e.date DESC,e.id DESC",
-    ),
-    db.prepare(
-      "SELECT id,category_id AS categoryId,date,amount FROM cms_costs ORDER BY date DESC,id DESC",
-    ),
-    db
-      .prepare(
-        "SELECT id,username,admin,active FROM cms_users WHERE ?=1 ORDER BY admin DESC,username",
-      )
-      .bind(actor.admin),
-  ]);
+  const [clients, categories, entries, costs, accounts, notes] = await db.batch(
+    [
+      db.prepare(
+        "SELECT id,name,contact_name AS contactName,email,phone,company,tax_id AS taxId,address," +
+          "billing_email AS billingEmail,payment_terms AS paymentTerms,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
+      ),
+      db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
+      db.prepare(
+        "SELECT e.id,e.client_id AS clientId,e.category_id AS categoryId,e.title,e.date,e.amount,e.kind," +
+          "u.username AS author FROM cms_entries e JOIN cms_users u ON u.id=e.author_id ORDER BY e.date DESC,e.id DESC",
+      ),
+      db.prepare(
+        "SELECT id,category_id AS categoryId,date,amount FROM cms_costs ORDER BY date DESC,id DESC",
+      ),
+      db
+        .prepare(
+          "SELECT id,username,admin,active FROM cms_users WHERE ?=1 ORDER BY admin DESC,username",
+        )
+        .bind(actor.admin),
+      db.prepare(`SELECT n.id,n.entry_id AS entryId,n.body,n.version,n.created_at AS createdAt,
+      n.updated_at AS updatedAt,author.username AS author,editor.username AS editor
+      FROM cms_entry_notes n JOIN cms_users author ON author.id=n.author_id
+      LEFT JOIN cms_users editor ON editor.id=n.editor_id
+      ORDER BY n.created_at DESC,n.id DESC`),
+    ],
+  );
+  const byEntry = new Map<number, EntryNote[]>();
+  for (const note of notes.results as EntryNote[]) {
+    const list = byEntry.get(note.entryId) ?? [];
+    list.push(note);
+    byEntry.set(note.entryId, list);
+  }
   return {
     user: publicAccount(actor),
     users: (accounts.results as Account[]).map(publicAccount),
     clients: clients.results,
     categories: categories.results,
-    entries: entries.results,
+    entries: (entries.results as Omit<Entry, "notes">[]).map((e) => ({
+      ...e,
+      notes: byEntry.get(Number(e.id)) ?? [],
+    })),
     costs: costs.results,
   };
 }
@@ -130,7 +148,7 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
       if (kind !== "free" && kind !== "paid" && kind !== "estimate") {
         throw new CmsError("Wybierz rodzaj rozliczenia.");
       }
-      return save(db, "cms_entries", body.id, {
+      const record = {
         client_id: id(body.clientId),
         category_id: id(body.categoryId),
         title: str(body.title, 240, "Temat"),
@@ -138,7 +156,70 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
         kind,
         amount: amount(body.amount, kind === "free"),
         ...(body.id == null ? { author_id: actor.id } : {}),
-      });
+      };
+      if (body.id == null && body.initialNote !== undefined) {
+        const note = str(body.initialNote, 5000, "Notatka", true);
+        if (note) {
+          // A single batch keeps the new topic and its initial note in the same transaction.
+          const [insert] = await db.batch([
+            db
+              .prepare(
+                "INSERT INTO cms_entries(client_id,category_id,author_id,title,date,kind,amount) VALUES(?,?,?,?,?,?,?)",
+              )
+              .bind(
+                record.client_id,
+                record.category_id,
+                actor.id,
+                record.title,
+                record.date,
+                record.kind,
+                record.amount,
+              ),
+            db
+              .prepare(
+                "INSERT INTO cms_entry_notes(entry_id,author_id,body,created_at) VALUES(last_insert_rowid(),?,?,?)",
+              )
+              .bind(actor.id, note, Date.now()),
+          ]);
+          return insert.meta.last_row_id;
+        }
+      }
+      return save(db, "cms_entries", body.id, record);
+    }
+    case "entryNote":
+    case "deleteEntryNote": {
+      const entryId = id(body.entryId);
+      const deleting = body.action === "deleteEntryNote";
+      const content = deleting ? "" : str(body.body, 5000, "Notatka");
+      if (!deleting && body.id == null) {
+        return save(db, "cms_entry_notes", undefined, {
+          entry_id: entryId,
+          author_id: actor.id,
+          body: content,
+          created_at: Date.now(),
+        });
+      }
+      const noteId = id(body.id);
+      const version = id(body.version);
+      const result = await (
+        deleting
+          ? db
+              .prepare(
+                "DELETE FROM cms_entry_notes WHERE id=? AND entry_id=? AND version=? AND (author_id=? OR ?=1)",
+              )
+              .bind(noteId, entryId, version, actor.id, actor.admin)
+          : db
+              .prepare(
+                "UPDATE cms_entry_notes SET body=?,editor_id=?,updated_at=?,version=version+1 WHERE id=? AND entry_id=? AND version=?",
+              )
+              .bind(content, actor.id, Date.now(), noteId, entryId, version)
+      ).run();
+      if (!result.meta.changes)
+        throw new CmsError(
+          "Nie zapisano zmian. Notatka została już zmieniona, usunięta lub nie masz dostępu. Skopiuj swój tekst i otwórz notatkę ponownie.",
+          409,
+        );
+      return noteId;
     }
     case "cost":
       requireAdmin(actor);

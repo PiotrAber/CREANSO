@@ -18,6 +18,29 @@ export type Totals = {
   free: number;
 };
 
+export const metrics = {
+  revenue: "Przychód",
+  paid: "Rozliczeniowe",
+  estimate: "Estymacje",
+  count: "Liczba tematów",
+  free: "Liczba darmowych tematów",
+};
+export type Metric = keyof typeof metrics;
+export type Breakdown = Totals & { monthly: Map<string, Totals> };
+export function isCount(metric: Metric) {
+  return metric === "count" || metric === "free";
+}
+
+function monthFor(group: Breakdown, date: string) {
+  const key = date.slice(0, 7);
+  let month = group.monthly.get(key);
+  if (!month) {
+    month = emptyTotals(group.costs !== null);
+    group.monthly.set(key, month);
+  }
+  return month;
+}
+
 const kinds = { paid: "Rozliczeniowy", estimate: "Estymacja", free: "Darmowy" };
 
 function emptyTotals(includeCosts: boolean): Totals {
@@ -86,13 +109,25 @@ export function report(data: Data, filters: Filters) {
       .filter((c) => !clientId || c.id === clientId)
       .map((c) => [
         c.id,
-        { ...c, ...emptyTotals(false), categoryIds: [] as number[] },
+        {
+          ...c,
+          ...emptyTotals(false),
+          monthly: new Map<string, Totals>(),
+          categoryIds: [] as number[],
+        },
       ]),
   );
   const categories = new Map(
     data.categories
       .filter((c) => !categoryId || c.id === categoryId)
-      .map((c) => [c.id, { ...c, ...emptyTotals(includeCosts) }]),
+      .map((c) => [
+        c.id,
+        {
+          ...c,
+          ...emptyTotals(includeCosts),
+          monthly: new Map<string, Totals>(),
+        },
+      ]),
   );
   const inRange = (row: { date: string; categoryId: number }) =>
     valid &&
@@ -115,12 +150,17 @@ export function report(data: Data, filters: Filters) {
       client.categoryIds.push(entry.categoryId);
     addEntry(totals, entry);
     addEntry(client, entry);
-    addEntry(categories.get(entry.categoryId)!, entry);
+    const category = categories.get(entry.categoryId)!;
+    addEntry(category, entry);
+    addEntry(monthFor(category, entry.date), entry);
+    addEntry(monthFor(client, entry.date), entry);
     addEntry(months.get(entry.date.slice(0, 7))!, entry);
   }
   for (const cost of costs) {
     addCost(totals, cost.amount);
-    addCost(categories.get(cost.categoryId)!, cost.amount);
+    const category = categories.get(cost.categoryId)!;
+    addCost(category, cost.amount);
+    addCost(monthFor(category, cost.date), cost.amount);
     addCost(months.get(cost.date.slice(0, 7))!, cost.amount);
   }
 
@@ -156,7 +196,12 @@ type Section = { title: string; columns: string[]; rows: Cell[][] };
 const amount = (grosze: number) => ({ grosze });
 
 // CSV and print share the same rows, filters and totals.
-function exportData(data: Data, filters: Filters) {
+function exportData(
+  data: Data,
+  filters: Filters,
+  metric?: Metric,
+  limit = Infinity,
+) {
   if (
     !validDate(filters.from) ||
     !validDate(filters.to) ||
@@ -279,6 +324,47 @@ function exportData(data: Data, filters: Filters) {
         amount(c.amount),
       ]),
     });
+  if (metric) {
+    const value = (n: number): Cell => (isCount(metric) ? n : amount(n));
+    const addGrid = (label: string, rows: [string, Breakdown][]) => {
+      // Limit printed columns to a readable number on A4, while keeping CSV in one piece.
+      for (let offset = 0; offset < months.length; offset += limit) {
+        const part = months.slice(offset, offset + limit);
+        const series = (name: string, row: Breakdown): Cell[] => [
+          name,
+          ...part.map((m) => {
+            const item = row.monthly.get(m.month);
+            return item ? value(item[metric]) : "";
+          }),
+          value(row[metric]),
+        ];
+        sections.push({
+          title: label + " · " + metrics[metric] + " miesiąc po miesiącu",
+          columns: [
+            label === "Klienci" ? "Klient" : "Kategoria",
+            ...part.map((m) => m.month),
+            "Cały okres",
+          ],
+          rows: [
+            ...rows.map(([name, row]) => series(name, row)),
+            [
+              "Razem",
+              ...part.map((m) => value(m[metric])),
+              value(totals[metric]),
+            ],
+          ],
+        });
+      }
+    };
+    addGrid(
+      "Kategorie",
+      categories.filter((c) => c.count || c.costs).map((c) => [c.code, c]),
+    );
+    addGrid(
+      "Klienci",
+      clients.filter((c) => c.count).map((c) => [c.name, c]),
+    );
+  }
   return { period, scope, notes, sections };
 }
 
@@ -292,8 +378,8 @@ function csvCell(value: Cell) {
   return '"' + prefix + clean.replaceAll('"', '""') + '"';
 }
 
-export function exportCsv(data: Data, filters: Filters): void {
-  const { period, scope, notes, sections } = exportData(data, filters);
+export function exportCsv(data: Data, filters: Filters, metric?: Metric): void {
+  const { period, scope, notes, sections } = exportData(data, filters, metric);
   const rows: Cell[][] = [
     ["Creanso · Raport projektów"],
     [period],
@@ -335,8 +421,17 @@ function printCell(value: Cell) {
   return '<td class="num">' + label + "</td>";
 }
 
-export function printReport(data: Data, filters: Filters): void {
-  const { period, scope, notes, sections } = exportData(data, filters);
+export function printReport(
+  data: Data,
+  filters: Filters,
+  metric?: Metric,
+): void {
+  const { period, scope, notes, sections } = exportData(
+    data,
+    filters,
+    metric,
+    6,
+  );
   const tables = sections
     .map(({ title, columns, rows }) => {
       const headers = columns
@@ -376,7 +471,7 @@ export function printReport(data: Data, filters: Filters): void {
       tr { break-inside: avoid; }
       td.num, section:nth-of-type(-n+4) th:not(:first-child), th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
       section:first-of-type td { color: #1d3cb6; font-size: 11pt; font-weight: bold; }
-      section:nth-of-type(n+5) td:first-child { white-space: nowrap; }
+      section:nth-of-type(5) td:first-child, section:nth-of-type(6) table:has(th:nth-child(3):last-child) td:first-child { white-space: nowrap; }
       @media screen { body { max-width: 1200px; margin: 30px auto; padding: 0 24px; } }
     </style></head>
     <body><header><b>creanso<span>.</span></b><h1>Raport projektów · ${period}</h1></header>
