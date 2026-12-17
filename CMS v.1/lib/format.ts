@@ -1,4 +1,20 @@
 import type { Entry, Client, Cost, Category, User } from "./types";
+// Preserve custom category colours. Only the original seed palette follows the theme.
+export function categoryColor({
+  code,
+  color,
+}: Pick<Category, "code" | "color">) {
+  switch (code + ":" + color.toUpperCase()) {
+    case "MRK:#345BFF":
+      return "#ff5100";
+    case "DEV:#8854E6":
+      return "#272523";
+    case "TOOLS:#13B7A2":
+      return "#f6ac54";
+    default:
+      return color;
+  }
+}
 export const kinds: Record<Entry["kind"], string> = {
   paid: "Rozliczeniowy",
   free: "Darmowy",

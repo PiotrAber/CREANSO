@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import {
+  categoryColor,
   asCents,
   byName,
   datePL,
@@ -366,7 +367,7 @@ export function Editor({
                   <input
                     type="color"
                     name="color"
-                    defaultValue={m.item?.color || "#E07E31"}
+                    defaultValue={m.item ? categoryColor(m.item) : "#CC7730"}
                   />
                 </label>
               </div>

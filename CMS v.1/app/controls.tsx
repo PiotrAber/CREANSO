@@ -10,6 +10,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import {
+  categoryColor,
   monthRange,
   months,
   periodLabel,
@@ -20,17 +21,13 @@ import {
 import type { Category } from "@/lib/types";
 
 export function Brand() {
-  return (
-    <span className="brand">
-      creanso<span>.</span>
-    </span>
-  );
+  return <span className="brand" role="img" aria-label="Creanso" />;
 }
 export function Badge({ cat }: { cat: Category }) {
   return (
     <span
       className="badge"
-      style={{ "--cat": cat.color } as React.CSSProperties}
+      style={{ "--cat": categoryColor(cat) } as React.CSSProperties}
       title={cat.name}
     >
       {cat.code}

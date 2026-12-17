@@ -61,6 +61,54 @@ async function api(
     throw new Error(result?.error || "Serwer nie odpowiada. Spróbuj ponownie.");
   return result;
 }
+function OfficePhoto() {
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = frame.current!;
+    const img = host.querySelector("img")!;
+    const canvas = host.querySelector("canvas")!;
+    const motion = matchMedia(
+      "(min-width: 761px) and (prefers-reduced-motion: no-preference)",
+    );
+    let generation = 0;
+    let dispose: (() => void) | undefined;
+    function update() {
+      const id = ++generation;
+      dispose?.();
+      dispose = undefined;
+      if (!motion.matches || document.hidden) return;
+      Promise.all([img.decode(), import("./office-motion")])
+        .then(([, module]) => {
+          if (id === generation) dispose = module.animateOffice(canvas, img);
+        })
+        .catch(() => {
+          /* The photograph remains visible without WebGL. */
+        });
+    }
+    update();
+    motion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      ++generation;
+      dispose?.();
+      motion.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  return (
+    <div ref={frame} className="office-photo" aria-hidden="true">
+      {/* The shader shares this exact texture with the static fallback. */}
+      <picture>
+        <source
+          media="(min-width:761px)"
+          srcSet="/ai-praca-biurowa-zadania-v72.jpg"
+        />
+        <img src="/favicon.svg" alt="" width="1152" height="864" />
+      </picture>
+      <canvas />
+    </div>
+  );
+}
 function Login({
   reload,
   message,
@@ -91,13 +139,15 @@ function Login({
   }
   return (
     <main className="signin">
-      <div>
-        <div className="login-title">
-          <Brand />
-          <span>CMS</span>
-        </div>
-        <section className="panel login-box">
-          <h1>Zaloguj się</h1>
+      <div className="login-frame">
+        <section className="login-box">
+          <div className="login-title">
+            <Brand />
+            <span>CMS</span>
+          </div>
+          <h1>
+            Zaloguj <span className="spectrum">się</span>
+          </h1>
           <form onSubmit={submit}>
             <label>
               Login
@@ -117,6 +167,7 @@ function Login({
             </button>
           </form>
         </section>
+        <OfficePhoto />
       </div>
     </main>
   );
@@ -307,7 +358,7 @@ function Workspace({
           </div>
         </div>
       </header>
-      <main className="wrap workspace">
+      <main className="wrap workspace" key={hash}>
         {error && <p role="alert">{error}</p>}
         {detail && (
           <a href="#klienci" className="back">
@@ -316,7 +367,12 @@ function Workspace({
           </a>
         )}
         <div className="title-row">
-          <h1>{detail?.name || pages[page]}</h1>
+          <h1>
+            {detail?.name || pages[page]}
+            <span className="spectrum" aria-hidden="true">
+              .
+            </span>
+          </h1>
           <div className="tools">
             <RangeChooser value={period} set={setPeriod} />
             {page !== "raporty" && page !== "ustawienia" && (

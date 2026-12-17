@@ -459,22 +459,22 @@ export function printReport(
     <style>
       @page { size: A4 landscape; margin: 14mm 13mm; }
       * { box-sizing: border-box; }
-      body { margin: 0; color: #141a29; font: 10pt/1.35 Arial, sans-serif; }
-      header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2pt solid #345bff; padding-bottom: 9pt; }
-      header b { font-size: 19pt; letter-spacing: -1pt; } header span { color: #345bff; }
+      body { margin: 0; color: #1d1d1f; font: 10pt/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2pt solid #ff5100; padding-bottom: 9pt; }
+      header img { width: 110pt; filter: brightness(0); }
       h1 { font-size: 15pt; margin: 0; } h2 { font-size: 12pt; margin: 17pt 0 5pt; break-after: avoid; }
-      p { color: #424d60; margin: 7pt 0; overflow-wrap: anywhere; }
+      p { color: #4b4945; margin: 7pt 0; overflow-wrap: anywhere; }
       p + p { font-size: 9pt; }
       table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-      th, td { padding: 5pt; text-align: left; vertical-align: top; border-bottom: .6pt solid #dae0ec; overflow-wrap: anywhere; }
-      th { font-size: 8pt; color: #414e68; background: #f0f3fb; white-space: nowrap; }
+      th, td { padding: 5pt; text-align: left; vertical-align: top; border-bottom: .6pt solid #e5e3df; overflow-wrap: anywhere; }
+      th { font-size: 8pt; color: #494743; background: #f5f5f7; white-space: nowrap; }
       tr { break-inside: avoid; }
       td.num, section:nth-of-type(-n+4) th:not(:first-child), th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-      section:first-of-type td { color: #1d3cb6; font-size: 11pt; font-weight: bold; }
+      section:first-of-type td { color: #b23700; font-size: 11pt; font-weight: bold; }
       section:nth-of-type(5) td:first-child, section:nth-of-type(6) table:has(th:nth-child(3):last-child) td:first-child { white-space: nowrap; }
       @media screen { body { max-width: 1200px; margin: 30px auto; padding: 0 24px; } }
     </style></head>
-    <body><header><b>creanso<span>.</span></b><h1>Raport projektów · ${period}</h1></header>
+    <body><header><img src="/creanso-logo-white.svg" alt="Creanso"><h1>Raport projektów · ${period}</h1></header>
     <p>${escapeText(scope)}</p><p>${escapeText(notes.join(" "))}</p>${tables}</body></html>`);
   popup.document.close();
   popup.focus();

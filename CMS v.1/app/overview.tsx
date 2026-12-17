@@ -1,5 +1,5 @@
 import { Coins, Layers, TrendingUp } from "lucide-react";
-import { money, months, shortMonth, topics } from "@/lib/format";
+import { categoryColor, money, months, shortMonth, topics } from "@/lib/format";
 import type { report } from "@/lib/reports";
 type Result = ReturnType<typeof report>;
 
@@ -70,7 +70,7 @@ function Donut({ r }: { r: Result }) {
   for (const c of r.categories.filter((c) => c.revenue > 0)) {
     const from = angle;
     angle += (360 * c.revenue) / r.totals.revenue;
-    parts.push(c.color + " " + from + "deg " + angle + "deg");
+    parts.push(categoryColor(c) + " " + from + "deg " + angle + "deg");
   }
   return (
     <div className="donut-wrap">
@@ -79,7 +79,7 @@ function Donut({ r }: { r: Result }) {
         style={{
           background: parts.length
             ? "conic-gradient(" + parts.join(",") + ")"
-            : "#ecf0f7",
+            : "#eeece9",
         }}
       >
         <div>
@@ -90,7 +90,7 @@ function Donut({ r }: { r: Result }) {
       <div className="key-list">
         {r.categories.map((c) => (
           <div key={c.id} title={c.name}>
-            <span className="dot" style={{ background: c.color }} />
+            <span className="dot" style={{ background: categoryColor(c) }} />
             <b>{c.code}</b>
             <span>{money(c.revenue)}</span>
           </div>
