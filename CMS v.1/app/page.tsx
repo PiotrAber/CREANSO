@@ -1,0 +1,421 @@
+"use client";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type FormEvent,
+} from "react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Plus,
+  LogOut,
+  KeyRound,
+  CheckCircle2,
+} from "lucide-react";
+import { Brand, Password, RangeChooser } from "./controls";
+import { Editor } from "./forms";
+import { Directory, Entries, Profile, Reports, Settings } from "./tables";
+import { Overview } from "./overview";
+import { monthRange, type Modal, type Period } from "@/lib/format";
+import type { Data } from "@/lib/types";
+import { report } from "@/lib/reports";
+
+const pages = {
+  pulpit: "Pulpit",
+  klienci: "Klienci",
+  tematy: "Tematy",
+  raporty: "Raporty",
+  ustawienia: "Ustawienia",
+};
+const reason = (e: unknown) =>
+  e instanceof Error ? e.message : "Brak połączenia z serwerem.";
+class Expired extends Error {}
+type Session = Data | { user: null };
+type Mutation = { ok: true; id?: number };
+async function api(): Promise<Session>;
+async function api(payload: Record<string, unknown>): Promise<Mutation>;
+async function api(
+  payload?: Record<string, unknown>,
+): Promise<Session | Mutation> {
+  let res: Response;
+  try {
+    res = await fetch("/api/cms", {
+      method: payload ? "POST" : "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: payload ? { "Content-Type": "application/json" } : {},
+      body: payload ? JSON.stringify(payload) : undefined,
+    });
+  } catch {
+    throw new Error("Nie udało się połączyć z serwerem. Sprawdź połączenie.");
+  }
+  const result = (await res.json().catch(() => null)) as
+    | ((Session | Mutation) & { error?: string })
+    | null;
+  if (res.status === 401 && payload?.action !== "login")
+    throw new Expired("Sesja wygasła. Zaloguj się ponownie.");
+  if (!res.ok || !result)
+    throw new Error(result?.error || "Serwer nie odpowiada. Spróbuj ponownie.");
+  return result;
+}
+function Login({
+  reload,
+  message,
+}: {
+  reload: () => Promise<boolean>;
+  message: string;
+}) {
+  const [busy, wait] = useState(false);
+  const [error, warn] = useState("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    warn("");
+    wait(true);
+    try {
+      const payload = Object.fromEntries(
+        new FormData(e.currentTarget).entries(),
+      );
+      await api({ action: "login", ...payload });
+      if (!(await reload()))
+        throw new Error(
+          "Nie udało się otworzyć sesji. Sprawdź obsługę plików cookie.",
+        );
+    } catch (e) {
+      warn(reason(e));
+      wait(false);
+    }
+  }
+  return (
+    <main className="signin">
+      <div>
+        <div className="login-title">
+          <Brand />
+          <span>CMS</span>
+        </div>
+        <section className="panel login-box">
+          <h1>Zaloguj się</h1>
+          <form onSubmit={submit}>
+            <label>
+              Login
+              <input
+                required
+                name="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={32}
+              />
+            </label>
+            <Password />
+            {(error || message) && <p role="alert">{error || message}</p>}
+            <button className="primary" disabled={busy}>
+              {busy ? "Logowanie…" : "Zaloguj się"}
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function Workspace({
+  data,
+  reload,
+  signOut,
+  expire,
+}: {
+  data: Data;
+  reload: () => Promise<boolean>;
+  signOut: () => Promise<void>;
+  expire: () => void;
+}) {
+  const [hash, setHash] = useState(() => location.hash.slice(1));
+  const [period, choose] = useState<Period>(() => {
+    try {
+      const p = JSON.parse(sessionStorage.getItem("cms-period") || "null");
+      if (
+        p &&
+        /^\d{4}-\d{2}-\d{2}$/.test(p.from) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(p.to) &&
+        p.from <= p.to
+      )
+        return p;
+    } catch {}
+    return monthRange(2027, 1, 3);
+  });
+  const [modal, open] = useState<Modal | null>(null);
+  const [menu, toggle] = useState(false);
+  const [message, tell] = useState("");
+  const [error, warn] = useState("");
+  const panel = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [slug, key] = hash.split("/");
+  const page = Object.hasOwn(pages, slug)
+    ? (slug as keyof typeof pages)
+    : "pulpit";
+  const client =
+    page === "klienci" || page === "raporty"
+      ? data.clients.find((c) => c.id === Number(key))
+      : undefined;
+  const detail = page === "klienci" ? client : undefined;
+  const r = report(data, period);
+  function setPeriod(p: Period) {
+    try {
+      sessionStorage.setItem("cms-period", JSON.stringify(p));
+    } catch {}
+    choose(p);
+  }
+  function notify(s: string) {
+    clearTimeout(timer.current);
+    tell(s);
+    timer.current = setTimeout(() => tell(""), 3300);
+  }
+  useEffect(() => {
+    function navigate() {
+      setHash(location.hash.slice(1));
+      toggle(false);
+      open(null);
+      window.scrollTo(0, 0);
+    }
+    function outside(e: MouseEvent) {
+      if (!panel.current?.contains(e.target as Node)) toggle(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") toggle(false);
+    }
+    window.addEventListener("hashchange", navigate);
+    document.addEventListener("click", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("hashchange", navigate);
+      document.removeEventListener("click", outside);
+      document.removeEventListener("keydown", escape);
+      clearTimeout(timer.current);
+    };
+  }, []);
+  async function save(payload: Record<string, unknown>, msg: string) {
+    let result;
+    try {
+      result = await api(payload);
+    } catch (e) {
+      if (e instanceof Expired) expire();
+      throw e;
+    }
+    open(null);
+    warn("");
+    try {
+      if (!(await reload())) {
+        expire();
+        return;
+      }
+      if (payload.action === "client" && !payload.id)
+        location.hash = "klienci/" + result.id;
+      if (
+        typeof payload.date === "string" &&
+        (payload.date < period.from || payload.date > period.to)
+      ) {
+        setPeriod(
+          monthRange(+payload.date.slice(0, 4), +payload.date.slice(5, 7)),
+        );
+        msg += " · Zmieniono widok na miesiąc wpisu";
+      }
+      notify(msg);
+    } catch {
+      warn("Zapisano dane. Odśwież stronę, aby wczytać zmiany.");
+    }
+  }
+  return (
+    <>
+      <header className="header">
+        <div className="wrap">
+          <a href="#pulpit" aria-label="Creanso – pulpit">
+            <Brand />
+          </a>
+          <nav>
+            {Object.entries(pages).map(([id, title]) => (
+              <a
+                href={"#" + id}
+                key={id}
+                aria-current={page === id ? "page" : undefined}
+              >
+                {title}
+              </a>
+            ))}
+          </nav>
+          <div className="account" ref={panel}>
+            <button
+              className="bare"
+              aria-expanded={menu}
+              onClick={() => toggle(!menu)}
+            >
+              <span className="avatar">
+                {data.user.username[0].toUpperCase()}
+              </span>
+              <span>{data.user.username}</span>
+              <ChevronDown size={18} />
+            </button>
+            {menu && (
+              <div className="menu">
+                <button
+                  onClick={() => {
+                    toggle(false);
+                    open({ type: "password" });
+                  }}
+                >
+                  <KeyRound />
+                  Zmień hasło
+                </button>
+                <button
+                  onClick={() => {
+                    toggle(false);
+                    signOut().catch((e) => warn(reason(e)));
+                  }}
+                >
+                  <LogOut />
+                  Wyloguj się
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+      <main className="wrap workspace">
+        {error && <p role="alert">{error}</p>}
+        {detail && (
+          <a href="#klienci" className="back">
+            <ArrowLeft size={16} />
+            Wszyscy klienci
+          </a>
+        )}
+        <div className="title-row">
+          <h1>{detail?.name || pages[page]}</h1>
+          <div className="tools">
+            <RangeChooser value={period} set={setPeriod} />
+            {page !== "raporty" && page !== "ustawienia" && (
+              <button
+                className="primary"
+                onClick={() => open({ type: "entry", clientId: detail?.id })}
+              >
+                <Plus />
+                Dodaj temat
+              </button>
+            )}
+          </div>
+        </div>
+        {page === "pulpit" && (
+          <>
+            <Overview r={r} />
+            <Directory r={r} open={open} home />
+          </>
+        )}
+        {page === "klienci" &&
+          (detail ? (
+            <Profile data={data} client={detail} open={open} period={period} />
+          ) : (
+            <Directory r={r} open={open} />
+          ))}
+        {page === "tematy" && (
+          <Entries data={data} open={open} period={period} />
+        )}
+        {page === "raporty" && (
+          <Reports
+            key={client?.id || 0}
+            data={data}
+            period={period}
+            clientId={client?.id}
+          />
+        )}
+        {page === "ustawienia" && (
+          <Settings data={data} open={open} period={period} />
+        )}
+      </main>
+      {message && (
+        <div role="status" className="toast">
+          <CheckCircle2 />
+          {message}
+        </div>
+      )}
+      {modal && (
+        <Editor
+          key={modal.type}
+          m={modal}
+          open={open}
+          close={() => open(null)}
+          data={data}
+          period={period}
+          save={save}
+        />
+      )}
+    </>
+  );
+}
+export default function Home() {
+  const [data, set] = useState<Data | null>();
+  const [message, warn] = useState("");
+  const generation = useRef(0);
+  const reload = useCallback(async () => {
+    const id = ++generation.current;
+    const d = await api();
+    if (id === generation.current) {
+      set(d.user ? d : null);
+      warn("");
+    }
+    return !!d.user;
+  }, []);
+  const expire = () => {
+    generation.current++;
+    set(null);
+    warn("Sesja wygasła. Zaloguj się ponownie.");
+  };
+  const logged = !!data;
+  useEffect(() => {
+    reload().catch((e) => {
+      set(null);
+      warn(reason(e));
+    });
+  }, [reload]);
+  useEffect(() => {
+    if (!logged) return;
+    const sync = () => {
+      if (!document.hidden)
+        reload().catch(() =>
+          warn("Brak połączenia. Wyświetlone dane mogą być nieaktualne."),
+        );
+    };
+    const interval = setInterval(sync, 60000);
+    window.addEventListener("focus", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      clearInterval(interval);
+    };
+  }, [logged, reload]);
+  async function signOut() {
+    await api({ action: "logout" });
+    generation.current++;
+    set(null);
+    warn("");
+    history.replaceState(null, "", location.pathname);
+  }
+  if (data === undefined)
+    return (
+      <main className="signin">
+        <Brand />
+      </main>
+    );
+  if (!data) return <Login reload={reload} message={message} />;
+  return (
+    <>
+      {message && <p role="alert">{message}</p>}
+      <Workspace
+        key={data.user.id}
+        data={data}
+        reload={reload}
+        signOut={signOut}
+        expire={expire}
+      />
+    </>
+  );
+}

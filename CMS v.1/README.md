@@ -1,0 +1,37 @@
+# Creanso CMS v.1
+
+[Otwórz panel](https://piotraber.github.io/CREANSO/CMS%20v.1/)
+
+## Korzystanie z aplikacji
+
+1. W **Ustawieniach** administrator dodaje konta, kategorie i koszty działów. Wyłączenie konta kończy jego sesje. Każdy użytkownik może zmienić własne hasło w menu konta.
+2. **Klienci** zawierają kartotekę kontaktową i rozliczeniową. Wybierz firmę, aby uzupełnić dane, dodać temat albo wyświetlić jej raport. Wyszukiwarka obejmuje też NIP, osobę kontaktową, telefon i adresy e-mail.
+3. **Tematy** obejmują pozycje rozliczeniowe, darmowe i estymacje. Po rozliczeniu estymacji zmień jej typ w istniejącym wpisie. Dodanie drugiego wpisu podwoiłoby kwotę.
+4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Zakres dat dotyczy wszystkich widoków. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
+5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Koszty są przypisane do kategorii. Przy filtrze klienta lub typu CMS pomija koszty i wynik. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
+
+Wszystkie aktywne konta mają dostęp do wspólnej kartoteki i finansów, w tym kosztów oraz raportów. Mogą tworzyć i edytować tematy i kartoteki. Użytkownik może usunąć własny temat, administrator także tematy innych osób.
+
+## Architektura
+
+GitHub Pages udostępnia wejście przez `index.html`. Przekierowanie otwiera aplikację i API we wspólnej domenie Sites. Wdrożenie serwera jest oddzielne od aktualizacji kodu na GitHubie. Dane są w bazie D1 z wiązaniem `DB`. Do repozytorium nie należy dodawać danych klientów, wyeksportowanych raportów, plików środowiskowych ani lokalnej bazy.
+
+- React, TypeScript, Vite i Vinext. Funkcja serwerowa w `app/api/cms/route.ts`.
+- Migracje D1 w `drizzle/`, definicje tabel w `db/schema.ts`. Wartości pieniężne są zapisywane jako całkowita liczba groszy.
+- Pierwsze logowanie administratora wymaga sekretu serwera `BOSS_HASH` w formacie `hex(sól).hex(skrót)`. Losowa sól ma 16 bajtów. PBKDF2-SHA256 używa 100000 iteracji i 32 bajtów wyjścia. Po inicjalizacji obowiązuje skrót w bazie.
+- Losowy identyfikator sesji jest przekazywany w cookie HttpOnly. Serwer odrzuca modyfikacje spoza własnej domeny, ogranicza liczbę prób logowania i sprawdza uprawnienia. Sesja wygasa po 12 godzinach.
+- Import początkowy jest dostępny wyłącznie dla administratora i wymaga pustej bazy klientów, tematów i kosztów. Źródło importu pozostaje poza repozytorium.
+
+## Praca lokalna
+
+Wymagany jest Node.js 24 i npm. W osobnym środowisku testowym ustaw własny sekret BOSS_HASH dla lokalnego Workera. Użyj osobnej bazy. Po instalacji i zbudowaniu aplikacji zastosuj każdą brakującą migrację tylko raz w kolejności numerów.
+
+```sh
+npm run install:ci
+npm test
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_gigantic_the_captain.sql
+npm start
+```
+
+Po zmianie schematu wygeneruj kolejną migrację przez `npm run db:generate`. Pliki poprzednich migracji pozostają bez zmian.

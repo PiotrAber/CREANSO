@@ -1,0 +1,454 @@
+import { useState, type FormEvent } from "react";
+import {
+  asCents,
+  byName,
+  datePL,
+  kinds,
+  money,
+  today,
+  type Modal,
+  type Open,
+  type Period,
+} from "@/lib/format";
+import type { Client, Data, Entry } from "@/lib/types";
+import { Password, Popup } from "./controls";
+import { Trash2 } from "lucide-react";
+
+function ClientFields({ client: c }: { client?: Client }) {
+  return (
+    <>
+      <label>
+        Nazwa klienta
+        <input
+          name="name"
+          required
+          maxLength={160}
+          defaultValue={c?.name}
+          placeholder="Nazwa wyświetlana w CMS"
+        />
+      </label>
+      <h3>Kontakt</h3>
+      <label>
+        Osoba kontaktowa
+        <input
+          name="contactName"
+          maxLength={160}
+          defaultValue={c?.contactName}
+        />
+      </label>
+      <div className="pair">
+        <label>
+          E-mail
+          <input
+            type="email"
+            name="email"
+            maxLength={254}
+            defaultValue={c?.email}
+          />
+        </label>
+        <label>
+          Telefon
+          <input
+            type="tel"
+            name="phone"
+            maxLength={60}
+            defaultValue={c?.phone}
+          />
+        </label>
+      </div>
+      <h3>Dane rozliczeniowe</h3>
+      <div className="pair">
+        <label>
+          Pełna nazwa firmy
+          <input name="company" maxLength={200} defaultValue={c?.company} />
+        </label>
+        <label>
+          NIP / VAT ID
+          <input name="taxId" maxLength={60} defaultValue={c?.taxId} />
+        </label>
+      </div>
+      <label>
+        Adres do faktury
+        <textarea
+          name="address"
+          rows={2}
+          maxLength={500}
+          defaultValue={c?.address}
+        />
+      </label>
+      <div className="pair">
+        <label>
+          E-mail do faktur
+          <input
+            type="email"
+            name="billingEmail"
+            maxLength={254}
+            defaultValue={c?.billingEmail}
+          />
+        </label>
+        <label>
+          Termin płatności
+          <input
+            name="paymentTerms"
+            placeholder="np. 14 dni"
+            maxLength={200}
+            defaultValue={c?.paymentTerms}
+          />
+        </label>
+      </div>
+      <label>
+        Notatki wewnętrzne
+        <textarea
+          name="notes"
+          rows={2}
+          maxLength={5000}
+          defaultValue={c?.notes}
+        />
+      </label>
+    </>
+  );
+}
+
+export function Editor({
+  m,
+  data,
+  period,
+  save,
+  open,
+  close,
+}: {
+  m: Modal;
+  data: Data;
+  period: Period;
+  save: (payload: Record<string, unknown>, message: string) => Promise<void>;
+  open: Open;
+  close: () => void;
+}) {
+  const [kind, pick] = useState<Entry["kind"]>(
+    m.type === "entry" && m.item ? m.item.kind : "paid",
+  );
+  const [busy, wait] = useState(false);
+  const [error, warn] = useState("");
+  const item = "item" in m ? m.item : undefined;
+  const titles = {
+    entry: item ? "Edytuj temat" : "Dodaj temat",
+    client: item ? "Edytuj kartotekę" : "Dodaj klienta",
+    category: item ? "Edytuj kategorię" : "Dodaj kategorię",
+    cost: item ? "Edytuj koszt" : "Dodaj koszt",
+    password: "Zmień hasło",
+    user: "Dodaj użytkownika",
+    toggleUser:
+      m.type === "toggleUser" && m.item.active
+        ? "Wyłącz dostęp"
+        : "Przywróć dostęp",
+    deleteEntry: "Usuń temat",
+    deleteCost: "Usuń koszt",
+  };
+  const messages = {
+    entry: "Zapisano temat",
+    client: "Zapisano kartotekę klienta",
+    category: "Zapisano kategorię",
+    cost: "Zapisano koszt",
+    user: "Dodano użytkownika",
+    password: "Zmieniono hasło",
+    toggleUser: "Zmieniono dostęp",
+    deleteEntry: "Usunięto temat",
+    deleteCost: "Usunięto koszt",
+  };
+  const confirm = ["deleteEntry", "deleteCost", "toggleUser"].includes(m.type);
+  const noClients = m.type === "entry" && !data.clients.length;
+  const now = today();
+  const defaultDate =
+    now >= period.from && now <= period.to ? now : period.from;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    warn("");
+    wait(true);
+    try {
+      const fields = Object.fromEntries(
+        new FormData(event.currentTarget).entries(),
+      );
+      const payload: Record<string, unknown> = {
+        ...fields,
+        id: item?.id,
+        action: m.type,
+      };
+      if (m.type === "entry" || m.type === "cost") {
+        payload.categoryId = Number(fields.categoryId);
+        if (m.type === "entry") {
+          payload.kind = kind;
+          payload.clientId = Number(fields.clientId);
+        }
+        payload.amount =
+          payload.kind === "free" ? 0 : asCents(String(fields.amount));
+      }
+      if (
+        (m.type === "user" || m.type === "password") &&
+        fields.password !== fields.repeat
+      )
+        throw new Error("Wpisane hasła różnią się.");
+      delete payload.repeat;
+      await save(payload, messages[m.type]);
+    } catch (e) {
+      warn(e instanceof Error ? e.message : "Nie udało się zapisać.");
+      wait(false);
+    }
+  }
+  return (
+    <Popup
+      title={titles[m.type]}
+      close={close}
+      busy={busy}
+      wide={m.type === "client"}
+    >
+      {noClients ? (
+        <div className="empty">
+          <p>Najpierw dodaj klienta, któremu przypiszesz temat.</p>
+          <button className="primary" onClick={() => open({ type: "client" })}>
+            Dodaj klienta
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={submit} autoComplete="off">
+          {m.type === "client" && <ClientFields client={m.item} />}
+          {m.type === "entry" && (
+            <>
+              <label>
+                Klient
+                <select
+                  name="clientId"
+                  required
+                  defaultValue={m.item?.clientId ?? m.clientId ?? ""}
+                >
+                  <option value="" disabled>
+                    Wybierz klienta
+                  </option>
+                  {[...data.clients].sort(byName).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Temat
+                <input
+                  name="title"
+                  placeholder="np. Kampania w Google Ads"
+                  required
+                  maxLength={240}
+                  defaultValue={m.item?.title}
+                />
+              </label>
+              <fieldset>
+                <legend>Typ pozycji</legend>
+                <div className="segments">
+                  {(Object.keys(kinds) as Entry["kind"][]).map((k) => (
+                    <button
+                      type="button"
+                      key={k}
+                      aria-pressed={kind === k}
+                      onClick={() => pick(k)}
+                    >
+                      {kinds[k]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
+          {(m.type === "entry" || m.type === "cost") && (
+            <>
+              <label>
+                Kategoria
+                <select
+                  name="categoryId"
+                  defaultValue={m.item?.categoryId ?? ""}
+                  required
+                >
+                  <option value="" disabled>
+                    Wybierz kategorię
+                  </option>
+                  {data.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.code} · {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="pair">
+                <label>
+                  Data
+                  <input
+                    type="date"
+                    name="date"
+                    defaultValue={m.item?.date || defaultDate}
+                    min="1900-01-01"
+                    max="9999-12-31"
+                    required
+                  />
+                </label>
+                <label>
+                  Kwota (zł)
+                  {kind === "free" ? (
+                    <input key="zero" value="0,00" disabled />
+                  ) : (
+                    <input
+                      key="money"
+                      inputMode="decimal"
+                      name="amount"
+                      required
+                      placeholder="0,00"
+                      defaultValue={
+                        m.item?.amount
+                          ? (m.item.amount / 100).toFixed(2).replace(".", ",")
+                          : ""
+                      }
+                    />
+                  )}
+                </label>
+              </div>
+              {m.type === "entry" && kind === "estimate" && (
+                <p className="hint">
+                  Po rozliczeniu zmień typ tej pozycji na „Rozliczeniowy”, żeby
+                  nie liczyć kwoty dwukrotnie.
+                </p>
+              )}
+              {m.type === "cost" && (
+                <p className="hint">
+                  Koszt dotyczy całej kategorii. Zostanie uwzględniony w wyniku
+                  za wybrany okres.
+                </p>
+              )}
+            </>
+          )}
+          {m.type === "category" && (
+            <>
+              <div className="pair">
+                <label>
+                  Kod
+                  <input
+                    name="code"
+                    required
+                    placeholder="np. SEO"
+                    maxLength={16}
+                    defaultValue={m.item?.code}
+                  />
+                </label>
+                <label>
+                  Kolor
+                  <input
+                    type="color"
+                    name="color"
+                    defaultValue={m.item?.color || "#E07E31"}
+                  />
+                </label>
+              </div>
+              <label>
+                Nazwa kategorii
+                <input
+                  name="name"
+                  required
+                  maxLength={80}
+                  defaultValue={m.item?.name}
+                />
+              </label>
+            </>
+          )}
+          {m.type === "user" && (
+            <>
+              <p className="hint">
+                Użytkownik zobaczy klientów, dane rozliczeniowe, koszty i
+                raporty. Będzie mógł edytować klientów i tematy oraz usuwać
+                własne wpisy.
+              </p>
+              <label>
+                Login
+                <input
+                  name="username"
+                  minLength={2}
+                  maxLength={32}
+                  required
+                  autoComplete="off"
+                />
+              </label>
+            </>
+          )}
+          {m.type === "password" && (
+            <Password label="Obecne hasło" name="currentPassword" />
+          )}
+          {(m.type === "user" || m.type === "password") && (
+            <>
+              <Password label="Nowe hasło (min. 8 znaków)" fresh />
+              <Password label="Powtórz hasło" name="repeat" fresh />
+            </>
+          )}
+          {m.type === "toggleUser" && (
+            <p>
+              {m.item.active
+                ? "Natychmiast wylogować i zablokować konto"
+                : "Ponownie włączyć konto"}{" "}
+              <b>{m.item.username}</b>?
+            </p>
+          )}
+          {m.type === "deleteEntry" && (
+            <p>
+              Trwale usunąć temat „{m.item.title}” z dnia {datePL(m.item.date)}?
+            </p>
+          )}
+          {m.type === "deleteCost" && (
+            <p>
+              Trwale usunąć koszt {money(m.item.amount)} z dnia{" "}
+              {datePL(m.item.date)}?
+            </p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <div className="actions">
+            {m.type === "entry" &&
+              m.item &&
+              (data.user.admin || data.user.username === m.item.author) && (
+                <button
+                  type="button"
+                  className="bare danger"
+                  aria-label="Usuń temat"
+                  disabled={busy}
+                  onClick={() => open({ type: "deleteEntry", item: m.item! })}
+                >
+                  <Trash2 />
+                </button>
+              )}
+            {m.type === "cost" && m.item && (
+              <button
+                type="button"
+                className="bare danger"
+                aria-label="Usuń koszt"
+                disabled={busy}
+                onClick={() => open({ type: "deleteCost", item: m.item! })}
+              >
+                <Trash2 />
+              </button>
+            )}
+            <button type="button" onClick={close} disabled={busy}>
+              Anuluj
+            </button>
+            <button
+              className={
+                confirm && m.type !== "toggleUser" ? "destructive" : "primary"
+              }
+              disabled={busy}
+            >
+              {busy
+                ? "Zapisywanie…"
+                : confirm
+                  ? titles[m.type]
+                  : item
+                    ? "Zapisz zmiany"
+                    : titles[m.type]}
+            </button>
+          </div>
+        </form>
+      )}
+    </Popup>
+  );
+}

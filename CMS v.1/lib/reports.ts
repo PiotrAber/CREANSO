@@ -1,0 +1,387 @@
+import type { Data, Entry } from "./types";
+
+export type Filters = {
+  from: string;
+  to: string;
+  clientId?: number;
+  categoryId?: number;
+  kind?: Entry["kind"];
+};
+
+export type Totals = {
+  revenue: number;
+  paid: number;
+  estimate: number;
+  costs: number | null;
+  profit: number | null;
+  count: number;
+  free: number;
+};
+
+const kinds = { paid: "Rozliczeniowy", estimate: "Estymacja", free: "Darmowy" };
+
+function emptyTotals(includeCosts: boolean): Totals {
+  return {
+    revenue: 0,
+    paid: 0,
+    estimate: 0,
+    count: 0,
+    free: 0,
+    costs: includeCosts ? 0 : null,
+    profit: includeCosts ? 0 : null,
+  };
+}
+
+function addEntry(group: Totals, entry: Entry) {
+  group.count++;
+  if (entry.kind === "free") {
+    group.free++;
+    return;
+  }
+  group[entry.kind] += entry.amount;
+  group.revenue += entry.amount;
+  if (group.profit !== null) group.profit += entry.amount;
+}
+
+function addCost(group: Totals, amount: number) {
+  if (group.costs !== null && group.profit !== null) {
+    group.costs += amount;
+    group.profit -= amount;
+  }
+}
+
+function validDate(date: string) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  );
+}
+
+function byDate(
+  a: { date: string; id: number },
+  b: { date: string; id: number },
+) {
+  return a.date.localeCompare(b.date) || a.id - b.id;
+}
+
+// Keep all arithmetic in grosze. Costs belong to categories, never to individual clients.
+export function report(data: Data, filters: Filters) {
+  const { from, to, categoryId, clientId, kind } = filters;
+  const valid = validDate(from) && validDate(to) && from <= to;
+  const includeCosts = !clientId && !kind;
+  const totals = emptyTotals(includeCosts);
+  const months = new Map<string, Totals & { month: string }>();
+  if (valid) {
+    const cursor = new Date(from.slice(0, 7) + "-01");
+    const end = Date.parse(to);
+    while (cursor.getTime() <= end) {
+      const month = cursor.toISOString().slice(0, 7);
+      months.set(month, { month, ...emptyTotals(includeCosts) });
+      cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+    }
+  }
+  const clients = new Map(
+    data.clients
+      .filter((c) => !clientId || c.id === clientId)
+      .map((c) => [
+        c.id,
+        { ...c, ...emptyTotals(false), categoryIds: [] as number[] },
+      ]),
+  );
+  const categories = new Map(
+    data.categories
+      .filter((c) => !categoryId || c.id === categoryId)
+      .map((c) => [c.id, { ...c, ...emptyTotals(includeCosts) }]),
+  );
+  const inRange = (row: { date: string; categoryId: number }) =>
+    valid &&
+    row.date >= from &&
+    row.date <= to &&
+    categories.has(row.categoryId);
+  const entries = data.entries
+    .filter(
+      (entry) =>
+        inRange(entry) &&
+        clients.has(entry.clientId) &&
+        (!kind || entry.kind === kind),
+    )
+    .sort(byDate);
+  const costs = includeCosts ? data.costs.filter(inRange).sort(byDate) : [];
+
+  for (const entry of entries) {
+    const client = clients.get(entry.clientId)!;
+    if (!client.categoryIds.includes(entry.categoryId))
+      client.categoryIds.push(entry.categoryId);
+    addEntry(totals, entry);
+    addEntry(client, entry);
+    addEntry(categories.get(entry.categoryId)!, entry);
+    addEntry(months.get(entry.date.slice(0, 7))!, entry);
+  }
+  for (const cost of costs) {
+    addCost(totals, cost.amount);
+    addCost(categories.get(cost.categoryId)!, cost.amount);
+    addCost(months.get(cost.date.slice(0, 7))!, cost.amount);
+  }
+
+  return {
+    totals,
+    entries,
+    costs,
+    includeCosts,
+    months: Array.from(months.values()),
+    clients: Array.from(clients.values()).sort(
+      (a, b) =>
+        b.revenue - a.revenue ||
+        b.count - a.count ||
+        a.name.localeCompare(b.name, "pl"),
+    ),
+    categories: Array.from(categories.values()),
+  };
+}
+
+const pln = new Intl.NumberFormat("pl-PL", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const displayDate = (date: string) => date.split("-").reverse().join(".");
+const monthFormat = new Intl.DateTimeFormat("pl-PL", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+type Cell = string | number | { grosze: number };
+type Section = { title: string; columns: string[]; rows: Cell[][] };
+const amount = (grosze: number) => ({ grosze });
+
+// CSV and print share the same rows, filters and totals.
+function exportData(data: Data, filters: Filters) {
+  if (
+    !validDate(filters.from) ||
+    !validDate(filters.to) ||
+    filters.from > filters.to
+  )
+    throw new Error("Wybierz prawidłowy zakres dat.");
+  const result = report(data, filters);
+  const { clients, categories, entries, costs, months, totals, includeCosts } =
+    result;
+  const names = new Map(clients.map((c) => [c.id, c.name]));
+  const codes = new Map(categories.map((c) => [c.id, c.code]));
+  const period = displayDate(filters.from) + " – " + displayDate(filters.to);
+  const scope = [
+    filters.clientId
+      ? names.get(filters.clientId) || "Nieznany klient"
+      : "Wszyscy klienci",
+    filters.categoryId
+      ? codes.get(filters.categoryId) || "Nieznana kategoria"
+      : "Wszystkie kategorie",
+    filters.kind ? kinds[filters.kind] : "Wszystkie typy",
+  ].join("   /   ");
+  const notes = ["Wszystkie kwoty podano w PLN."];
+  if (!filters.kind)
+    notes.push("Przychód obejmuje pozycje rozliczeniowe i estymacje.");
+  if (includeCosts) {
+    notes.push("Wynik to przychód pomniejszony o zapisane koszty kategorii.");
+    const gaps = months.filter((m) => m.revenue > 0 && !m.costs);
+    if (gaps.length) {
+      const periods = gaps
+        .map((m) => m.month.split("-").reverse().join("."))
+        .join(", ");
+      notes.push(
+        `Wynik za ${periods} obejmuje wyłącznie przychód. W tym zakresie nie wpisano kosztów.`,
+      );
+    }
+  } else {
+    notes.push(
+      "Koszty i wynik pominięto, ponieważ koszty dotyczą całej kategorii.",
+    );
+  }
+
+  function summary(
+    title: string,
+    label: string,
+    groups: [string, Totals][],
+    showCosts = includeCosts,
+  ): Section {
+    return {
+      title,
+      columns: [
+        label,
+        "Tematy",
+        "Darmowe",
+        "Rozliczeniowe",
+        "Estymacje",
+        "Przychód",
+        ...(showCosts ? ["Koszty", "Wynik"] : []),
+      ],
+      rows: groups.map(([name, row]) => [
+        name,
+        row.count,
+        row.free,
+        amount(row.paid),
+        amount(row.estimate),
+        amount(row.revenue),
+        ...(showCosts ? [amount(row.costs!), amount(row.profit!)] : []),
+      ]),
+    };
+  }
+
+  const sections: Section[] = [
+    summary("Podsumowanie", "Zakres", [["Łącznie", totals]]),
+    summary(
+      "Miesiące",
+      "Miesiąc",
+      months.map((m) => [monthFormat.format(new Date(m.month + "-01")), m]),
+    ),
+    summary(
+      "Kategorie",
+      "Kategoria",
+      categories
+        .filter((c) => c.count || c.costs)
+        .map((c) => [c.code + " · " + c.name, c]),
+    ),
+    summary(
+      "Klienci",
+      "Klient",
+      clients.filter((c) => c.count).map((c) => [c.name, c]),
+      false,
+    ),
+    {
+      title: "Tematy",
+      columns: [
+        "Data",
+        "Klient",
+        "Kategoria",
+        "Temat",
+        "Typ",
+        "Autor",
+        "Kwota",
+      ],
+      rows: entries.map((e) => [
+        displayDate(e.date),
+        names.get(e.clientId)!,
+        codes.get(e.categoryId)!,
+        e.title,
+        kinds[e.kind],
+        e.author,
+        amount(e.kind === "free" ? 0 : e.amount),
+      ]),
+    },
+  ];
+  if (includeCosts)
+    sections.push({
+      title: "Koszty",
+      columns: ["Data", "Kategoria", "Kwota"],
+      rows: costs.map((c) => [
+        displayDate(c.date),
+        codes.get(c.categoryId)!,
+        amount(c.amount),
+      ]),
+    });
+  return { period, scope, notes, sections };
+}
+
+function csvCell(value: Cell) {
+  if (typeof value === "number") return String(value);
+  if (typeof value === "object")
+    return (value.grosze / 100).toFixed(2).replace(".", ",");
+  // Quote delimiters and protect spreadsheet readers from formula-like client input.
+  const clean = value.replace(/[\u0000-\u001f]/g, " ");
+  const prefix = /^[\s\u200B-\u200F]*[=+@\-＝＋＠－]/u.test(clean) ? "'" : "";
+  return '"' + prefix + clean.replaceAll('"', '""') + '"';
+}
+
+export function exportCsv(data: Data, filters: Filters): void {
+  const { period, scope, notes, sections } = exportData(data, filters);
+  const rows: Cell[][] = [
+    ["Creanso · Raport projektów"],
+    [period],
+    [scope],
+    ...notes.map((n) => [n]),
+  ];
+  for (const section of sections) {
+    rows.push([], [section.title], section.columns);
+    if (!section.rows.length) rows.push(["Brak pozycji"]);
+    for (const row of section.rows) rows.push(row);
+  }
+  const csv =
+    rows.map((row) => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `creanso-raport-${filters.from}_${filters.to}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function escapeText(text: string) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function printCell(value: Cell) {
+  if (typeof value === "string") return "<td>" + escapeText(value) + "</td>";
+  const label =
+    typeof value === "number" ? String(value) : pln.format(value.grosze / 100);
+  return '<td class="num">' + label + "</td>";
+}
+
+export function printReport(data: Data, filters: Filters): void {
+  const { period, scope, notes, sections } = exportData(data, filters);
+  const tables = sections
+    .map(({ title, columns, rows }) => {
+      const headers = columns
+        .map((c) => "<th>" + escapeText(c) + "</th>")
+        .join("");
+      const body = rows
+        .map((row) => "<tr>" + row.map(printCell).join("") + "</tr>")
+        .join("");
+      return `<section><h2>${escapeText(title)}</h2>
+      <table><thead><tr>${headers}</tr></thead>
+      <tbody>${body || '<tr><td colspan="' + columns.length + '">Brak pozycji</td></tr>'}</tbody></table>
+    </section>`;
+    })
+    .join("");
+  const popup = window.open("about:blank", "_blank");
+  if (!popup)
+    throw new Error(
+      "Zezwól na wyskakujące okna, aby wydrukować raport lub zapisać go jako PDF.",
+    );
+  popup.opener = null;
+  popup.document.open();
+  popup.document
+    .write(`<!doctype html><html lang="pl"><head><meta charset="utf-8">
+    <title>Creanso · Raport projektów · ${period}</title>
+    <style>
+      @page { size: A4 landscape; margin: 14mm 13mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #141a29; font: 10pt/1.35 Arial, sans-serif; }
+      header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2pt solid #345bff; padding-bottom: 9pt; }
+      header b { font-size: 19pt; letter-spacing: -1pt; } header span { color: #345bff; }
+      h1 { font-size: 15pt; margin: 0; } h2 { font-size: 12pt; margin: 17pt 0 5pt; break-after: avoid; }
+      p { color: #424d60; margin: 7pt 0; overflow-wrap: anywhere; }
+      p + p { font-size: 9pt; }
+      table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+      th, td { padding: 5pt; text-align: left; vertical-align: top; border-bottom: .6pt solid #dae0ec; overflow-wrap: anywhere; }
+      th { font-size: 8pt; color: #414e68; background: #f0f3fb; white-space: nowrap; }
+      tr { break-inside: avoid; }
+      td.num, section:nth-of-type(-n+4) th:not(:first-child), th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      section:first-of-type td { color: #1d3cb6; font-size: 11pt; font-weight: bold; }
+      section:nth-of-type(n+5) td:first-child { white-space: nowrap; }
+      @media screen { body { max-width: 1200px; margin: 30px auto; padding: 0 24px; } }
+    </style></head>
+    <body><header><b>creanso<span>.</span></b><h1>Raport projektów · ${period}</h1></header>
+    <p>${escapeText(scope)}</p><p>${escapeText(notes.join(" "))}</p>${tables}</body></html>`);
+  popup.document.close();
+  popup.focus();
+  popup.print();
+}
