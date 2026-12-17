@@ -10,6 +10,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import {
+  adjacentPeriod,
   categoryColor,
   monthRange,
   months,
@@ -31,17 +32,6 @@ export function Badge({ cat }: { cat: Category }) {
       title={cat.name}
     >
       {cat.code}
-    </span>
-  );
-}
-export function Initials({ name }: { name: string }) {
-  const parts = name.split(/\s+/);
-  return (
-    <span
-      className={"initials hue" + ((name.charCodeAt(0) + name.length) % 5)}
-      aria-hidden
-    >
-      {(parts[0][0] + (parts[1]?.[0] || name[1] || "")).toUpperCase()}
     </span>
   );
 }
@@ -162,23 +152,47 @@ export function RangeChooser({
     edit(null);
   }
   const now = today();
+  const previous = adjacentPeriod(value, -1);
+  const next = adjacentPeriod(value, 1);
+  const label = periodLabel(value);
   return (
     <>
-      <button
-        className="control date-button"
-        onClick={() => {
-          edit(value);
-          jump(+value.from.slice(0, 4));
-        }}
-      >
-        <Calendar /> {periodLabel(value)} <ChevronDown size={17} />
-      </button>
+      <div className="period-nav" role="group" aria-label="Wybór okresu">
+        <button
+          className="period-shift"
+          aria-label="Poprzedni okres"
+          disabled={!previous}
+          title={previous ? periodLabel(previous) : undefined}
+          onClick={() => previous && set(previous)}
+        >
+          <ChevronLeft />
+        </button>
+        <button
+          className="control date-button"
+          onClick={() => {
+            edit(value);
+            jump(+value.from.slice(0, 4));
+          }}
+        >
+          <Calendar /> <span aria-live="polite">{label}</span>{" "}
+          <ChevronDown size={17} />
+        </button>
+        <button
+          className="period-shift"
+          aria-label="Następny okres"
+          disabled={!next}
+          title={next ? periodLabel(next) : undefined}
+          onClick={() => next && set(next)}
+        >
+          <ChevronRight />
+        </button>
+      </div>
       {draft && (
         <Popup title="Zakres dat" close={() => edit(null)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              pick(draft);
+              pick({ from: draft.from, to: draft.to });
             }}
           >
             <div className="quick">

@@ -272,6 +272,8 @@ test("team permissions, client details, categories, free and billable entries", 
     id: clientId,
     name: "Beta",
     archivedAt: null,
+    logo: "",
+    iconColor: "",
     ...details,
   });
   await send(token, "client", { name: " BETA " }, 409);
@@ -541,4 +543,37 @@ test("display names keep their spelling across sign-in, historical entries and n
     (await read(boss)).users.find((u) => u.username === "piotrek").displayName,
     "Piotrek",
   );
+});
+
+test("client logos and colours are validated, preserved in partial edits and removable", async (t) => {
+  const { boss, token } = await twoAccounts(t);
+  const logo = "https://example.invalid/logo.png";
+  const { id } = await send(token, "client", {
+    name: "Alfa",
+    iconColor: "#7320ab",
+    logo,
+  });
+  const client = async () => (await read(boss)).clients[0];
+  assert.equal((await client()).logo, logo);
+  await send(boss, "client", { id, name: "Beta" });
+  assert.equal((await client()).iconColor, "#7320ab");
+  for (const bad of [
+    "javascript:alert(1)",
+    "https://user:pass@example.invalid/logo",
+    "data:image/svg+xml;base64,YQ==",
+    "data:image/png;base64,YQ==",
+    "http://example.invalid/",
+    "//example.invalid/",
+  ]) {
+    await send(token, "client", { id, name: "Beta", logo: bad }, 400);
+  }
+  await send(token, "client", { id, name: "Beta", iconColor: "red" }, 400);
+  assert.equal((await client()).logo, logo);
+  const png =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDv1mgAAAABJRU5ErkJggg==";
+  await send(boss, "client", { id, name: "Beta", logo: png });
+  assert.equal((await client()).logo, png);
+  await send(boss, "client", { id, name: "Beta", logo: "", iconColor: "" });
+  assert.equal((await client()).logo, "");
+  assert.equal((await client()).iconColor, "");
 });

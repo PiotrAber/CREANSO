@@ -25,7 +25,7 @@ export const months =
     " ",
   );
 export const quarters = ["I", "II", "III", "IV"];
-export type Period = { from: string; to: string };
+export type Period = { from: string; to: string; stepDays?: number };
 export const standardTerms = "14 dni";
 export const paymentLabel = (client: Client) =>
   client.paymentTerms || standardTerms + " (domyślnie)";
@@ -51,6 +51,39 @@ export function monthRange(year: number, start: number, count = 1): Period {
   return {
     from: year + "-" + String(start).padStart(2, "0") + "-01",
     to: end.toISOString().slice(0, 10),
+  };
+}
+// Shift whole calendar months as units. For a partial month keep the inclusive
+// day count even if the next window happens to cover a full February.
+export function adjacentPeriod(
+  period: Period,
+  direction: -1 | 1,
+): Period | null {
+  const { from, to, stepDays } = period;
+  const first = new Date(from + "T00:00:00Z");
+  const last = new Date(to + "T00:00:00Z");
+  const year = first.getUTCFullYear(),
+    month = first.getUTCMonth();
+  const count =
+    (last.getUTCFullYear() - year) * 12 + last.getUTCMonth() - month + 1;
+  if (
+    !stepDays &&
+    first.getUTCDate() === 1 &&
+    monthRange(year, month + 1, count).to === to
+  ) {
+    const start = year * 12 + month + direction * count;
+    if (start < 1900 * 12 || start + count > 10000 * 12) return null;
+    return monthRange(Math.floor(start / 12), (start % 12) + 1, count);
+  }
+  const day = 86400000;
+  const days = stepDays ?? (last.getTime() - first.getTime()) / day + 1;
+  const start = new Date(first.getTime() + direction * days * day);
+  const end = new Date(last.getTime() + direction * days * day);
+  if (start.getUTCFullYear() < 1900 || end.getUTCFullYear() > 9999) return null;
+  return {
+    from: start.toISOString().slice(0, 10),
+    to: end.toISOString().slice(0, 10),
+    stepDays: days,
   };
 }
 export function periodLabel({ from, to }: Period) {

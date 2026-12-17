@@ -13,10 +13,18 @@ import {
   type Period,
 } from "@/lib/format";
 import type { Client, Data, Entry } from "@/lib/types";
+import { IconEditor } from "./client-icon";
 import { Password, Popup } from "./controls";
 import { Trash2, StickyNote } from "lucide-react";
 
-function ClientFields({ client: c }: { client?: Client }) {
+function ClientFields({
+  client: c,
+  block,
+}: {
+  client?: Client;
+  block: (pending: boolean) => void;
+}) {
+  const [name, rename] = useState(c?.name || "");
   return (
     <>
       <label>
@@ -25,10 +33,12 @@ function ClientFields({ client: c }: { client?: Client }) {
           name="name"
           required
           maxLength={160}
-          defaultValue={c?.name}
+          value={name}
+          onChange={(e) => rename(e.target.value)}
           placeholder="Nazwa wyświetlana w CMS"
         />
       </label>
+      <IconEditor client={c} name={name} block={block} />
       <h3>Kontakt</h3>
       <label>
         Osoba kontaktowa
@@ -130,6 +140,7 @@ export function Editor({
     m.type === "entry" && m.item ? m.item.kind : "paid",
   );
   const [busy, wait] = useState(false);
+  const [logoPending, blockLogo] = useState(false);
   const [error, warn] = useState("");
   const item = "item" in m ? m.item : undefined;
   const titles = {
@@ -200,7 +211,7 @@ export function Editor({
     now >= period.from && now <= period.to ? now : period.from;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || mismatch) return;
+    if (busy || mismatch || logoPending) return;
     warn("");
     wait(true);
     try {
@@ -250,7 +261,9 @@ export function Editor({
         </div>
       ) : (
         <form onSubmit={submit} autoComplete="off">
-          {m.type === "client" && <ClientFields client={m.item} />}
+          {m.type === "client" && (
+            <ClientFields client={m.item} block={blockLogo} />
+          )}
           {m.type === "entry" && (
             <>
               <label>
@@ -570,7 +583,7 @@ export function Editor({
               className={
                 m.type.startsWith("delete") ? "destructive" : "primary"
               }
-              disabled={busy || mismatch}
+              disabled={busy || mismatch || logoPending}
             >
               {busy
                 ? "Zapisywanie…"

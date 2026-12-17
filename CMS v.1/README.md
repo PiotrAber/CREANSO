@@ -10,6 +10,12 @@
 4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Po zalogowaniu i odświeżeniu strony panel otwiera cały 2027 rok. Ręcznie wybrany zakres dat obowiązuje we wszystkich zakładkach do ponownego wczytania strony. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
 5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Koszty są przypisane do kategorii. Przy filtrze klienta lub typu CMS pomija koszty i wynik. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
 
+### Zmiana okresu i logo klienta
+
+Strzałki obok daty przechodzą do sąsiedniego miesiąca, kwartału lub roku. Zakresy złożone z pełnych miesięcy przesuwają się o tyle samo miesięcy. Dla pozostałych zakresów zachowana jest liczba dni.
+
+Kliknij ikonę na karcie klienta lub wybierz **Edytuj kartotekę**. W sekcji **Logo i kolor** wybierz plik graficzny do 8 MB (PNG, JPG, WebP, GIF lub SVG) albo wklej bezpośredni adres HTTPS do obrazu. Plik zostanie zapisany jako miniatura w bazie CMS. Obraz z linku jest pobierany przez przeglądarkę z serwera wskazanego w adresie. Jeśli obraz się nie wczyta, pojawią się inicjały. Wybrany kolor określa tło inicjałów albo obwódkę logo. **Auto** przywraca domyślną kolorystykę.
+
 ### Pisownia nazw użytkowników
 
 Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy tematach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
@@ -60,6 +66,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_entry_notes.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_client_archive.sql
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_user_spelling.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0004_client_icons.sql
 npm start
 ```
 

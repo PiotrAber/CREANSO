@@ -12,7 +12,8 @@ import {
   Download,
   Printer,
 } from "lucide-react";
-import { Badge, Initials, SearchBox } from "./controls";
+import { ClientIcon } from "./client-icon";
+import { Badge, SearchBox } from "./controls";
 import {
   paymentLabel,
   standardTerms,
@@ -149,7 +150,7 @@ export function Directory({
     get: (c) => c.name,
     render: (c) => (
       <a href={"#klienci/" + c.id} className="entity">
-        <Initials name={c.name} />
+        <ClientIcon name={c.name} logo={c.logo} iconColor={c.iconColor} />
         <span>
           {c.name}
           {home && c.archivedAt && <small>Archiwum</small>}
@@ -346,7 +347,17 @@ export function Profile({
     <>
       <section className="panel list">
         <div className="bar">
-          <h2>Kartoteka klienta</h2>
+          <div className="profile-id">
+            <button
+              className="bare"
+              aria-label="Edytuj logo i kolor klienta"
+              title="Edytuj logo i kolor klienta"
+              onClick={() => open({ type: "client", item: c })}
+            >
+              <ClientIcon name={c.name} logo={c.logo} iconColor={c.iconColor} />
+            </button>
+            <h2>Kartoteka klienta</h2>
+          </div>
           <button
             className="outline"
             onClick={() => open({ type: "client", item: c })}

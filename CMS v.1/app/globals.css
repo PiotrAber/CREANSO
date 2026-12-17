@@ -1776,9 +1776,7 @@ legend {
   .bar .tools button {
     padding-inline: 7px;
   }
-  .initials {
-    display: none;
-  }
+
   .record {
     font-size: 0.8rem;
   }
@@ -2055,9 +2053,7 @@ th[aria-sort] .sort-header svg {
   .matrix td {
     font-size: 0.87rem;
   }
-  .matrix .initials {
-    display: none;
-  }
+
   .matrix th.num,
   .matrix td.num {
     min-width: 108px;
@@ -2120,10 +2116,7 @@ th[aria-sort] .sort-header svg {
   .segments.mode button svg {
     display: none;
   }
-  .grid-scroll .matrix :is(th, td):first-child {
-    min-width: 113px;
-    max-width: 113px;
-  }
+
   .grid-scroll .sort-header {
     font-size: 0.8rem;
   }
@@ -2777,5 +2770,296 @@ input[type="color"]::-webkit-color-swatch {
   }
   .client-tabs a {
     font-size: 0.88rem;
+  }
+}
+
+/* Navigate by the size of the selected period. */
+.title-row .tools {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.title-row h1 {
+  min-width: 0;
+}
+.period-nav {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  background: #fff;
+  border-radius: 980px;
+  box-shadow: inset 0 0 0 1px #d7d6d4;
+}
+.title-row .period-nav button {
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  padding-inline: 11px;
+  gap: 8px;
+  font-size: 1rem;
+}
+.title-row .period-nav .period-shift {
+  width: 44px;
+  flex-shrink: 0;
+  padding: 0;
+}
+.period-nav .date-button {
+  position: relative;
+  flex: 1;
+}
+.period-nav .date-button span {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.16;
+}
+.period-nav .date-button:before,
+.period-nav .date-button:after {
+  content: "";
+  position: absolute;
+  top: 24%;
+  height: 52%;
+  width: 1px;
+  background: var(--line);
+  left: 0;
+}
+.period-nav .date-button:after {
+  right: 0;
+  left: auto;
+}
+.period-nav .date-button svg:last-child {
+  margin: 0;
+  width: 16px;
+}
+.period-nav .date-button svg:first-child {
+  width: 18px;
+}
+.title-row .period-nav button:hover:enabled {
+  background: var(--light);
+  color: var(--link);
+}
+.period-nav .period-shift svg {
+  transition: transform 0.18s var(--ease);
+}
+.period-nav .period-shift:first-child:hover svg {
+  transform: translateX(-2px);
+}
+.period-nav .period-shift:last-child:hover svg {
+  transform: translateX(2px);
+}
+@media (max-width: 980px) {
+  .title-row .period-nav button {
+    font-size: 0.92rem;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .title-row .period-nav .period-shift {
+    width: 38px;
+  }
+  .title-row .period-nav button {
+    font-size: 0.88rem;
+    gap: 6px;
+  }
+}
+@media (max-width: 560px) {
+  .title-row .period-nav {
+    flex: 1 1 190px;
+  }
+  .title-row .period-nav .period-shift {
+    width: 36px;
+  }
+  .title-row .period-nav .date-button {
+    justify-content: center;
+    padding-inline: 6px;
+  }
+  .title-row .period-nav .date-button svg:first-child {
+    display: none;
+  }
+  .title-row .period-nav .date-button span {
+    font-size: 0.83rem;
+  }
+  .title-row .tools > .primary {
+    flex: auto;
+  }
+}
+@media (max-width: 355px) {
+  .title-row .period-nav {
+    flex-basis: 100%;
+  }
+}
+
+/* Client identity */
+.profile-id,
+.icon-layout,
+.image-actions,
+.swatches {
+  display: flex;
+  align-items: center;
+}
+.profile-id {
+  gap: 12px;
+}
+.profile-id .bare {
+  padding: 0;
+  border-radius: 14px;
+}
+.profile-id .initials {
+  width: 50px;
+  height: 50px;
+  font-size: 1.08rem;
+}
+.initials.has-logo {
+  background: white;
+  border: 2px solid #e6e3df;
+  overflow: hidden;
+  padding: 3px;
+}
+.initials picture,
+.initials img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-width: 0;
+  min-height: 0;
+}
+.initials.has-logo {
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+}
+.icon-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.icon-layout {
+  gap: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: #faf9f8;
+  border-radius: 18px;
+}
+.icon-layout > .initials {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  font-size: 1.55rem;
+}
+.icon-layout > .initials.has-logo {
+  padding: 6px;
+}
+.icon-options {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.image-actions,
+.swatches {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.image-actions button {
+  min-height: 35px;
+  font-size: 0.86rem;
+  padding-inline: 12px;
+  gap: 6px;
+}
+.image-actions svg {
+  width: 16px;
+  height: 16px;
+}
+.image-actions .bare {
+  color: var(--link);
+}
+.swatches {
+  font-size: 0.84rem;
+  gap: 9px;
+  color: var(--muted);
+}
+.swatches span {
+  font-weight: 500;
+  min-width: 73px;
+}
+.swatches button:not(.bare) {
+  padding: 0;
+  width: 23px;
+  min-height: 23px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.swatches button:not(.bare):is(:hover, [aria-pressed="true"]) {
+  outline: 2px solid #272727;
+  outline-offset: 2px;
+}
+.swatches input[type="color"] {
+  height: 30px;
+  min-height: 30px;
+  width: 34px;
+  border-radius: 9px;
+  padding: 2px;
+}
+.swatches .bare {
+  font-size: 0.83rem;
+  padding: 4px 7px;
+}
+.swatches .bare[aria-pressed="true"] {
+  color: var(--link);
+  background: var(--light);
+}
+@media (max-width: 560px) {
+  .icon-layout {
+    align-items: flex-start;
+    gap: 10px;
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    padding: 10px;
+  }
+  .icon-layout > .initials {
+    width: 54px;
+    height: 54px;
+    font-size: 1.1rem;
+    border-radius: 13px;
+  }
+  .icon-options {
+    display: contents;
+  }
+  .image-actions {
+    gap: 5px;
+    align-self: center;
+  }
+  .image-actions button {
+    padding-inline: 8px;
+    font-size: 0.78rem;
+  }
+  .swatches {
+    grid-column: span 2;
+    gap: 10px;
+  }
+  .swatches span {
+    width: 100%;
+  }
+  .swatches button:not(.bare) {
+    width: 24px;
+    min-height: 24px;
+  }
+  .profile-id .initials {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 760px) {
+  .directory .initials,
+  .matrix .initials {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    font-size: 0.72rem;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+  .matrix .entity {
+    gap: 6px;
+  }
+  .matrix .entity span:last-child {
+    min-width: 0;
   }
 }

@@ -33,7 +33,7 @@ export async function summary(db: D1Database, actor: Account) {
   const [clients, categories, entries, costs, accounts, notes] = await db.batch(
     [
       db.prepare(
-        "SELECT id,name,contact_name AS contactName,email,phone,company,tax_id AS taxId,address," +
+        "SELECT id,name,logo,icon_color AS iconColor,contact_name AS contactName,email,phone,company,tax_id AS taxId,address," +
           "billing_email AS billingEmail,payment_terms AS paymentTerms,archived_at AS archivedAt,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
       ),
       db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
@@ -135,6 +135,27 @@ const clientFields: [string, string, number, string][] = [
   ["notes", "notes", 5000, "Notatki"],
 ];
 
+// Uploaded logos are small canvas-generated images. Linked images are opened
+// by the browser only, never fetched by the application server.
+function isLogo(value: string) {
+  if (value.startsWith("data:")) {
+    const match = /^data:image\/(png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
+      value,
+    );
+    if (!match || match[2].length % 4 !== 0) return false;
+    const bytes = atob(match[2]);
+    return match[1] === "png"
+      ? bytes.startsWith("\x89PNG\r\n\x1a\n") && bytes.slice(12, 16) === "IHDR"
+      : bytes.startsWith("RIFF") && bytes.slice(8, 12) === "WEBP";
+  }
+  if (value.length > 2048 || !/^https:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
 export async function mutate(db: D1Database, actor: Account, body: Fields) {
   switch (body.action) {
     case "client": {
@@ -151,6 +172,20 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
           throw new CmsError("Sprawdź pole „" + label + "”.");
         }
         values[column] = value;
+      }
+      if (body.iconColor !== undefined) {
+        const color = str(body.iconColor, 7, "Kolor ikony", true);
+        if (color && !/^#[0-9a-f]{6}$/i.test(color))
+          throw new CmsError("Wybierz prawidłowy kolor ikony.");
+        values.icon_color = color;
+      }
+      if (body.logo !== undefined) {
+        const logo = str(body.logo, 80000, "Logo", true);
+        if (logo && !isLogo(logo))
+          throw new CmsError(
+            "Wybierz plik graficzny lub podaj bezpośredni link HTTPS do logo.",
+          );
+        values.logo = logo;
       }
       if (body.id == null || values.payment_terms !== undefined)
         values.payment_terms ||= standardTerms;

@@ -29,6 +29,8 @@ export const clients = sqliteTable("cms_clients", {
   id: id(),
   name: text("name").notNull(),
   nameKey: text("name_key").notNull().unique(),
+  logo: text("logo").notNull().default(""),
+  iconColor: text("icon_color").notNull().default(""),
   contactName: text("contact_name").notNull().default(""),
   email: text("email").notNull().default(""),
   phone: text("phone").notNull().default(""),

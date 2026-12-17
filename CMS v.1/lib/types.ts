@@ -8,6 +8,8 @@ export type User = {
 export type Client = {
   id: number;
   name: string;
+  logo: string;
+  iconColor: string;
   contactName: string;
   phone: string;
   email: string;
