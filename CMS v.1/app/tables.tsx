@@ -1,6 +1,9 @@
 import { Grid, Mode, MonthlyGrid, MetricField, type Column } from "./grid";
 import { useState } from "react";
 import {
+  Archive,
+  ArchiveRestore,
+  Trash2,
   ChevronRight,
   StickyNote,
   Plus,
@@ -11,6 +14,8 @@ import {
 } from "lucide-react";
 import { Badge, Initials, SearchBox } from "./controls";
 import {
+  paymentLabel,
+  standardTerms,
   byName,
   datePL,
   kinds,
@@ -65,6 +70,7 @@ function FiltersRow({
           {[...data.clients].sort(byName).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
+              {c.archivedAt ? " (archiwum)" : ""}
             </option>
           ))}
         </select>
@@ -105,9 +111,10 @@ export function Directory({
   r,
   open,
   home = false,
+  archive = false,
   data,
   period,
-}: Props & { r: Result; home?: boolean; period: Period }) {
+}: Props & { r: Result; home?: boolean; archive?: boolean; period: Period }) {
   const [query, change] = useState("");
   const [monthly, toggle] = useState(false);
   const [metric, measure] = useState<Metric>("revenue");
@@ -115,8 +122,10 @@ export function Directory({
   const result =
     monthly && category ? report(data, { ...period, categoryId: category }) : r;
   const needle = norm(query);
+  const archived = data.clients.filter((c) => c.archivedAt).length;
   const found = result.clients.filter(
     (c) =>
+      (home ? !c.archivedAt || c.count > 0 : !!c.archivedAt === archive) &&
       (!monthly || !category || c.count) &&
       [
         c.name,
@@ -126,9 +135,14 @@ export function Directory({
         c.email,
         c.phone,
         c.billingEmail,
+        paymentLabel(c),
       ].some((s) => norm(s).includes(needle)),
   );
-  const label = home ? "Klienci" : "Kartoteka klientów";
+  const label = home
+    ? "Klienci"
+    : archive
+      ? "Archiwum klientów"
+      : "Kartoteka klientów";
   type Row = Result["clients"][number];
   const first: Column<Row> = {
     label: "Klient",
@@ -136,7 +150,13 @@ export function Directory({
     render: (c) => (
       <a href={"#klienci/" + c.id} className="entity">
         <Initials name={c.name} />
-        <span>{c.name}</span>
+        <span>
+          {c.name}
+          {home && c.archivedAt && <small>Archiwum</small>}
+          {!home && !monthly && (
+            <small className="medium-only">Termin: {paymentLabel(c)}</small>
+          )}
+        </span>
       </a>
     ),
   };
@@ -159,6 +179,17 @@ export function Directory({
         className: "optional",
         get: (c) => c.taxId,
         render: (c) => c.taxId || "—",
+      },
+      {
+        label: "Termin płatności",
+        className: "optional terms",
+        get: (c) => c.paymentTerms || standardTerms,
+        render: (c) => (
+          <>
+            {c.paymentTerms || standardTerms}
+            {!c.paymentTerms && <small>domyślnie</small>}
+          </>
+        ),
       },
     );
   const categories = (row: Row) =>
@@ -218,6 +249,23 @@ export function Directory({
           </button>
         </div>
       </div>
+      {!home && (
+        <div
+          role="navigation"
+          className="client-tabs"
+          aria-label="Status klientów"
+        >
+          <a href="#klienci" aria-current={!archive ? "page" : undefined}>
+            Aktywni <span>{data.clients.length - archived}</span>
+          </a>
+          <a
+            href="#klienci/archiwum"
+            aria-current={archive ? "page" : undefined}
+          >
+            <Archive size={16} /> Archiwum <span>{archived}</span>
+          </a>
+        </div>
+      )}
       {monthly ? (
         <>
           <div className="month-tools">
@@ -265,7 +313,9 @@ export function Directory({
         <Empty>
           {query || (category && monthly)
             ? "Brak klientów pasujących do filtrów."
-            : "Dodaj pierwszego klienta, aby przypisać mu tematy."}
+            : archive
+              ? "Archiwum jest puste."
+              : "Dodaj pierwszego klienta, aby przypisać mu tematy."}
         </Empty>
       )}
     </section>
@@ -305,6 +355,16 @@ export function Profile({
             Edytuj kartotekę
           </button>
         </div>
+        {c.archivedAt && (
+          <p className="notice">
+            W archiwum od{" "}
+            {new Date(c.archivedAt).toLocaleDateString("pl-PL", {
+              timeZone: "Europe/Warsaw",
+            })}
+            . Historia pozostaje w raportach. Aby dodawać tematy, przywróć
+            klienta.
+          </p>
+        )}
         <div className="details">
           {details("Kontakt", [
             ["Osoba kontaktowa", c.contactName],
@@ -316,7 +376,7 @@ export function Profile({
             ["NIP / VAT ID", c.taxId],
             ["Adres do faktury", c.address],
             ["E-mail do faktur", c.billingEmail],
-            ["Termin płatności", c.paymentTerms],
+            ["Termin płatności", paymentLabel(c)],
           ])}
         </div>
         {c.notes && (
@@ -340,6 +400,36 @@ export function Profile({
           </span>
           <a href={"#raporty/" + c.id}>Raport klienta</a>
         </div>
+        {data.user.admin && (
+          <div className="client-actions">
+            <button
+              onClick={() =>
+                open({
+                  type: c.archivedAt ? "restoreClient" : "archiveClient",
+                  item: c,
+                })
+              }
+            >
+              {c.archivedAt ? (
+                <>
+                  <ArchiveRestore />
+                  Przywróć klienta
+                </>
+              ) : (
+                <>
+                  <Archive />
+                  Przenieś do archiwum
+                </>
+              )}
+            </button>
+            <button
+              className="bare danger"
+              onClick={() => open({ type: "deleteClient", item: c })}
+            >
+              <Trash2 /> Usuń klienta
+            </button>
+          </div>
+        )}
       </section>
       <Entries
         key={c.id}

@@ -35,6 +35,7 @@ export const clients = sqliteTable("cms_clients", {
   taxId: text("tax_id").notNull().default(""),
   address: text("address").notNull().default(""),
   billingEmail: text("billing_email").notNull().default(""),
+  archivedAt: integer("archived_at"),
   paymentTerms: text("payment_terms").notNull().default(""),
   notes: text("notes").notNull().default(""),
 });

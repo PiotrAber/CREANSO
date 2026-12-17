@@ -12,6 +12,7 @@ import {
   str,
 } from "./common";
 
+import { standardTerms } from "../format";
 import type { Entry, EntryNote } from "../types";
 
 function publicAccount(user: Account) {
@@ -28,7 +29,7 @@ export async function summary(db: D1Database, actor: Account) {
     [
       db.prepare(
         "SELECT id,name,contact_name AS contactName,email,phone,company,tax_id AS taxId,address," +
-          "billing_email AS billingEmail,payment_terms AS paymentTerms,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
+          "billing_email AS billingEmail,payment_terms AS paymentTerms,archived_at AS archivedAt,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
       ),
       db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
       db.prepare(
@@ -132,7 +133,81 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
         }
         values[column] = value;
       }
+      if (body.id == null || values.payment_terms !== undefined)
+        values.payment_terms ||= standardTerms;
       return save(db, "cms_clients", body.id, values);
+    }
+    case "archiveClient":
+    case "restoreClient": {
+      requireAdmin(actor);
+      const clientId = id(body.id);
+      const archive = body.action === "archiveClient";
+      const result = await (
+        archive
+          ? db
+              .prepare(
+                "UPDATE cms_clients SET archived_at=? WHERE id=? AND archived_at IS NULL",
+              )
+              .bind(Date.now(), clientId)
+          : db
+              .prepare(
+                "UPDATE cms_clients SET archived_at=NULL WHERE id=? AND archived_at IS NOT NULL",
+              )
+              .bind(clientId)
+      ).run();
+      if (!result.meta.changes)
+        throw new CmsError(
+          "Status klienta już się zmienił. Odśwież kartotekę.",
+          409,
+        );
+      return clientId;
+    }
+    case "deleteClient": {
+      requireAdmin(actor);
+      const clientId = id(body.id);
+      const confirmation = str(body.confirmation, 160, "Nazwa klienta");
+      const { entryCount, noteCount } = body;
+      if (
+        typeof entryCount !== "number" ||
+        typeof noteCount !== "number" ||
+        !Number.isSafeInteger(entryCount) ||
+        !Number.isSafeInteger(noteCount) ||
+        entryCount < 0 ||
+        noteCount < 0
+      )
+        throw new CmsError("Potwierdź liczbę tematów i notatek.");
+      // D1 executes both statements in one transaction. Check the full history,
+      // including entries outside the current report, before removing any rows.
+      const [, removed] = await db.batch([
+        db
+          .prepare(
+            `DELETE FROM cms_entries WHERE client_id=?
+          AND EXISTS (SELECT 1 FROM cms_clients WHERE id=? AND name=?)
+          AND (SELECT COUNT(*) FROM cms_entries WHERE client_id=?)=?
+          AND (SELECT COUNT(*) FROM cms_entry_notes n JOIN cms_entries e ON e.id=n.entry_id WHERE e.client_id=?)=?`,
+          )
+          .bind(
+            clientId,
+            clientId,
+            confirmation,
+            clientId,
+            entryCount,
+            clientId,
+            noteCount,
+          ),
+        db
+          .prepare(
+            `DELETE FROM cms_clients WHERE id=? AND name=?
+          AND NOT EXISTS (SELECT 1 FROM cms_entries WHERE client_id=?)`,
+          )
+          .bind(clientId, confirmation, clientId),
+      ]);
+      if (!removed.meta.changes)
+        throw new CmsError(
+          "Nazwa lub liczba wpisów nie zgadza się z kartoteką. Odśwież dane i sprawdź nazwę.",
+          409,
+        );
+      return clientId;
     }
     case "category": {
       requireAdmin(actor);
@@ -157,6 +232,23 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
         amount: amount(body.amount, kind === "free"),
         ...(body.id == null ? { author_id: actor.id } : {}),
       };
+      const target = await db
+        .prepare("SELECT archived_at FROM cms_clients WHERE id=?")
+        .bind(record.client_id)
+        .first<{ archived_at: number | null }>();
+      if (!target) throw new CmsError("Nie znaleziono klienta.");
+      if (
+        target.archived_at !== null &&
+        (body.id == null ||
+          !(await db
+            .prepare("SELECT 1 FROM cms_entries WHERE id=? AND client_id=?")
+            .bind(id(body.id), record.client_id)
+            .first()))
+      )
+        throw new CmsError(
+          "Klient jest w archiwum. Przywróć go przed dodaniem tematu.",
+          409,
+        );
       if (body.id == null && body.initialNote !== undefined) {
         const note = str(body.initialNote, 5000, "Notatka", true);
         if (note) {

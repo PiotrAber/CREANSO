@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
   categoryColor,
+  standardTerms,
   asCents,
   byName,
   datePL,
@@ -91,9 +92,9 @@ function ClientFields({ client: c }: { client?: Client }) {
           Termin płatności
           <input
             name="paymentTerms"
-            placeholder="np. 14 dni"
+            placeholder={"Domyślnie " + standardTerms}
             maxLength={200}
-            defaultValue={c?.paymentTerms}
+            defaultValue={c?.paymentTerms || standardTerms}
           />
         </label>
       </div>
@@ -142,6 +143,9 @@ export function Editor({
       m.type === "toggleUser" && m.item.active
         ? "Wyłącz dostęp"
         : "Przywróć dostęp",
+    archiveClient: "Przenieś do archiwum",
+    restoreClient: "Przywróć klienta",
+    deleteClient: "Usuń klienta",
     deleteEntry: "Usuń temat",
     deleteCost: "Usuń koszt",
   };
@@ -153,17 +157,48 @@ export function Editor({
     user: "Dodano użytkownika",
     password: "Zmieniono hasło",
     toggleUser: "Zmieniono dostęp",
+    archiveClient: "Przeniesiono klienta do archiwum",
+    restoreClient: "Przywrócono klienta",
+    deleteClient: "Usunięto klienta",
     deleteEntry: "Usunięto temat",
     deleteCost: "Usunięto koszt",
   };
-  const confirm = ["deleteEntry", "deleteCost", "toggleUser"].includes(m.type);
-  const noClients = m.type === "entry" && !data.clients.length;
+  const confirm = [
+    "deleteEntry",
+    "deleteCost",
+    "toggleUser",
+    "archiveClient",
+    "restoreClient",
+    "deleteClient",
+  ].includes(m.type);
+  const choices =
+    m.type === "entry"
+      ? data.clients
+          .filter((c) => !c.archivedAt || c.id === m.item?.clientId)
+          .sort(byName)
+      : [];
+  const noClients = m.type === "entry" && !choices.length;
+  const [confirmation, typeName] = useState("");
+  const deleting = m.type === "deleteClient";
+  const [history] = useState(() => {
+    const entries =
+      m.type === "deleteClient"
+        ? data.entries.filter((e) => e.clientId === m.item.id)
+        : [];
+    return {
+      entryCount: entries.length,
+      noteCount: entries.reduce((sum, e) => sum + e.notes.length, 0),
+    };
+  });
+  const mismatch =
+    m.type === "deleteClient" &&
+    confirmation.trim().normalize("NFC") !== m.item.name;
   const now = today();
   const defaultDate =
     now >= period.from && now <= period.to ? now : period.from;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || mismatch) return;
     warn("");
     wait(true);
     try {
@@ -189,6 +224,7 @@ export function Editor({
         fields.password !== fields.repeat
       )
         throw new Error("Wpisane hasła różnią się.");
+      if (deleting) Object.assign(payload, history);
       delete payload.repeat;
       await save(payload, messages[m.type]);
     } catch (e) {
@@ -225,9 +261,10 @@ export function Editor({
                   <option value="" disabled>
                     Wybierz klienta
                   </option>
-                  {[...data.clients].sort(byName).map((c) => (
+                  {choices.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
+                      {c.archivedAt ? " (archiwum)" : ""}
                     </option>
                   ))}
                 </select>
@@ -418,6 +455,47 @@ export function Editor({
               <b>{m.item.username}</b>?
             </p>
           )}
+          {m.type === "archiveClient" && (
+            <p>
+              Przenieść <b>{m.item.name}</b> do archiwum? Klient zniknie z
+              aktywnej listy. Historia tematów, notatki i raporty pozostaną
+              dostępne. W każdej chwili możesz go przywrócić.
+            </p>
+          )}
+          {m.type === "restoreClient" && (
+            <p>
+              Przywrócić <b>{m.item.name}</b> na listę aktywnych klientów i
+              umożliwić dodawanie nowych tematów?
+            </p>
+          )}
+          {m.type === "deleteClient" && (
+            <>
+              <p>
+                Trwale usunąć kartotekę klienta <b>{m.item.name}</b> wraz z
+                danymi kontaktowymi i rozliczeniowymi?
+              </p>
+              <div className="notice">
+                Wszystkie okresy · Tematy: <b>{history.entryCount}</b> · Notatki
+                do tematów: <b>{history.noteCount}</b>
+              </div>
+              <p>
+                Usunięcie obejmie również te wpisy i zmieni powiązane raporty.
+                Tej operacji nie można cofnąć. Aby zachować historię, wybierz
+                archiwizację.
+              </p>
+              <label>
+                Wpisz nazwę klienta, aby potwierdzić
+                <input
+                  required
+                  name="confirmation"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={confirmation}
+                  onChange={(e) => typeName(e.target.value)}
+                />
+              </label>
+            </>
+          )}
           {m.type === "deleteEntry" && (
             <p>
               Trwale usunąć temat „{m.item.title}” z dnia {datePL(m.item.date)}?{" "}
@@ -461,9 +539,9 @@ export function Editor({
             </button>
             <button
               className={
-                confirm && m.type !== "toggleUser" ? "destructive" : "primary"
+                m.type.startsWith("delete") ? "destructive" : "primary"
               }
-              disabled={busy}
+              disabled={busy || mismatch}
             >
               {busy
                 ? "Zapisywanie…"

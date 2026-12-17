@@ -14,6 +14,7 @@ export type Client = {
   taxId: string;
   address: string;
   billingEmail: string;
+  archivedAt: number | null;
   paymentTerms: string;
   notes: string;
 };

@@ -1,0 +1,1 @@
+ALTER TABLE `cms_clients` ADD `archived_at` integer;

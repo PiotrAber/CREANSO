@@ -287,6 +287,8 @@ function Workspace({
         expire();
         return;
       }
+      if (payload.action === "deleteClient")
+        location.hash = detail?.archivedAt ? "klienci/archiwum" : "klienci";
       if (payload.action === "client" && !payload.id)
         location.hash = "klienci/" + result.id;
       if (
@@ -361,9 +363,12 @@ function Workspace({
       <main className="wrap workspace" key={hash}>
         {error && <p role="alert">{error}</p>}
         {detail && (
-          <a href="#klienci" className="back">
+          <a
+            href={detail.archivedAt ? "#klienci/archiwum" : "#klienci"}
+            className="back"
+          >
             <ArrowLeft size={16} />
-            Wszyscy klienci
+            {detail.archivedAt ? "Archiwum klientów" : "Aktywni klienci"}
           </a>
         )}
         <div className="title-row">
@@ -375,15 +380,18 @@ function Workspace({
           </h1>
           <div className="tools">
             <RangeChooser value={period} set={setPeriod} />
-            {page !== "raporty" && page !== "ustawienia" && (
-              <button
-                className="primary"
-                onClick={() => open({ type: "entry", clientId: detail?.id })}
-              >
-                <Plus />
-                Dodaj temat
-              </button>
-            )}
+            {page !== "raporty" &&
+              page !== "ustawienia" &&
+              !detail?.archivedAt &&
+              key !== "archiwum" && (
+                <button
+                  className="primary"
+                  onClick={() => open({ type: "entry", clientId: detail?.id })}
+                >
+                  <Plus />
+                  Dodaj temat
+                </button>
+              )}
           </div>
         </div>
         {page === "pulpit" && (
@@ -396,7 +404,13 @@ function Workspace({
           (detail ? (
             <Profile data={data} client={detail} open={open} period={period} />
           ) : (
-            <Directory data={data} period={period} r={r} open={open} />
+            <Directory
+              data={data}
+              period={period}
+              r={r}
+              open={open}
+              archive={key === "archiwum"}
+            />
           ))}
         {page === "tematy" && (
           <Entries data={data} open={open} period={period} />

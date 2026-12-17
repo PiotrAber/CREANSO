@@ -2707,3 +2707,75 @@ input[type="color"]::-webkit-color-swatch {
     background-color: black;
   }
 }
+.client-tabs,
+.client-tabs a,
+.client-actions {
+  display: flex;
+  align-items: center;
+}
+.client-tabs {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--edge);
+  gap: 22px;
+}
+.client-tabs a {
+  gap: 7px;
+  padding: 8px 1px 10px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.18s,
+    border-color 0.2s;
+}
+.client-tabs span {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.client-tabs a[aria-current] {
+  color: var(--ink);
+  border-color: var(--orange);
+}
+.client-tabs a:hover {
+  color: var(--link);
+}
+.client-actions {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.client-actions button.bare {
+  margin: 0;
+}
+.directory .terms {
+  max-width: 145px;
+}
+.directory .terms small {
+  font-size: 0.78rem;
+}
+.directory .medium-only {
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+@media (min-width: 981px) {
+  .directory:has(.terms) td:first-child {
+    width: 20%;
+  }
+}
+@media (max-width: 560px) {
+  .client-actions button {
+    font-size: 0.85rem;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .client-tabs {
+    gap: 16px;
+  }
+  .client-tabs a {
+    font-size: 0.88rem;
+  }
+}

@@ -15,6 +15,13 @@
       "when": 1797549148718,
       "tag": "0001_entry_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797550332814,
+      "tag": "0002_client_archive",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,8 @@ const route = new URL("app/api/cms/route.ts", root).href;
 const mockEnv = "data:text/javascript,export const env = {}";
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "../format" && context.parentURL?.startsWith(server))
+      return { shortCircuit: true, url: new URL("lib/format.ts", root).href };
     if (specifier === "cloudflare:workers")
       return { shortCircuit: true, url: mockEnv };
     if (specifier.startsWith("@/lib/server/")) {
@@ -265,7 +267,12 @@ test("team permissions, client details, categories, free and billable entries", 
   });
   await send(token, "client", { id: clientId, name: "Beta" });
   const person = (await read(boss)).clients.find((x) => x.id === clientId);
-  assert.deepEqual(person, { id: clientId, name: "Beta", ...details });
+  assert.deepEqual(person, {
+    id: clientId,
+    name: "Beta",
+    archivedAt: null,
+    ...details,
+  });
   await send(token, "client", { name: " BETA " }, 409);
   const item = {
     categoryId,
@@ -374,4 +381,102 @@ test("task notes stay separate, preserve authors and reject stale edits", async 
     env.DB.prepare("SELECT COUNT(*) AS n FROM cms_entry_notes").first("n"),
     0,
   );
+});
+
+test("standard and custom terms survive edits", async (t) => {
+  const boss = await signIn(setup(t));
+  const { id } = await send(boss, "client", {
+    name: "Alfa",
+    paymentTerms: "  ",
+  });
+  const term = async () =>
+    (await read(boss)).clients.find((x) => x.id === id).paymentTerms;
+  assert.equal(await term(), "14 dni");
+  await send(boss, "client", { id, name: "Alfa", paymentTerms: "30 dni" });
+  await send(boss, "client", { id, name: "Alfa 2" });
+  assert.equal(await term(), "30 dni");
+  await send(boss, "client", { id, name: "Alfa 2", paymentTerms: "" });
+  assert.equal(await term(), "14 dni");
+});
+test("archive and restore preserve records and prevent assignment", async (t) => {
+  const { boss, token } = await twoAccounts(t);
+  const { id } = await send(token, "client", { name: "Alfa" });
+  const other = await send(token, "client", { name: "Beta" });
+  const entry = {
+    title: "Kampania",
+    clientId: id,
+    categoryId: 1,
+    date: "2027-01-03",
+    kind: "paid",
+    amount: 1234,
+    initialNote: "Ważne",
+  };
+  await send(token, "entry", entry);
+  const second = await send(token, "entry", { ...entry, clientId: other.id });
+  const before = await read(token);
+  for (const a of ["deleteClient", "restoreClient", "archiveClient"])
+    await send(token, a, { id }, 403);
+  await send(boss, "archiveClient", { id });
+  const after = await read(token);
+  assert(after.clients.find((c) => c.id === id).archivedAt > 0);
+  assert.deepEqual(after.entries, before.entries);
+  await send(boss, "archiveClient", { id }, 409);
+  await send(boss, "entry", entry, 409);
+  await send(token, "entry", { ...entry, id: second.id }, 409);
+  await send(boss, "restoreClient", { id });
+  assert.deepEqual((await read(token)).clients, before.clients);
+  await send(token, "entry", entry);
+});
+test("delete requires the right name and counts across all periods, isolates other clients", async (t) => {
+  const boss = await signIn(setup(t));
+  const { id } = await send(boss, "client", { name: "Alfa" });
+  const other = await send(boss, "client", { name: "Beta" });
+  const entry = {
+    title: "Test",
+    clientId: id,
+    categoryId: 1,
+    date: "2027-01-01",
+    kind: "paid",
+    amount: 456,
+    initialNote: "Ok",
+  };
+  await send(boss, "entry", entry);
+  await send(boss, "entry", {
+    ...entry,
+    date: "2026-03-16",
+    kind: "free",
+    amount: 0,
+  });
+  await send(boss, "entry", { ...entry, clientId: other.id });
+  await send(boss, "archiveClient", { id });
+  const before = await read(boss);
+  const confirm = { id, confirmation: "Alfa", entryCount: 2, noteCount: 2 };
+  await send(boss, "deleteClient", { id }, 400);
+  for (const change of [
+    { confirmation: "Beta" },
+    { noteCount: 1 },
+    { entryCount: 1 },
+  ]) {
+    await send(boss, "deleteClient", { ...confirm, ...change }, 409);
+    assert.deepEqual(await read(boss), before);
+  }
+  await send(boss, "deleteClient", confirm);
+  const after = await read(boss);
+  assert.equal(after.clients.length, 1);
+  assert.equal(after.clients[0].id, other.id);
+  assert.deepEqual(
+    after.entries,
+    before.entries.filter((e) => e.clientId === other.id),
+  );
+  assert.equal(
+    env.DB.prepare("SELECT COUNT(*) AS n FROM cms_entry_notes").first("n"),
+    1,
+  );
+  const empty = await send(boss, "client", { name: "Alfa" });
+  await send(boss, "deleteClient", {
+    id: empty.id,
+    confirmation: "Alfa",
+    entryCount: 0,
+    noteCount: 0,
+  });
 });

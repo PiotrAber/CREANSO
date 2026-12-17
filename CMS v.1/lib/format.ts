@@ -26,7 +26,11 @@ export const months =
   );
 export const quarters = ["I", "II", "III", "IV"];
 export type Period = { from: string; to: string };
+export const standardTerms = "14 dni";
+export const paymentLabel = (client: Client) =>
+  client.paymentTerms || standardTerms + " (domyślnie)";
 export type Modal =
+  | { type: "archiveClient" | "restoreClient" | "deleteClient"; item: Client }
   | { type: "notes"; item: Entry }
   | { type: "entry"; item?: Entry; clientId?: number }
   | { type: "client"; item?: Client }
