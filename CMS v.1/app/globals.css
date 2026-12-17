@@ -35,10 +35,6 @@ html {
   -webkit-background-clip: text;
   color: transparent;
 }
-.title-row .spectrum {
-  margin-left: 0.02em;
-  background-image: linear-gradient(100deg, #ff8133, #ff5100 52%, #bf3500);
-}
 * {
   box-sizing: border-box;
 }

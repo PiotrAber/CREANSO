@@ -356,12 +356,7 @@ function Workspace({
           </a>
         )}
         <div className="title-row">
-          <h1>
-            {detail?.name || pages[page]}
-            <span className="spectrum" aria-hidden="true">
-              .
-            </span>
-          </h1>
+          <h1>{detail?.name || pages[page]}</h1>
           <div className="tools">
             <RangeChooser value={period} set={setPeriod} />
             {page !== "raporty" &&
