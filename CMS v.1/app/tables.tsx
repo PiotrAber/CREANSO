@@ -221,20 +221,21 @@ export function Directory({
       get: (c) => c.count,
       first: "descending",
     },
-    {
+  );
+  if (!home)
+    columns.push({
       label: "Darmowe",
       className: "optional center",
       get: (c) => c.free,
       first: "descending",
-    },
-    {
-      label: "Przychód",
-      className: "num",
-      get: (c) => c.revenue,
-      render: (c) => <b>{money(c.revenue)}</b>,
-      first: "descending",
-    },
-  );
+    });
+  columns.push({
+    label: "Przychód",
+    className: "num",
+    get: (c) => c.revenue,
+    render: (c) => <b>{money(c.revenue)}</b>,
+    first: "descending",
+  });
   if (home)
     columns.push(
       {
