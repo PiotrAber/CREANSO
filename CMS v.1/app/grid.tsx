@@ -267,7 +267,7 @@ export function Mode({
   monthly,
   set,
   list = false,
-  monthlyFirst = false,
+  monthlyFirst = !list,
 }: {
   monthly: boolean;
   set: (v: boolean) => void;

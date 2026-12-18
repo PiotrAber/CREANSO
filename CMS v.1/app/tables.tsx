@@ -149,7 +149,7 @@ export function Directory({
   period,
 }: Props & { r: Result; home?: boolean; archive?: boolean; period: Period }) {
   const [query, change] = useState("");
-  const [monthly, toggle] = useState(!home);
+  const [monthly, toggle] = useState(true);
   const [metric, measure] = useState<Metric>("revenue");
   const [category, choose] = useState(0);
   const result =
@@ -270,7 +270,7 @@ export function Directory({
       <div className="bar">
         <div className="bar-title">
           <h2>{label}</h2>
-          <Mode monthly={monthly} set={toggle} monthlyFirst={!home} />
+          <Mode monthly={monthly} set={toggle} />
         </div>
         <div className="tools">
           <SearchBox value={query} change={change} label="Szukaj klienta" />
@@ -794,7 +794,7 @@ export function Reports({
   const filters = { ...period, ...f };
   const r = report(data, filters);
   const a = r.totals;
-  const [monthly, toggle] = useState(false);
+  const [monthly, toggle] = useState(true);
   const [metric, measure] = useState<Metric>("revenue");
   const cats = r.categories.filter((c) => c.count || c.costs);
   const clients = r.clients.filter((c) => c.count || c.costs);
