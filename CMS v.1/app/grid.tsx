@@ -267,21 +267,29 @@ export function Mode({
   monthly,
   set,
   list = false,
+  monthlyFirst = false,
 }: {
   monthly: boolean;
   set: (v: boolean) => void;
   list?: boolean;
+  monthlyFirst?: boolean;
 }) {
+  const overview = (
+    <button type="button" aria-pressed={!monthly} onClick={() => set(false)}>
+      <Rows3 />
+      {list ? "Lista" : "Łącznie"}
+    </button>
+  );
+  const months = (
+    <button type="button" aria-pressed={monthly} onClick={() => set(true)}>
+      <CalendarDays />
+      Miesiąc po miesiącu
+    </button>
+  );
   return (
     <div className="segments mode" role="group" aria-label="Widok tabeli">
-      <button type="button" aria-pressed={!monthly} onClick={() => set(false)}>
-        <Rows3 />
-        {list ? "Lista" : "Łącznie"}
-      </button>
-      <button type="button" aria-pressed={monthly} onClick={() => set(true)}>
-        <CalendarDays />
-        Miesiąc po miesiącu
-      </button>
+      {monthlyFirst ? months : overview}
+      {monthlyFirst ? overview : months}
     </div>
   );
 }

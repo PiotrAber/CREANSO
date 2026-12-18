@@ -2751,21 +2751,6 @@ input[type="color"]::-webkit-color-swatch {
 .client-actions button.bare {
   margin: 0;
 }
-.directory .terms {
-  max-width: 145px;
-}
-.directory .terms small {
-  font-size: 0.78rem;
-}
-.directory .medium-only {
-  margin-top: 4px;
-  font-size: 0.8rem;
-}
-@media (min-width: 981px) {
-  .directory:has(.terms) td:first-child {
-    width: 20%;
-  }
-}
 @media (max-width: 560px) {
   .client-actions button {
     font-size: 0.85rem;

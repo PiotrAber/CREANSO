@@ -17,7 +17,6 @@ import { ClientIcon } from "./client-icon";
 import { Badge, SearchBox } from "./controls";
 import {
   paymentLabel,
-  standardTerms,
   byName,
   datePL,
   kinds,
@@ -150,7 +149,7 @@ export function Directory({
   period,
 }: Props & { r: Result; home?: boolean; archive?: boolean; period: Period }) {
   const [query, change] = useState("");
-  const [monthly, toggle] = useState(false);
+  const [monthly, toggle] = useState(!home);
   const [metric, measure] = useState<Metric>("revenue");
   const [category, choose] = useState(0);
   const result =
@@ -189,9 +188,6 @@ export function Directory({
         <span>
           {c.name}
           {home && c.archivedAt && <small>Archiwum</small>}
-          {!home && !monthly && (
-            <small className="medium-only">Termin: {paymentLabel(c)}</small>
-          )}
         </span>
       </a>
     ),
@@ -215,17 +211,6 @@ export function Directory({
         className: "optional",
         get: (c) => c.taxId,
         render: (c) => c.taxId || "—",
-      },
-      {
-        label: "Termin płatności",
-        className: "optional terms",
-        get: (c) => c.paymentTerms || standardTerms,
-        render: (c) => (
-          <>
-            {c.paymentTerms || standardTerms}
-            {!c.paymentTerms && <small>domyślnie</small>}
-          </>
-        ),
       },
     );
   const categories = (row: Row) =>
@@ -254,13 +239,6 @@ export function Directory({
       first: "descending",
     },
   );
-  if (!home)
-    columns.push({
-      label: "Darmowe",
-      className: "optional center",
-      get: (c) => c.free,
-      first: "descending",
-    });
   columns.push({
     label: "Przychód",
     className: "num",
@@ -293,7 +271,7 @@ export function Directory({
       <div className="bar">
         <div className="bar-title">
           <h2>{label}</h2>
-          <Mode monthly={monthly} set={toggle} />
+          <Mode monthly={monthly} set={toggle} monthlyFirst={!home} />
         </div>
         <div className="tools">
           <SearchBox value={query} change={change} label="Szukaj klienta" />

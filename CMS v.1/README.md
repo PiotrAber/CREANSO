@@ -22,7 +22,7 @@ Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa 
 
 ### Terminy i archiwum klientów
 
-Nowy klient ma domyślnie 14 dni na płatność. Możesz wpisać własny termin. Po wyczyszczeniu pola i zapisaniu wraca 14 dni. W kartotekach bez zapisanego terminu oznaczenie „domyślnie” wskazuje wartość podpowiadaną przez CMS. Kolumnę **Termin płatności** można sortować.
+Nowy klient ma domyślnie 14 dni na płatność. Możesz wpisać własny termin. Po wyczyszczeniu pola i zapisaniu wraca 14 dni. W kartotekach bez zapisanego terminu oznaczenie „domyślnie” wskazuje wartość podpowiadaną przez CMS. Termin płatności znajdziesz na karcie klienta.
 
 Administrator znajdzie na karcie klienta **Przenieś do archiwum** i **Usuń klienta**. Archiwizacja usuwa klienta z aktywnej listy i wyboru przy dodawaniu nowych zadań. Dotychczasowe wpisy nadal są dostępne w raportach i na pulpicie. Aby wznowić pracę, w zakładce **Klienci** wybierz **Archiwum**, otwórz kartotekę i kliknij **Przywróć klienta**.
 
@@ -52,7 +52,7 @@ Zalogowane osoby mogą czytać i edytować notatki zespołu. Aplikacja wyświetl
 
 Kliknij nazwę kolumny, żeby posortować wiersze. Drugie kliknięcie odwraca kolejność. Na mniejszych ekranach lista **Sortuj wg** uwzględnia również schowane kolumny. Brakujące wartości trafiają na koniec.
 
-W widoku **Miesiąc po miesiącu** każdy klient ma osobny wiersz. Kolumny pokazują kolejne miesiące wybranego okresu i sumę. Na pulpicie oraz w kartotece możesz wybrać kategorię i porównać przychody, pozycje rozliczeniowe, estymacje lub liczby zadań. Kreska oznacza brak wpisów. Filtry i wyszukiwanie wpływają na sumy na dole tabeli.
+Kartoteka klientów otwiera się w widoku **Miesiąc po miesiącu**. Każdy klient ma osobny wiersz. Kolumny pokazują kolejne miesiące wybranego okresu i sumę. Na pulpicie oraz w kartotece możesz wybrać kategorię i porównać przychody, pozycje rozliczeniowe, estymacje lub liczby zadań. Kreska oznacza brak wpisów. Filtry i wyszukiwanie wpływają na sumy na dole tabeli.
 
 W zakładce **Zadania** ten sam przełącznik grupuje wpisy według miesiąca z podsumowaniem. W **Raportach** dodaje rozbicie miesięczne klientów i kategorii także do CSV i wydruku. Pliki zachowują standardową kolejność raportu.
 
