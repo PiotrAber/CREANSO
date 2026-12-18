@@ -30,11 +30,11 @@ Trwałe usunięcie wymaga potwierdzenia nazwą klienta. Obejmuje wszystkie jego 
 
 ### Koszty i ID zadań · v. 261217 2000
 
-Administrator dodaje i edytuje pozycje w zakładce **Koszty**. Kategoria TOOL odpowiada kategorii zadań TOOLS. Kliknięcie kwoty kategorii filtruje tabelę. Notatka przy koszcie jest widoczna dla zespołu i nie trafia do raportu.
+Każdy zalogowany użytkownik może dodać koszt zadania. Tylko administrator dodaje koszty stałe i ogólne oraz edytuje i usuwa zapisane koszty. Kategoria TOOL odpowiada kategorii zadań TOOLS. Kliknięcie kwoty kategorii filtruje tabelę. Notatka przy koszcie jest widoczna dla zespołu i nie trafia do raportu.
 
 - **Ogólny** to pojedynczy koszt firmy. Wcześniejsze koszty działów pozostają w tej grupie.
-- **Stały klienta** można dodać także na karcie klienta. Nalicza się co miesiąc w dniu pierwszego naliczenia lub w ostatnim dniu krótszego miesiąca. Data końcowa jest wliczana. Edycja lub usunięcie dotyczy całej serii. Aby zmienić stawkę od konkretnego miesiąca, zakończ poprzednią serię i dodaj nową. Archiwizacja klienta nie kończy naliczania.
-- **Do zadania** można dodać od razu przy tworzeniu zadania. Kolejne pozycje dodasz podczas edycji zadania. Dziedziczą klienta i datę zadania. Zmiana tych danych i usunięcie zadania z kosztami wymagają uprawnień administratora.
+- **Stały klienta** dodasz przyciskiem **Dodaj koszt stały** u góry karty klienta albo przez **Koszty → Dodaj koszt → Stały klienta**. Nalicza się co miesiąc w dniu pierwszego naliczenia lub w ostatnim dniu krótszego miesiąca. Data końcowa jest wliczana. Edycja lub usunięcie dotyczy całej serii. Aby zmienić stawkę od konkretnego miesiąca, zakończ poprzednią serię i dodaj nową. Archiwizacja klienta nie kończy naliczania.
+- **Do zadania** można dodać od razu przy tworzeniu zadania. Kolejne pozycje dodasz podczas edycji zadania. Na telefonie przycisk **Dodaj koszt** jest także na liście zadań, tuż pod nazwą i danymi zadania. Dziedziczą klienta i datę zadania. Zmiana tych danych i usunięcie zadania z kosztami wymagają uprawnień administratora.
 
 ID zadania składa się ze skrótu nazwy klienta i kolejnego numeru, np. ML0004. Klienci o tym samym skrócie współdzielą numerację. ID zostaje przy zadaniu po edycji. Usunięcie zadania nie zwalnia numeru.
 

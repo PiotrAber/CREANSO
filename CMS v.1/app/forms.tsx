@@ -151,7 +151,11 @@ export function Editor({
         : "Dodaj zadanie",
     client: item ? "Edytuj kartotekę" : "Dodaj klienta",
     category: item ? "Edytuj kategorię" : "Dodaj kategorię",
-    cost: item ? "Edytuj koszt" : "Dodaj koszt",
+    cost: item
+      ? "Edytuj koszt"
+      : m.type === "cost" && m.clientId
+        ? "Dodaj koszt stały"
+        : "Dodaj koszt",
     password: "Zmień hasło",
     user: "Dodaj użytkownika",
     userSpelling: "Zmień pisownię nazwy",
@@ -301,7 +305,13 @@ export function Editor({
           </button>
         </div>
       ) : (
-        <form onSubmit={submit} autoComplete="off">
+        <form
+          className={
+            m.type === "entry" || m.type === "cost" ? "task-editor" : undefined
+          }
+          onSubmit={submit}
+          autoComplete="off"
+        >
           {m.type === "client" && (
             <ClientFields client={m.item} block={blockLogo} />
           )}

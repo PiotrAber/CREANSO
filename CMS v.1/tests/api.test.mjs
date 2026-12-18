@@ -689,7 +689,7 @@ test("task, note and first cost are atomic and multiple linked costs move with t
     initialCost: expense,
     initialNote: "Nowa notatka",
   };
-  await send(token, "entry", entry, 403);
+
   await send(
     boss,
     "entry",
@@ -699,7 +699,7 @@ test("task, note and first cost are atomic and multiple linked costs move with t
   const empty = await read(boss);
   assert.equal(empty.entries.length, 0);
   assert.equal(empty.costs.length, 0);
-  const { id: entryId } = await send(boss, "entry", entry);
+  const { id: entryId } = await send(token, "entry", entry);
   const first = await read(boss);
   assert.equal(first.entries[0].taskCode, "AF0001");
   assert.equal(first.entries[0].notes[0].body, "Nowa notatka");
@@ -745,6 +745,30 @@ test("task, note and first cost are atomic and multiple linked costs move with t
   await send(boss, "deleteCost", { id: second.id });
   await send(boss, "deleteEntry", { id: entryId, costCount: 1 });
   assert.equal((await read(boss)).costs.length, 0);
+});
+
+test("team can add expenses to any task but cannot write overhead, recurring rules or edit expenses", async (t) => {
+  const { boss, token } = await twoAccounts(t);
+  const { id: clientId } = await send(boss, "client", { name: "Studio" });
+  const { id: entryId } = await send(boss, "entry", { ...task, clientId });
+  const base = { ...expense, date: task.date };
+  const { id } = await send(token, "cost", {
+    ...base,
+    entryId,
+    notes: "Studio",
+  });
+  const general = await send(boss, "cost", base);
+  await send(token, "cost", base, 403);
+  await send(token, "cost", { ...base, monthly: true, clientId }, 403);
+  await send(token, "cost", { ...base, entryId, monthly: true, clientId }, 403);
+  await send(token, "cost", { ...base, entryId, id }, 403);
+  await send(token, "cost", { ...base, entryId, id: general.id }, 403);
+  await send(token, "cost", { ...base, entryId: 999 }, 404);
+  await send(token, "deleteCost", { id }, 403);
+  const state = await read(token);
+  assert.equal(state.costs.length, 2);
+  assert.equal(state.costs.find((c) => c.id === id).notes, "Studio");
+  assert.equal(state.costs.find((c) => c.id === general.id).entryId, null);
 });
 
 test("non-admin authors cannot move or delete a task with protected costs", async (t) => {

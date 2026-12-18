@@ -378,13 +378,24 @@ export function Profile({
             </button>
             <h2>Kartoteka klienta</h2>
           </div>
-          <button
-            className="outline"
-            onClick={() => open({ type: "client", item: c })}
-          >
-            <Pencil />
-            Edytuj kartotekę
-          </button>
+          <div className="profile-actions">
+            <button
+              className="outline"
+              onClick={() => open({ type: "client", item: c })}
+            >
+              <Pencil />
+              Edytuj kartotekę
+            </button>
+            {data.user.admin && !c.archivedAt && (
+              <button
+                className="outline"
+                onClick={() => open({ type: "cost", clientId: c.id })}
+              >
+                <Plus />
+                Dodaj koszt stały
+              </button>
+            )}
+          </div>
         </div>
         {c.archivedAt && (
           <p className="notice">
@@ -552,6 +563,18 @@ export function Entries({
           {!clientId && (
             <small className="medium-only">{clients.get(e.clientId)}</small>
           )}
+          <button
+            type="button"
+            className="task-cost-shortcut"
+            aria-label={"Dodaj koszt do zadania " + e.taskCode}
+            onClick={(event) => {
+              event.stopPropagation();
+              open({ type: "cost", entryId: e.id });
+            }}
+          >
+            <Plus aria-hidden />
+            Dodaj koszt
+          </button>
         </>
       ),
     },

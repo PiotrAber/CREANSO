@@ -341,7 +341,6 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
           409,
         );
       if (body.initialCost != null) {
-        requireAdmin(actor);
         if (body.id != null)
           throw new CmsError("Do istniejącego zadania dodaj koszt osobno.");
       }
@@ -464,7 +463,10 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
       return noteId;
     }
     case "cost":
-      requireAdmin(actor);
+      // Team members may only insert a new one-off expense for a real task.
+      // costRecord validates the task and derives its client and date.
+      if (body.id != null || body.entryId == null || body.monthly)
+        requireAdmin(actor);
       return save(db, "cms_costs", body.id, await costRecord(db, body));
     case "deleteEntry": {
       const entryId = id(body.id);

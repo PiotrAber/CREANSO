@@ -231,6 +231,15 @@ export function Costs({ data, open, period }: Props & { period: Period }) {
             change={change}
           />
         </div>
+        {!data.user.admin && (
+          <p className="hint">
+            Koszt zadania dodasz w zakładce{" "}
+            <a className="link" href="#zadania">
+              Zadania
+            </a>
+            . Koszty ogólne i stałe dodaje administrator.
+          </p>
+        )}
         <div className="filters">
           <select
             aria-label="Rodzaj kosztu"
@@ -281,10 +290,15 @@ export function FixedCosts({ data, open, client }: Props & { client: Client }) {
             onClick={() => open({ type: "cost", clientId: client.id })}
           >
             <Plus />
-            Dodaj koszt stały
+            Dodaj pozycję
           </button>
         )}
       </div>
+      {!data.user.admin && (
+        <p className="hint">
+          Koszty stałe może dodawać i zmieniać tylko administrator.
+        </p>
+      )}
       <CostTable rows={rows} fixed data={data} open={open} />
     </section>
   );
@@ -362,18 +376,40 @@ export function CostFields({
               : "Koszt ogólny"}
         </p>
       ) : (
-        <label>
-          Rodzaj kosztu
-          <select value={type} onChange={(e) => set(e.target.value)}>
-            <option value="general">Ogólny</option>
-            <option value="fixed" disabled={!clients.length}>
+        <fieldset>
+          <legend>Rodzaj kosztu</legend>
+          <div className="segments">
+            <button
+              type="button"
+              aria-pressed={type === "general"}
+              onClick={() => set("general")}
+            >
+              Ogólny
+            </button>
+            <button
+              type="button"
+              aria-pressed={type === "fixed"}
+              onClick={() => set("fixed")}
+            >
               Stały klienta
-            </option>
-            <option value="task" disabled={!tasks.length}>
+            </button>
+            <button
+              type="button"
+              aria-pressed={type === "task"}
+              onClick={() => set("task")}
+            >
               Do zadania
-            </option>
-          </select>
-        </label>
+            </button>
+          </div>
+          {type === "fixed" && !clients.length && (
+            <p className="hint">
+              Najpierw dodaj klienta lub przywróć go z archiwum.
+            </p>
+          )}
+          {type === "task" && !tasks.length && (
+            <p className="hint">Najpierw dodaj zadanie.</p>
+          )}
+        </fieldset>
       )}
       {type === "fixed" && (
         <>
@@ -506,30 +542,30 @@ export function CostFields({
 
 export function TaskCosts({ data, open, item }: Props & { item?: Entry }) {
   const [add, set] = useState(false);
-  if (!item && !data.user.admin) return null;
+
   const rows = item ? data.costs.filter((c) => c.entryId === item.id) : [];
   return (
     <div className="task-costs">
       <div className="bar">
-        <b>Koszty zadania · {money(sum(rows))}</b>
-        {data.user.admin && (
-          <button
-            type="button"
-            className="outline"
-            onClick={() =>
-              item ? open({ type: "cost", entryId: item.id }) : set(!add)
-            }
-          >
-            {add ? (
-              "Pomiń koszt"
-            ) : (
-              <>
-                <Plus />
-                Dodaj koszt
-              </>
-            )}
-          </button>
-        )}
+        <b>Koszty zadania{item && <> · {money(sum(rows))}</>}</b>
+        <button
+          type="button"
+          className="outline"
+          aria-expanded={item ? undefined : add}
+          aria-haspopup={item ? "dialog" : undefined}
+          onClick={() =>
+            item ? open({ type: "cost", entryId: item.id }) : set(!add)
+          }
+        >
+          {add ? (
+            "Pomiń koszt"
+          ) : (
+            <>
+              <Plus />
+              Dodaj koszt
+            </>
+          )}
+        </button>
       </div>
       {rows.map((c) => (
         <button
