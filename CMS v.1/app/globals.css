@@ -939,7 +939,7 @@ dt,
   font-size: 0.94rem;
 }
 .entries td:first-child,
-.entries td:nth-child(6) {
+.entries td.task-type {
   white-space: nowrap;
   width: auto;
 }
@@ -1791,6 +1791,16 @@ legend {
   flex-direction: row;
 }
 @media (min-width: 1181px) {
+  .entries:has(.task-client) :is(td, th):not(.end) {
+    padding-inline: clamp(6px, 3vw - 30px, 13px);
+  }
+  .entries:has(.task-client) td:nth-child(3) {
+    width: 19%;
+  }
+  .entries td.task-client {
+    width: 23%;
+    min-width: 13rem;
+  }
   .title-row button {
     font-size: 1.1rem;
   }

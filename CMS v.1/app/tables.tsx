@@ -510,6 +510,7 @@ export function Entries({
   const [q, change] = useState("");
   const monthlyFirst = clientId !== undefined;
   const [monthly, toggle] = useState(monthlyFirst);
+  const showType = monthly || clientId !== undefined;
   const clients = new Map(data.clients.map((c) => [c.id, c.name]));
   const cats = new Map(data.categories.map((c) => [c.id, c]));
   const rows = report(data, { ...period, ...filters })
@@ -562,8 +563,8 @@ export function Entries({
             {e.title}
           </button>
           <small className="mobile-only">
-            {e.taskCode} · {datePL(e.date)} · {cats.get(e.categoryId)?.code} ·{" "}
-            {kinds[e.kind]}
+            {e.taskCode} · {datePL(e.date)} · {cats.get(e.categoryId)?.code}
+            {showType && " · " + kinds[e.kind]}
           </small>
           {!!expenses.get(e.id) && (
             <small className="mobile-only">
@@ -592,7 +593,7 @@ export function Entries({
   if (!clientId)
     columns.push({
       label: "Klient",
-      className: "optional",
+      className: "optional task-client",
       get: (e) => clients.get(e.clientId),
       render: (e) => (
         <a
@@ -604,14 +605,19 @@ export function Entries({
         </a>
       ),
     });
+  columns.push({
+    label: "Kategoria",
+    className: "secondary",
+    get: (e) => cats.get(e.categoryId)?.code,
+    render: (e) => <Badge cat={cats.get(e.categoryId)!} />,
+  });
+  if (showType)
+    columns.push({
+      label: "Typ",
+      className: "secondary task-type",
+      get: (e) => kinds[e.kind],
+    });
   columns.push(
-    {
-      label: "Kategoria",
-      className: "secondary",
-      get: (e) => cats.get(e.categoryId)?.code,
-      render: (e) => <Badge cat={cats.get(e.categoryId)!} />,
-    },
-    { label: "Typ", className: "secondary", get: (e) => kinds[e.kind] },
     { label: "Autor", className: "optional", get: (e) => e.author },
     {
       label: "Notatki",
