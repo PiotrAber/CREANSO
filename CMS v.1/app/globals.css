@@ -2908,20 +2908,19 @@ input[type="color"]::-webkit-color-swatch {
   background: white;
   border: 2px solid #e6e3df;
   overflow: hidden;
-  padding: 3px;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
 }
 .initials picture,
 .initials img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
   min-width: 0;
   min-height: 0;
 }
-.initials.has-logo {
-  grid-template-columns: 100%;
-  grid-template-rows: 100%;
+.initials img {
+  object-fit: cover;
 }
 .icon-editor {
   display: grid;
@@ -2940,9 +2939,6 @@ input[type="color"]::-webkit-color-swatch {
   height: 78px;
   border-radius: 18px;
   font-size: 1.55rem;
-}
-.icon-layout > .initials.has-logo {
-  padding: 6px;
 }
 .icon-options {
   min-width: 0;
