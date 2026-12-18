@@ -16,8 +16,6 @@ const route = new URL("app/api/cms/route.ts", root).href;
 const mockEnv = "data:text/javascript,export const env = {}";
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === "../format" && context.parentURL?.startsWith(server))
-      return { shortCircuit: true, url: new URL("lib/format.ts", root).href };
     if (specifier === "cloudflare:workers")
       return { shortCircuit: true, url: mockEnv };
     if (specifier.startsWith("@/lib/server/")) {
@@ -262,7 +260,6 @@ test("team permissions, client details, categories, free and billable entries", 
     taxId: "1234",
     address: "Adres",
     billingEmail: "invoice@example.invalid",
-    paymentTerms: "7 dni",
     notes: "Notatka",
   };
   const { id: clientId } = await send(token, "client", {
@@ -389,21 +386,28 @@ test("task notes stay separate, preserve authors and reject stale edits", async 
   );
 });
 
-test("standard and custom terms survive edits", async (t) => {
+test("retired payment terms cannot be read or changed through the API", async (t) => {
   const boss = await signIn(setup(t));
   const { id } = await send(boss, "client", {
     name: "Alfa",
-    paymentTerms: "  ",
+    paymentTerms: "7 dni",
   });
-  const term = async () =>
-    (await read(boss)).clients.find((x) => x.id === id).paymentTerms;
-  assert.equal(await term(), "14 dni");
-  await send(boss, "client", { id, name: "Alfa", paymentTerms: "30 dni" });
-  await send(boss, "client", { id, name: "Alfa 2" });
-  assert.equal(await term(), "30 dni");
-  await send(boss, "client", { id, name: "Alfa 2", paymentTerms: "" });
-  assert.equal(await term(), "14 dni");
+  const stored = () =>
+    env.DB.prepare("SELECT payment_terms FROM cms_clients WHERE id=?")
+      .bind(id)
+      .first("payment_terms");
+  assert.equal(stored(), "");
+  env.DB.prepare("UPDATE cms_clients SET payment_terms=? WHERE id=?")
+    .bind("30 dni", id)
+    .run();
+  await send(boss, "client", { id, name: "Beta", paymentTerms: "14 dni" });
+  const client = (await read(boss)).clients.find((x) => x.id === id);
+  assert.equal(client.name, "Beta");
+  assert.equal("paymentTerms" in client, false);
+  assert.equal("payment_terms" in client, false);
+  assert.equal(stored(), "30 dni");
 });
+
 test("archive and restore preserve records and prevent assignment", async (t) => {
   const { boss, token } = await twoAccounts(t);
   const { id } = await send(token, "client", { name: "Alfa" });

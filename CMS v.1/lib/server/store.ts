@@ -13,7 +13,6 @@ import {
   str,
 } from "./common";
 
-import { standardTerms } from "../format";
 import type { Cost, Entry, EntryNote } from "../types";
 import { confirmedCount, costDetails, costRecord } from "./costs";
 import { newTaskCode } from "./task-codes";
@@ -38,7 +37,7 @@ export async function summary(db: D1Database, actor: Account) {
     [
       db.prepare(
         "SELECT id,name,logo,icon_color AS iconColor,contact_name AS contactName,email,phone,company,tax_id AS taxId,address," +
-          "billing_email AS billingEmail,payment_terms AS paymentTerms,archived_at AS archivedAt,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
+          "billing_email AS billingEmail,archived_at AS archivedAt,notes FROM cms_clients ORDER BY name COLLATE NOCASE",
       ),
       db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
       db.prepare(
@@ -144,7 +143,6 @@ const clientFields: [string, string, number, string][] = [
   ["taxId", "tax_id", 60, "NIP"],
   ["address", "address", 500, "Adres"],
   ["billingEmail", "billing_email", 254, "E-mail do faktur"],
-  ["paymentTerms", "payment_terms", 200, "Termin płatności"],
   ["notes", "notes", 5000, "Notatki"],
 ];
 
@@ -200,8 +198,6 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
           );
         values.logo = logo;
       }
-      if (body.id == null || values.payment_terms !== undefined)
-        values.payment_terms ||= standardTerms;
       return save(db, "cms_clients", body.id, values);
     }
     case "archiveClient":

@@ -16,7 +16,6 @@ import { FixedCosts } from "./costs";
 import { ClientIcon } from "./client-icon";
 import { Badge, SearchBox } from "./controls";
 import {
-  paymentLabel,
   byName,
   datePL,
   kinds,
@@ -170,7 +169,6 @@ export function Directory({
         c.email,
         c.phone,
         c.billingEmail,
-        paymentLabel(c),
       ].some((s) => norm(s).includes(needle)),
   );
   const label = home
@@ -430,7 +428,6 @@ export function Profile({
             ["NIP / VAT ID", c.taxId],
             ["Adres do faktury", c.address],
             ["E-mail do faktur", c.billingEmail],
-            ["Termin płatności", paymentLabel(c)],
           ])}
         </div>
         {c.notes && (

@@ -19,7 +19,6 @@ export type Client = {
   address: string;
   billingEmail: string;
   archivedAt: number | null;
-  paymentTerms: string;
   notes: string;
 };
 export type Category = {

@@ -20,9 +20,7 @@ Kliknij ikonę na karcie klienta lub wybierz **Edytuj kartotekę**. W sekcji **L
 
 Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy zadaniach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
 
-### Terminy i archiwum klientów
-
-Nowy klient ma domyślnie 14 dni na płatność. Możesz wpisać własny termin. Po wyczyszczeniu pola i zapisaniu wraca 14 dni. W kartotekach bez zapisanego terminu oznaczenie „domyślnie” wskazuje wartość podpowiadaną przez CMS. Termin płatności znajdziesz na karcie klienta.
+### Archiwum klientów
 
 Administrator znajdzie na karcie klienta **Przenieś do archiwum** i **Usuń klienta**. Archiwizacja usuwa klienta z aktywnej listy i wyboru przy dodawaniu nowych zadań. Dotychczasowe wpisy nadal są dostępne w raportach i na pulpicie. Aby wznowić pracę, w zakładce **Klienci** wybierz **Archiwum**, otwórz kartotekę i kliknij **Przywróć klienta**.
 

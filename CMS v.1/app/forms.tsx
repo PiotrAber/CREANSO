@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import {
   categoryColor,
-  standardTerms,
   asCents,
   byName,
   datePL,
@@ -89,26 +88,15 @@ function ClientFields({
           defaultValue={c?.address}
         />
       </label>
-      <div className="pair">
-        <label>
-          E-mail do faktur
-          <input
-            type="email"
-            name="billingEmail"
-            maxLength={254}
-            defaultValue={c?.billingEmail}
-          />
-        </label>
-        <label>
-          Termin płatności
-          <input
-            name="paymentTerms"
-            placeholder={"Domyślnie " + standardTerms}
-            maxLength={200}
-            defaultValue={c?.paymentTerms || standardTerms}
-          />
-        </label>
-      </div>
+      <label>
+        E-mail do faktur
+        <input
+          type="email"
+          name="billingEmail"
+          maxLength={254}
+          defaultValue={c?.billingEmail}
+        />
+      </label>
       <label>
         Notatki wewnętrzne
         <textarea
