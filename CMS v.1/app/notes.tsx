@@ -75,13 +75,15 @@ export function Notes({
     tell("");
   }
   return (
-    <Popup title="Notatki do tematu" busy={busy} wide close={close}>
+    <Popup title="Notatki do zadania" busy={busy} wide close={close}>
       {!entry ? (
-        <p className="empty">Ten temat został usunięty.</p>
+        <p className="empty">To zadanie zostało usunięte.</p>
       ) : (
         <div className="thread">
           <div className="thread-topic">
-            <h3>{entry.title}</h3>
+            <h3>
+              {entry.taskCode} · {entry.title}
+            </h3>
             <small>
               {data.clients.find((c) => c.id === entry.clientId)?.name} ·{" "}
               {datePL(entry.date)}

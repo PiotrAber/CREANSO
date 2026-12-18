@@ -119,7 +119,11 @@ export function Overview({ r }: { r: Result }) {
             Koszty
           </span>
           <strong>{money(a.costs)}</strong>
-          <small>Łącznie ze wszystkich kategorii</small>
+          <small>
+            <a className="cost-link" href="#koszty">
+              Zobacz podział kosztów →
+            </a>
+          </small>
         </div>
         <div>
           <span>

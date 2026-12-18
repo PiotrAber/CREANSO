@@ -9,6 +9,7 @@ import {
 import { CmsError, fields } from "@/lib/server/common";
 import { initialImport } from "@/lib/server/import";
 import { mutate, summary } from "@/lib/server/store";
+import { ensureTaskData } from "@/lib/server/task-codes";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,7 @@ export async function GET(request: Request) {
   try {
     const db = database();
     const actor = await account(db, request);
+    if (actor) await ensureTaskData(db);
     return json(actor ? await summary(db, actor) : { user: null });
   } catch (error) {
     return failure(error);
@@ -105,6 +107,8 @@ export async function POST(request: Request) {
 
     const actor = await account(db, request);
     if (!actor) throw new CmsError("Zaloguj się ponownie.", 401);
+    if (body.action === "entry" || body.action === "client")
+      await ensureTaskData(db);
     switch (body.action) {
       case "password":
         return json(

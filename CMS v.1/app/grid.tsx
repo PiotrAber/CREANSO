@@ -30,7 +30,11 @@ type GridProps<Row> = {
   onRow?: (row: Row) => void;
   action?: (row: Row) => ReactNode;
   footer?: ReactNode;
-  groupByMonth?: { date: (row: Row) => string; amount: (row: Row) => number };
+  groupByMonth?: {
+    costs?: boolean;
+    date: (row: Row) => string;
+    amount: (row: Row) => number;
+  };
 };
 
 function TableViewport({
@@ -219,7 +223,9 @@ export function Grid<Row>({
                       <div>
                         <b>{shortMonth(key)}</b>
                         <span>
-                          {rows.length} {topics(rows.length)}
+                          {groupByMonth.costs
+                            ? "Pozycji: " + rows.length
+                            : rows.length + " " + topics(rows.length)}
                         </span>
                         <strong>
                           {money(

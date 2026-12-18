@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Brand, Password, RangeChooser } from "./controls";
 import { Notes } from "./notes";
+import { Costs } from "./costs";
 import { Editor } from "./forms";
 import { Directory, Entries, Profile, Reports, Settings } from "./tables";
 import { Overview } from "./overview";
@@ -26,7 +27,8 @@ import { report } from "@/lib/reports";
 const pages = {
   pulpit: "Pulpit",
   klienci: "Klienci",
-  tematy: "Tematy",
+  zadania: "Zadania",
+  koszty: "Koszty",
   raporty: "Raporty",
   ustawienia: "Ustawienia",
 };
@@ -189,8 +191,15 @@ function Workspace({
   const [modal, show] = useState<Exclude<Modal, { type: "notes" }> | null>(
     null,
   );
+  const [expense, editCost] = useState<Extract<
+    Modal,
+    { type: "cost" | "deleteCost" }
+  > | null>(null);
   const [noteId, thread] = useState<number | null>(null);
   function open(next: Modal | null) {
+    if (next?.type === "cost" || next?.type === "deleteCost")
+      return editCost(next);
+    editCost(null);
     if (next?.type === "notes") thread(next.item.id);
     else {
       thread(null);
@@ -216,7 +225,8 @@ function Workspace({
   const [error, warn] = useState("");
   const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [slug, key] = hash.split("/");
+  const [path, key] = hash.split("/");
+  const slug = path === "tematy" ? "zadania" : path;
   const page = Object.hasOwn(pages, slug)
     ? (slug as keyof typeof pages)
     : "pulpit";
@@ -262,7 +272,8 @@ function Workspace({
       if (e instanceof Expired) expire();
       throw e;
     }
-    open(null);
+    if (expense) editCost(null);
+    else open(null);
     warn("");
     try {
       if (!(await reload())) {
@@ -274,6 +285,8 @@ function Workspace({
       if (payload.action === "client" && !payload.id)
         location.hash = "klienci/" + result.id;
       if (
+        !payload.monthly &&
+        !payload.entryId &&
         typeof payload.date === "string" &&
         (payload.date < period.from || payload.date > period.to)
       ) {
@@ -359,7 +372,17 @@ function Workspace({
           <h1>{detail?.name || pages[page]}</h1>
           <div className="tools">
             <RangeChooser value={period} set={setPeriod} />
-            {page !== "raporty" &&
+            {page === "koszty" && data.user.admin && (
+              <button
+                className="primary"
+                onClick={() => open({ type: "cost" })}
+              >
+                <Plus />
+                Dodaj koszt
+              </button>
+            )}
+            {page !== "koszty" &&
+              page !== "raporty" &&
               page !== "ustawienia" &&
               !detail?.archivedAt &&
               key !== "archiwum" && (
@@ -368,7 +391,7 @@ function Workspace({
                   onClick={() => open({ type: "entry", clientId: detail?.id })}
                 >
                   <Plus />
-                  Dodaj temat
+                  Dodaj zadanie
                 </button>
               )}
           </div>
@@ -391,9 +414,10 @@ function Workspace({
               archive={key === "archiwum"}
             />
           ))}
-        {page === "tematy" && (
+        {page === "zadania" && (
           <Entries data={data} open={open} period={period} />
         )}
+        {page === "koszty" && <Costs data={data} open={open} period={period} />}
         {page === "raporty" && (
           <Reports
             key={client?.id || 0}
@@ -402,10 +426,9 @@ function Workspace({
             clientId={client?.id}
           />
         )}
-        {page === "ustawienia" && (
-          <Settings data={data} open={open} period={period} />
-        )}
+        {page === "ustawienia" && <Settings data={data} open={open} />}
       </main>
+      <footer className="version">v. 261217 2000</footer>
       {message && (
         <div role="status" className="toast">
           <CheckCircle2 />
@@ -418,6 +441,17 @@ function Workspace({
           data={data}
           close={() => thread(null)}
           save={saveNote}
+        />
+      )}
+      {expense && (
+        <Editor
+          key={expense.type}
+          m={expense}
+          open={open}
+          close={() => editCost(null)}
+          data={data}
+          period={period}
+          save={save}
         />
       )}
       {modal && (

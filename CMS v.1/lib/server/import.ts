@@ -11,10 +11,11 @@ import {
   requireAdmin,
   str,
 } from "./common";
+import { bulkTaskCodes } from "./task-codes";
 
 const conflict = () =>
   new CmsError(
-    "Import początkowy wymaga pustej bazy klientów, tematów i kosztów.",
+    "Import początkowy wymaga pustej bazy klientów, zadań i kosztów.",
     409,
   );
 
@@ -40,11 +41,11 @@ export async function initialImport(
     const row = fields(raw);
     const client = clientName(row.client).nameKey;
     if (!names.has(client))
-      throw new CmsError("W imporcie brakuje klienta dla jednego z tematów.");
+      throw new CmsError("W imporcie brakuje klienta dla jednego z zadań.");
     return {
       client,
       code: categoryCode(row.code),
-      title: str(row.title, 240, "Temat"),
+      title: str(row.title, 240, "Zadanie"),
       date: date(row.date),
       amount: amount(row.amount),
     };
@@ -64,7 +65,7 @@ export async function initialImport(
   if (previous === digest) return;
   if (previous) throw conflict();
 
-  // All four statements commit together. The marker's NOT NULL constraint aborts the
+  // All statements commit together. The marker's NOT NULL constraint aborts the
   // transaction if another writer added records. Scalar lookups also fail closed on
   // unknown categories, instead of silently omitting rows via an inner join.
   try {
@@ -90,6 +91,7 @@ export async function initialImport(
             "'estimate' FROM json_each(?) AS r",
         )
         .bind(actor.id, JSON.stringify(entries)),
+      bulkTaskCodes(db, clients),
       db
         .prepare(
           "INSERT INTO cms_costs(category_id,date,amount) SELECT " +

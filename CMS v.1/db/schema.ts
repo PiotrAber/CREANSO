@@ -1,4 +1,10 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 const id = () => integer("id").primaryKey({ autoIncrement: true });
 
@@ -67,14 +73,44 @@ export const entries = sqliteTable("cms_entries", {
   kind: text("kind", { enum: ["free", "paid", "estimate"] }).notNull(),
 });
 
-export const costs = sqliteTable("cms_costs", {
-  id: id(),
-  categoryId: integer("category_id")
-    .notNull()
-    .references(() => categories.id),
-  date: text("date").notNull(),
-  amount: integer("amount").notNull(),
-});
+// Keep the reservation after deletion. Entry IDs are AUTOINCREMENT and never reused.
+export const taskCodes = sqliteTable(
+  "cms_task_codes",
+  {
+    entryId: integer("entry_id").primaryKey(),
+    prefix: text("prefix").notNull(),
+    serial: integer("serial").notNull(),
+  },
+  (table) => [
+    uniqueIndex("cms_task_codes_number").on(table.prefix, table.serial),
+  ],
+);
+
+export const costs = sqliteTable(
+  "cms_costs",
+  {
+    id: id(),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id),
+    date: text("date").notNull(),
+    amount: integer("amount").notNull(),
+    title: text("title").notNull().default("Koszt ogólny"),
+    notes: text("notes").notNull().default(""),
+    clientId: integer("client_id").references(() => clients.id, {
+      onDelete: "cascade",
+    }),
+    entryId: integer("entry_id").references(() => entries.id, {
+      onDelete: "cascade",
+    }),
+    monthly: integer("monthly").notNull().default(0),
+    endDate: text("end_date"),
+  },
+  (table) => [
+    index("cms_costs_client_idx").on(table.clientId),
+    index("cms_costs_entry_idx").on(table.entryId),
+  ],
+);
 
 export const imports = sqliteTable("cms_imports", {
   id: integer("id").primaryKey(),

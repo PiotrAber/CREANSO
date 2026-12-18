@@ -16,6 +16,7 @@ const sample = {
   entries: [
     {
       id: 1,
+      taskCode: "PA0001",
       date: range.to,
       title: "Test",
       notes: [{ body: "Poufna notatka w zadaniu" }],
@@ -27,6 +28,7 @@ const sample = {
     },
     {
       id: 2,
+      taskCode: "PA0002",
       date: range.from,
       title: "Test 2",
       kind: "estimate",
@@ -37,6 +39,7 @@ const sample = {
     },
     {
       id: 3,
+      taskCode: "PB0001",
       date: range.from,
       title: "Test 3",
       kind: "free",
@@ -47,6 +50,7 @@ const sample = {
     },
     {
       id: 4,
+      taskCode: "PA0003",
       date: "2027-12-27",
       title: "Poza",
       kind: "paid",
@@ -57,8 +61,30 @@ const sample = {
     },
   ],
   costs: [
-    { id: 1, date: range.from, categoryId: 1, amount: 2011 },
-    { id: 2, date: "2028-03-01", categoryId: 2, amount: 301 },
+    {
+      id: 1,
+      date: range.from,
+      categoryId: 1,
+      amount: 2011,
+      title: "Administracja",
+      notes: "Poufna notatka w koszcie",
+      clientId: null,
+      entryId: null,
+      monthly: false,
+      endDate: null,
+    },
+    {
+      id: 2,
+      date: "2028-03-01",
+      categoryId: 2,
+      amount: 301,
+      title: "Sprzęt",
+      notes: "",
+      clientId: null,
+      entryId: null,
+      monthly: false,
+      endDate: null,
+    },
   ],
 };
 
@@ -91,8 +117,8 @@ test("inclusive dates, empty months, separate estimates and revenue in integer g
   assert.deepEqual(
     clients.map((c) => [c.id, c.revenue, c.profit]),
     [
-      [8, 1708, null],
-      [9, 0, null],
+      [8, 1708, 1708],
+      [9, 0, 0],
     ],
   );
   assert.deepEqual(
@@ -105,7 +131,7 @@ test("inclusive dates, empty months, separate estimates and revenue in integer g
   assert.equal(sample.entries[0].id, 1);
 });
 
-test("cost allocation only where category and date determine costs", () => {
+test("general costs never count towards clients or selected types of tasks", () => {
   const selected = report(sample, { ...range, categoryId: 1 });
   assert.equal(selected.totals.profit, -506);
   assert.deepEqual(
@@ -118,7 +144,7 @@ test("cost allocation only where category and date determine costs", () => {
     { clientId: 9, categoryId: 2, kind: "free" },
   ]) {
     const r = report(sample, { ...range, ...extra });
-    assert.equal(r.includeCosts, false);
+    assert.equal(r.includeCosts, true);
     assert.equal(r.costs.length, 0);
     for (const group of [
       r.totals,
@@ -126,9 +152,159 @@ test("cost allocation only where category and date determine costs", () => {
       ...r.categories,
       ...r.clients,
     ]) {
-      assert.equal(group.costs, null);
-      assert.equal(group.profit, null);
+      assert.equal(group.costs, 0);
+      assert.equal(group.profit, group.revenue);
     }
+  }
+});
+
+function withCosts() {
+  const data = structuredClone(sample);
+  data.clients.push({ id: 10, name: "Próbka C" });
+  data.categories.push(
+    { id: 3, code: "TOOLS", name: "Narzędzia AI" },
+    { id: 4, code: "OFFICE", name: "Biuro" },
+  );
+  const fixed = {
+    id: 3,
+    categoryId: 3,
+    clientId: 10,
+    entryId: null,
+    monthly: true,
+    title: "Licencja",
+    amount: 125,
+    notes: "Poufna notatka w licencji",
+    date: "2027-10-31",
+    endDate: "2028-03-31",
+  };
+  data.costs.push(
+    fixed,
+    {
+      ...fixed,
+      id: 4,
+      title: "Projekt",
+      clientId: 8,
+      entryId: 1,
+      categoryId: 1,
+      date: range.to,
+      amount: 403,
+      monthly: false,
+    },
+    {
+      ...fixed,
+      id: 5,
+      title: "Materiały",
+      clientId: 9,
+      entryId: 3,
+      categoryId: 2,
+      date: range.from,
+      amount: 30,
+      monthly: false,
+    },
+    {
+      ...fixed,
+      id: 6,
+      title: "Najem",
+      clientId: null,
+      categoryId: 4,
+      date: range.from,
+      amount: 50,
+      monthly: false,
+    },
+    {
+      ...fixed,
+      id: 7,
+      title: "Opłata",
+      clientId: 8,
+      date: range.from,
+      amount: 200,
+      monthly: false,
+    },
+  );
+  return data;
+}
+
+test("monthly occurrence anchor survives leap years, partial ranges, inclusive end and open schedules", () => {
+  const data = withCosts();
+  const dates = (from, to) =>
+    report(data, { from, to, clientId: 10 }).costs.map((c) => c.date);
+  assert.deepEqual(dates("2027-12-01", "2028-05-01"), [
+    "2027-12-31",
+    "2028-01-31",
+    "2028-02-29",
+    "2028-03-31",
+  ]);
+  assert.deepEqual(dates("2028-02-29", "2028-02-29"), ["2028-02-29"]);
+  assert.deepEqual(dates("2028-01-31", "2028-02-28"), ["2028-01-31"]);
+  assert.deepEqual(dates("2027-10-01", "2027-10-30"), []);
+  const source = data.costs.find((c) => c.id === 3);
+  assert.equal(source.date, "2027-10-31");
+  source.endDate = "2028-03-30";
+  assert.deepEqual(dates("2028-03-01", "2028-03-31"), []);
+  source.endDate = null;
+  assert.deepEqual(dates("2029-02-01", "2029-03-31"), [
+    "2029-02-28",
+    "2029-03-31",
+  ]);
+  source.date = "2029-01-30";
+  assert.deepEqual(dates("2029-02-01", "2029-03-31"), [
+    "2029-02-28",
+    "2029-03-30",
+  ]);
+  for (const c of data.costs) c.monthly = true;
+  const all = report(data, { ...range, to: "2028-05-31" });
+  for (const id of [1, 4, 5, 6])
+    assert.equal(all.costs.filter((c) => c.id === id).length, 1);
+});
+
+test("direct task and fixed costs count once, including clients with costs only", () => {
+  const data = withCosts();
+  const r = report(data, range);
+  assert.equal(r.totals.costs, 2011 + 375 + 403 + 30 + 50 + 200);
+  assert.equal(r.totals.profit, 1708 - r.totals.costs);
+  assert.deepEqual(
+    r.months.map((m) => m.costs),
+    [2416, 125, 528],
+  );
+  assert.deepEqual(
+    r.categories.map((c) => c.costs),
+    [2414, 30, 575, 50],
+  );
+  assert.deepEqual(
+    r.clients.map((c) => [c.id, c.costs, c.profit]),
+    [
+      [8, 603, 1105],
+      [9, 30, -30],
+      [10, 375, -375],
+    ],
+  );
+  const fixedOnly = r.clients.find((c) => c.id === 10);
+  assert.equal(fixedOnly.count, 0);
+  assert.deepEqual(fixedOnly.categoryIds, [3]);
+  assert.equal(fixedOnly.monthly.get("2028-01").profit, -125);
+  for (const row of [...r.clients, ...r.categories])
+    for (const key of ["costs", "profit"])
+      assert.equal(
+        [...row.monthly.values()].reduce((s, m) => s + m[key], 0),
+        row[key],
+      );
+  for (const [filters, amount] of [
+    [{ kind: "free" }, 30],
+    [{ kind: "estimate" }, 0],
+    [{ kind: "paid" }, 403],
+    [{ kind: "paid", clientId: 9 }, 0],
+    [{ clientId: 8 }, 603],
+    [{ categoryId: 3 }, 575],
+    [{ categoryId: 3, clientId: 8 }, 200],
+    [{ categoryId: 4 }, 50],
+    [{ categoryId: 4, clientId: 8 }, 0],
+  ]) {
+    const selection = report(data, { ...range, ...filters });
+    assert.equal(selection.totals.costs, amount);
+    assert.equal(
+      selection.costs.reduce((sum, c) => sum + c.amount, 0),
+      amount,
+    );
   }
 });
 
@@ -172,8 +348,25 @@ test("CSV encoded for Polish spreadsheets, neutralizes formulas and includes onl
   );
   assert.ok(grid.includes('"Próbka A";2,03;"";15,05;17,08'));
   assert.ok(grid.includes('"Próbka B";0,00;"";"";0,00'));
+  exportCsv(data, range, "costs");
+  const costsByMonth = await download.text();
+  assert.ok(costsByMonth.includes('"Razem";20,11;0,00;0,00;20,11'));
+  assert.ok(costsByMonth.includes('"Razem";0,00;0,00;0,00;0,00'));
   exportCsv(data, { ...range, clientId: 8 }, "count");
-  assert.doesNotMatch(await download.text(), /20,11|Próbka B|"Wynik"/);
+  const clientText = await download.text();
+  assert.doesNotMatch(clientText, /20,11|Próbka B|Administracja/);
+  assert.match(clientText, /"Wynik"/);
+  assert.match(clientText, /"PA0001"/);
+  exportCsv(withCosts(), range, "count");
+  const full = await download.text();
+  assert.match(
+    full,
+    /"29\.02\.2028";"TOOL";"Klient";"Próbka C";"—";"Licencja";"Miesięcznie";1,25/,
+  );
+  assert.match(full, /"MRK";"Zadanie";"Próbka A";"PA0001";"Projekt"/);
+  assert.match(full, /"OFFICE";"Ogólny"/);
+  assert.match(full, /"Próbka C";0;0;0,00;0,00;0,00;3,75;-3,75/);
+  assert.doesNotMatch(full, /Poufna/);
 });
 
 test("print view escapes user-controlled HTML and handles popup blockers", (t) => {
@@ -206,11 +399,19 @@ test("print view escapes user-controlled HTML and handles popup blockers", (t) =
   assert.doesNotMatch(output, /<script>|Poufna|Próbka B|20,11/);
   printReport(data, { ...range, to: "2028-09-01", clientId: 8 }, "free");
   assert.equal(
-    output.match(/Klienci · Liczba darmowych tematów miesiąc po miesiącu/g)
+    output.match(/Klienci · Liczba darmowych zadań miesiąc po miesiącu/g)
       .length,
     2,
   );
   assert.doesNotMatch(output, /<script>|Poufna|Próbka B/);
+  const costs = withCosts();
+  costs.costs[2].title = "<img onerror=alert()>";
+  printReport(costs, range);
+  assert.match(output, /&lt;img onerror=alert\(\)&gt;/);
+  assert.match(output, />TOOL<\/td>/);
+  assert.match(output, />PA0001<\/td>/);
+  assert.match(output, />Próbka C<\/td>/);
+  assert.doesNotMatch(output, /<img onerror|Poufna/);
 });
 
 import { ordered } from "../lib/sorting.ts";

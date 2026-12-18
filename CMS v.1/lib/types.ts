@@ -39,6 +39,7 @@ export type EntryNote = {
   version: number;
 };
 export type Entry = {
+  taskCode: string;
   id: number;
   clientId: number;
   categoryId: number;
@@ -51,6 +52,12 @@ export type Entry = {
   notes: EntryNote[];
 };
 export type Cost = {
+  title: string;
+  notes: string;
+  clientId: number | null;
+  entryId: number | null;
+  monthly: boolean;
+  endDate: string | null;
   id: number;
   categoryId: number;
   date: string;

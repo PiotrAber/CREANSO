@@ -63,7 +63,7 @@ export function amount(value: unknown, free = false) {
   ) {
     throw new CmsError(
       free
-        ? "Darmowy temat musi mieć kwotę 0 zł."
+        ? "Darmowe zadanie musi mieć kwotę 0 zł."
         : "Wpisz poprawną kwotę większą od zera.",
     );
   }

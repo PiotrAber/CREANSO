@@ -226,7 +226,8 @@ export async function login(
         .bind(stored),
       db.prepare(
         "INSERT OR IGNORE INTO cms_categories (code,name,color) VALUES " +
-          "('MRK','Marketing','#345BFF'),('DEV','Development','#8854E6'),('TOOLS','Narzędzia AI','#13B7A2')",
+          "('MRK','Marketing','#345BFF'),('DEV','Development','#8854E6'),('TOOLS','Narzędzia AI','#13B7A2')," +
+          "('OFFICE','Biuro','#64748B')",
       ),
     );
   }

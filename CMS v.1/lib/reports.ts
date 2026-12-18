@@ -1,4 +1,4 @@
-import type { Data, Entry } from "./types";
+import type { Cost, Data, Entry } from "./types";
 
 export type Filters = {
   from: string;
@@ -12,8 +12,8 @@ export type Totals = {
   revenue: number;
   paid: number;
   estimate: number;
-  costs: number | null;
-  profit: number | null;
+  costs: number;
+  profit: number;
   count: number;
   free: number;
 };
@@ -22,8 +22,10 @@ export const metrics = {
   revenue: "Przychód",
   paid: "Rozliczeniowe",
   estimate: "Estymacje",
-  count: "Liczba tematów",
-  free: "Liczba darmowych tematów",
+  costs: "Koszty",
+  profit: "Wynik",
+  count: "Liczba zadań",
+  free: "Liczba darmowych zadań",
 };
 export type Metric = keyof typeof metrics;
 export type Breakdown = Totals & { monthly: Map<string, Totals> };
@@ -35,23 +37,23 @@ function monthFor(group: Breakdown, date: string) {
   const key = date.slice(0, 7);
   let month = group.monthly.get(key);
   if (!month) {
-    month = emptyTotals(group.costs !== null);
+    month = emptyTotals();
     group.monthly.set(key, month);
   }
   return month;
 }
 
-const kinds = { paid: "Rozliczeniowy", estimate: "Estymacja", free: "Darmowy" };
+const kinds = { paid: "Rozliczeniowe", estimate: "Estymacja", free: "Darmowe" };
 
-function emptyTotals(includeCosts: boolean): Totals {
+function emptyTotals(): Totals {
   return {
     revenue: 0,
     paid: 0,
     estimate: 0,
     count: 0,
     free: 0,
-    costs: includeCosts ? 0 : null,
-    profit: includeCosts ? 0 : null,
+    costs: 0,
+    profit: 0,
   };
 }
 
@@ -63,14 +65,12 @@ function addEntry(group: Totals, entry: Entry) {
   }
   group[entry.kind] += entry.amount;
   group.revenue += entry.amount;
-  if (group.profit !== null) group.profit += entry.amount;
+  group.profit += entry.amount;
 }
 
 function addCost(group: Totals, amount: number) {
-  if (group.costs !== null && group.profit !== null) {
-    group.costs += amount;
-    group.profit -= amount;
-  }
+  group.costs += amount;
+  group.profit -= amount;
 }
 
 function validDate(date: string) {
@@ -88,19 +88,41 @@ function byDate(
   return a.date.localeCompare(b.date) || a.id - b.id;
 }
 
-// Keep all arithmetic in grosze. Costs belong to categories, never to individual clients.
+// The original day is the anchor even after a shorter month, e.g. 31 Jan → 28 Feb → 31 Mar.
+function occurrences(cost: Cost, from: string, to: string): Cost[] {
+  if (!cost.monthly || !cost.clientId || cost.entryId) {
+    return cost.date >= from && cost.date <= to ? [cost] : [];
+  }
+  const start = cost.date > from ? cost.date : from;
+  const end = cost.endDate && cost.endDate < to ? cost.endDate : to;
+  if (start > end) return [];
+  const cursor = new Date(start.slice(0, 7) + "-01");
+  const anchor = Number(cost.date.slice(8));
+  const through = Date.parse(end);
+  const rows: Cost[] = [];
+  while (cursor.getTime() <= through) {
+    const month = cursor.toISOString().slice(0, 7);
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+    const lastDay = new Date(cursor.getTime() - 86400000).getUTCDate();
+    const date =
+      month + "-" + String(Math.min(anchor, lastDay)).padStart(2, "0");
+    if (date >= start && date <= end) rows.push({ ...cost, date });
+  }
+  return rows;
+}
+
+// Keep all arithmetic in grosze. Company overhead is never allocated to a client.
 export function report(data: Data, filters: Filters) {
   const { from, to, categoryId, clientId, kind } = filters;
   const valid = validDate(from) && validDate(to) && from <= to;
-  const includeCosts = !clientId && !kind;
-  const totals = emptyTotals(includeCosts);
+  const totals = emptyTotals();
   const months = new Map<string, Totals & { month: string }>();
   if (valid) {
     const cursor = new Date(from.slice(0, 7) + "-01");
     const end = Date.parse(to);
     while (cursor.getTime() <= end) {
       const month = cursor.toISOString().slice(0, 7);
-      months.set(month, { month, ...emptyTotals(includeCosts) });
+      months.set(month, { month, ...emptyTotals() });
       cursor.setUTCMonth(cursor.getUTCMonth() + 1);
     }
   }
@@ -111,7 +133,7 @@ export function report(data: Data, filters: Filters) {
         c.id,
         {
           ...c,
-          ...emptyTotals(false),
+          ...emptyTotals(),
           monthly: new Map<string, Totals>(),
           categoryIds: [] as number[],
         },
@@ -124,7 +146,7 @@ export function report(data: Data, filters: Filters) {
         c.id,
         {
           ...c,
-          ...emptyTotals(includeCosts),
+          ...emptyTotals(),
           monthly: new Map<string, Totals>(),
         },
       ]),
@@ -142,7 +164,17 @@ export function report(data: Data, filters: Filters) {
         (!kind || entry.kind === kind),
     )
     .sort(byDate);
-  const costs = includeCosts ? data.costs.filter(inRange).sort(byDate) : [];
+  const matchingTasks = kind ? new Set(entries.map((e) => e.id)) : null;
+  const costs = data.costs
+    .filter(
+      (c) =>
+        valid &&
+        categories.has(c.categoryId) &&
+        (!clientId || c.clientId === clientId) &&
+        (!matchingTasks || (c.entryId != null && matchingTasks.has(c.entryId))),
+    )
+    .flatMap((c) => occurrences(c, from, to))
+    .sort(byDate);
 
   for (const entry of entries) {
     const client = clients.get(entry.clientId)!;
@@ -158,6 +190,13 @@ export function report(data: Data, filters: Filters) {
   }
   for (const cost of costs) {
     addCost(totals, cost.amount);
+    const client = cost.clientId != null && clients.get(cost.clientId);
+    if (client) {
+      if (!client.categoryIds.includes(cost.categoryId))
+        client.categoryIds.push(cost.categoryId);
+      addCost(client, cost.amount);
+      addCost(monthFor(client, cost.date), cost.amount);
+    }
     const category = categories.get(cost.categoryId)!;
     addCost(category, cost.amount);
     addCost(monthFor(category, cost.date), cost.amount);
@@ -168,7 +207,7 @@ export function report(data: Data, filters: Filters) {
     totals,
     entries,
     costs,
-    includeCosts,
+    includeCosts: true,
     months: Array.from(months.values()),
     clients: Array.from(clients.values()).sort(
       (a, b) =>
@@ -209,10 +248,11 @@ function exportData(
   )
     throw new Error("Wybierz prawidłowy zakres dat.");
   const result = report(data, filters);
-  const { clients, categories, entries, costs, months, totals, includeCosts } =
-    result;
+  const { clients, categories, entries, costs, months, totals } = result;
   const names = new Map(clients.map((c) => [c.id, c.name]));
   const codes = new Map(categories.map((c) => [c.id, c.code]));
+  const tasks = new Map(data.entries.map((e) => [e.id, e.taskCode]));
+  const activeClients = clients.filter((c) => c.count || c.costs);
   const period = displayDate(filters.from) + " – " + displayDate(filters.to);
   const scope = [
     filters.clientId
@@ -226,20 +266,20 @@ function exportData(
   const notes = ["Wszystkie kwoty podano w PLN."];
   if (!filters.kind)
     notes.push("Przychód obejmuje pozycje rozliczeniowe i estymacje.");
-  if (includeCosts) {
-    notes.push("Wynik to przychód pomniejszony o zapisane koszty kategorii.");
-    const gaps = months.filter((m) => m.revenue > 0 && !m.costs);
-    if (gaps.length) {
-      const periods = gaps
-        .map((m) => m.month.split("-").reverse().join("."))
-        .join(", ");
-      notes.push(
-        `Wynik za ${periods} obejmuje wyłącznie przychód. W tym zakresie nie wpisano kosztów.`,
-      );
-    }
-  } else {
+  notes.push(
+    filters.kind
+      ? "Wynik uwzględnia wyłącznie koszty przypisane do wybranych zadań."
+      : filters.clientId
+        ? "Wynik uwzględnia koszty klienta i jego zadań."
+        : "Wynik łączny uwzględnia koszty ogólne, klientów i zadań. Wyniki klientów pomijają koszty ogólne.",
+  );
+  const gaps = months.filter((m) => m.revenue > 0 && !m.costs);
+  if (gaps.length) {
+    const periods = gaps
+      .map((m) => m.month.split("-").reverse().join("."))
+      .join(", ");
     notes.push(
-      "Koszty i wynik pominięto, ponieważ koszty dotyczą całej kategorii.",
+      `Wynik za ${periods} obejmuje wyłącznie przychód. Brak kosztów w wybranym zakresie.`,
     );
   }
 
@@ -247,18 +287,18 @@ function exportData(
     title: string,
     label: string,
     groups: [string, Totals][],
-    showCosts = includeCosts,
   ): Section {
     return {
       title,
       columns: [
         label,
-        "Tematy",
+        "Zadania",
         "Darmowe",
         "Rozliczeniowe",
         "Estymacje",
         "Przychód",
-        ...(showCosts ? ["Koszty", "Wynik"] : []),
+        "Koszty",
+        "Wynik",
       ],
       rows: groups.map(([name, row]) => [
         name,
@@ -267,7 +307,8 @@ function exportData(
         amount(row.paid),
         amount(row.estimate),
         amount(row.revenue),
-        ...(showCosts ? [amount(row.costs!), amount(row.profit!)] : []),
+        amount(row.costs),
+        amount(row.profit),
       ]),
     };
   }
@@ -289,22 +330,23 @@ function exportData(
     summary(
       "Klienci",
       "Klient",
-      clients.filter((c) => c.count).map((c) => [c.name, c]),
-      false,
+      activeClients.map((c) => [c.name, c]),
     ),
     {
-      title: "Tematy",
+      title: "Zadania",
       columns: [
         "Data",
+        "ID zadania",
         "Klient",
         "Kategoria",
-        "Temat",
+        "Zadanie",
         "Typ",
         "Autor",
         "Kwota",
       ],
       rows: entries.map((e) => [
         displayDate(e.date),
+        e.taskCode,
         names.get(e.clientId)!,
         codes.get(e.categoryId)!,
         e.title,
@@ -313,17 +355,30 @@ function exportData(
         amount(e.kind === "free" ? 0 : e.amount),
       ]),
     },
-  ];
-  if (includeCosts)
-    sections.push({
+    {
       title: "Koszty",
-      columns: ["Data", "Kategoria", "Kwota"],
+      columns: [
+        "Data",
+        "Kategoria",
+        "Źródło",
+        "Klient",
+        "ID zadania",
+        "Koszt",
+        "Cykl",
+        "Kwota",
+      ],
       rows: costs.map((c) => [
         displayDate(c.date),
-        codes.get(c.categoryId)!,
+        codes.get(c.categoryId) === "TOOLS" ? "TOOL" : codes.get(c.categoryId)!,
+        c.entryId ? "Zadanie" : c.clientId ? "Klient" : "Ogólny",
+        c.clientId ? (names.get(c.clientId) ?? "—") : "—",
+        c.entryId ? (tasks.get(c.entryId) ?? "—") : "—",
+        c.title,
+        c.monthly && c.clientId && !c.entryId ? "Miesięcznie" : "Jednorazowo",
         amount(c.amount),
       ]),
-    });
+    },
+  ];
   if (metric) {
     const value = (n: number): Cell => (isCount(metric) ? n : amount(n));
     const addGrid = (label: string, rows: [string, Breakdown][]) => {
@@ -349,8 +404,16 @@ function exportData(
             ...rows.map(([name, row]) => series(name, row)),
             [
               "Razem",
-              ...part.map((m) => value(m[metric])),
-              value(totals[metric]),
+              ...part.map((m) =>
+                value(
+                  rows.reduce(
+                    (total, [, row]) =>
+                      total + (row.monthly.get(m.month)?.[metric] ?? 0),
+                    0,
+                  ),
+                ),
+              ),
+              value(rows.reduce((total, [, row]) => total + row[metric], 0)),
             ],
           ],
         });
@@ -362,7 +425,7 @@ function exportData(
     );
     addGrid(
       "Klienci",
-      clients.filter((c) => c.count).map((c) => [c.name, c]),
+      activeClients.map((c) => [c.name, c]),
     );
   }
   return { period, scope, notes, sections };
@@ -471,7 +534,7 @@ export function printReport(
       tr { break-inside: avoid; }
       td.num, section:nth-of-type(-n+4) th:not(:first-child), th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
       section:first-of-type td { color: #b23700; font-size: 11pt; font-weight: bold; }
-      section:nth-of-type(5) td:first-child, section:nth-of-type(6) table:has(th:nth-child(3):last-child) td:first-child { white-space: nowrap; }
+      section:nth-of-type(5) td:nth-child(-n+2), section:nth-of-type(6) td:is(:first-child,:nth-child(5)) { white-space: nowrap; }
       @media screen { body { max-width: 1200px; margin: 30px auto; padding: 0 24px; } }
     </style></head>
     <body><header><img src="/creanso-logo-white.svg" alt="Creanso"><h1>Raport projektów · ${period}</h1></header>

@@ -4,11 +4,11 @@
 
 ## Korzystanie z aplikacji
 
-1. W **Ustawieniach** administrator dodaje konta, kategorie i koszty działów. Wyłączenie konta kończy jego sesje. Każdy użytkownik może zmienić własne hasło w menu konta.
-2. **Klienci** zawierają kartotekę kontaktową i rozliczeniową. Wybierz firmę, aby uzupełnić dane, dodać temat albo wyświetlić jej raport. Wyszukiwarka obejmuje też NIP, osobę kontaktową, telefon i adresy e-mail.
-3. **Tematy** obejmują pozycje rozliczeniowe, darmowe i estymacje. Po rozliczeniu estymacji zmień jej typ w istniejącym wpisie. Dodanie drugiego wpisu podwoiłoby kwotę.
-4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe tematy mają zerową kwotę i własny licznik. Po zalogowaniu i odświeżeniu strony panel otwiera cały 2027 rok. Ręcznie wybrany zakres dat obowiązuje we wszystkich zakładkach do ponownego wczytania strony. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
-5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Koszty są przypisane do kategorii. Przy filtrze klienta lub typu CMS pomija koszty i wynik. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
+1. W **Ustawieniach** administrator dodaje konta i kategorie. Wyłączenie konta kończy jego sesje. Każdy użytkownik może zmienić własne hasło w menu konta.
+2. **Klienci** zawierają kartotekę kontaktową i rozliczeniową. Wybierz firmę, aby uzupełnić dane, dodać zadanie albo wyświetlić jej raport. Wyszukiwarka obejmuje też NIP, osobę kontaktową, telefon i adresy e-mail.
+3. **Zadania** obejmują pozycje rozliczeniowe, darmowe i estymacje. Po rozliczeniu estymacji zmień jej typ w istniejącym wpisie. Dodanie drugiego wpisu podwoiłoby kwotę.
+4. **Pulpit** sumuje rozliczenia i estymacje, pokazuje koszty oraz różnicę. Darmowe zadania mają zerową kwotę i własny licznik. Po zalogowaniu i odświeżeniu strony panel otwiera cały 2027 rok. Ręcznie wybrany zakres dat obowiązuje we wszystkich zakładkach do ponownego wczytania strony. Wpisy miesięczne z importu mają datę pierwszego dnia miesiąca.
+5. W **Raportach** wybierz miesiąc, kwartał, rok lub własny zakres włącznie z datą końcową. Po ustawieniu filtrów wybierz **Pobierz CSV** albo **Drukuj / PDF** i zapis do PDF w dialogu przeglądarki. Raport klienta uwzględnia jego koszty stałe i koszty zadań. Filtr typu zadania zawęża również koszty do tych przypisanych konkretnym zadaniom. Eksport pomija kontakty, pola fakturowe i notatki wewnętrzne.
 
 ### Zmiana okresu i logo klienta
 
@@ -18,31 +18,41 @@ Kliknij ikonę na karcie klienta lub wybierz **Edytuj kartotekę**. W sekcji **L
 
 ### Pisownia nazw użytkowników
 
-Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy tematach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
+Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy zadaniach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
 
 ### Terminy i archiwum klientów
 
 Nowy klient ma domyślnie 14 dni na płatność. Możesz wpisać własny termin. Po wyczyszczeniu pola i zapisaniu wraca 14 dni. W kartotekach bez zapisanego terminu oznaczenie „domyślnie” wskazuje wartość podpowiadaną przez CMS. Kolumnę **Termin płatności** można sortować.
 
-Administrator znajdzie na karcie klienta **Przenieś do archiwum** i **Usuń klienta**. Archiwizacja usuwa klienta z aktywnej listy i wyboru przy dodawaniu nowych tematów. Dotychczasowe wpisy nadal są dostępne w raportach i na pulpicie. Aby wznowić pracę, w zakładce **Klienci** wybierz **Archiwum**, otwórz kartotekę i kliknij **Przywróć klienta**.
+Administrator znajdzie na karcie klienta **Przenieś do archiwum** i **Usuń klienta**. Archiwizacja usuwa klienta z aktywnej listy i wyboru przy dodawaniu nowych zadań. Dotychczasowe wpisy nadal są dostępne w raportach i na pulpicie. Aby wznowić pracę, w zakładce **Klienci** wybierz **Archiwum**, otwórz kartotekę i kliknij **Przywróć klienta**.
 
-Trwałe usunięcie wymaga potwierdzenia nazwą klienta. Obejmuje wszystkie jego tematy i powiązane notatki ze wszystkich okresów. Zmienia sumy w raportach, zachowuje koszty przypisane kategoriom.
+Trwałe usunięcie wymaga potwierdzenia nazwą klienta. Obejmuje wszystkie jego zadania i powiązane notatki ze wszystkich okresów. Zmienia sumy w raportach, usuwa także koszty klienta i jego zadań. Koszty ogólne pozostają w bazie.
 
-### Notatki do tematów
+### Koszty i ID zadań · v. 261217 2000
 
-Pierwszą notatkę możesz wpisać przy dodawaniu tematu. Kliknij ikonę w kolumnie **Notatki** przy konkretnej pozycji w zakładce **Tematy** lub na karcie klienta, aby dodać kolejną albo edytować istniejącą. Licznik pokazuje liczbę notatek przypisanych do tego wpisu. Wyszukiwarka obejmuje treść notatek.
+Administrator dodaje i edytuje pozycje w zakładce **Koszty**. Kategoria TOOL odpowiada kategorii zadań TOOLS. Kliknięcie kwoty kategorii filtruje tabelę. Notatka przy koszcie jest widoczna dla zespołu i nie trafia do raportu.
 
-Zalogowane osoby mogą czytać i edytować notatki zespołu. Aplikacja wyświetla autora i datę, a po zmianach także ostatniego redaktora i czas edycji. Samą notatkę może usunąć autor lub administrator. Usunięcie tematu usuwa przypisane mu notatki. Notatki nie trafiają do CSV ani do wydruku.
+- **Ogólny** to pojedynczy koszt firmy. Wcześniejsze koszty działów pozostają w tej grupie.
+- **Stały klienta** można dodać także na karcie klienta. Nalicza się co miesiąc w dniu pierwszego naliczenia lub w ostatnim dniu krótszego miesiąca. Data końcowa jest wliczana. Edycja lub usunięcie dotyczy całej serii. Aby zmienić stawkę od konkretnego miesiąca, zakończ poprzednią serię i dodaj nową. Archiwizacja klienta nie kończy naliczania.
+- **Do zadania** można dodać od razu przy tworzeniu zadania. Kolejne pozycje dodasz podczas edycji zadania. Dziedziczą klienta i datę zadania. Zmiana tych danych i usunięcie zadania z kosztami wymagają uprawnień administratora.
+
+ID zadania składa się ze skrótu nazwy klienta i kolejnego numeru, np. ML0004. Klienci o tym samym skrócie współdzielą numerację. ID zostaje przy zadaniu po edycji. Usunięcie zadania nie zwalnia numeru.
+
+### Notatki do zadań
+
+Pierwszą notatkę możesz wpisać przy dodawaniu zadania. Kliknij ikonę w kolumnie **Notatki** przy konkretnej pozycji w zakładce **Zadania** lub na karcie klienta, aby dodać kolejną albo edytować istniejącą. Licznik pokazuje liczbę notatek przypisanych do tego wpisu. Wyszukiwarka obejmuje treść notatek.
+
+Zalogowane osoby mogą czytać i edytować notatki zespołu. Aplikacja wyświetla autora i datę, a po zmianach także ostatniego redaktora i czas edycji. Samą notatkę może usunąć autor lub administrator. Usunięcie zadania usuwa przypisane mu notatki. Notatki nie trafiają do CSV ani do wydruku.
 
 ### Sortowanie i porównanie miesięcy
 
 Kliknij nazwę kolumny, żeby posortować wiersze. Drugie kliknięcie odwraca kolejność. Na mniejszych ekranach lista **Sortuj wg** uwzględnia również schowane kolumny. Brakujące wartości trafiają na koniec.
 
-W widoku **Miesiąc po miesiącu** każdy klient ma osobny wiersz. Kolumny pokazują kolejne miesiące wybranego okresu i sumę. Na pulpicie oraz w kartotece możesz wybrać kategorię i porównać przychody, pozycje rozliczeniowe, estymacje lub liczby tematów. Kreska oznacza brak wpisów. Filtry i wyszukiwanie wpływają na sumy na dole tabeli.
+W widoku **Miesiąc po miesiącu** każdy klient ma osobny wiersz. Kolumny pokazują kolejne miesiące wybranego okresu i sumę. Na pulpicie oraz w kartotece możesz wybrać kategorię i porównać przychody, pozycje rozliczeniowe, estymacje lub liczby zadań. Kreska oznacza brak wpisów. Filtry i wyszukiwanie wpływają na sumy na dole tabeli.
 
-W zakładce **Tematy** ten sam przełącznik grupuje wpisy według miesiąca z podsumowaniem. W **Raportach** dodaje rozbicie miesięczne klientów i kategorii także do CSV i wydruku. Pliki zachowują standardową kolejność raportu.
+W zakładce **Zadania** ten sam przełącznik grupuje wpisy według miesiąca z podsumowaniem. W **Raportach** dodaje rozbicie miesięczne klientów i kategorii także do CSV i wydruku. Pliki zachowują standardową kolejność raportu.
 
-Wszystkie aktywne konta mają dostęp do wspólnej kartoteki i finansów, w tym kosztów oraz raportów. Mogą tworzyć i edytować tematy i kartoteki. Użytkownik może usunąć własny temat, administrator także tematy innych osób.
+Wszystkie aktywne konta mają dostęp do wspólnej kartoteki i finansów, w tym kosztów oraz raportów. Mogą tworzyć i edytować zadania i kartoteki. Użytkownik może usunąć własne zadanie, administrator także zadania innych osób.
 
 ## Architektura
 
@@ -52,7 +62,7 @@ GitHub Pages udostępnia wejście przez `index.html`. Przekierowanie otwiera apl
 - Migracje D1 w `drizzle/`, definicje tabel w `db/schema.ts`. Wartości pieniężne są zapisywane jako całkowita liczba groszy.
 - Pierwsze logowanie administratora wymaga sekretu serwera `BOSS_HASH` w formacie `hex(sól).hex(skrót)`. Losowa sól ma 16 bajtów. PBKDF2-SHA256 używa 100000 iteracji i 32 bajtów wyjścia. Po inicjalizacji obowiązuje skrót w bazie.
 - Losowy identyfikator sesji jest przekazywany w cookie HttpOnly. Serwer odrzuca modyfikacje spoza własnej domeny, ogranicza liczbę prób logowania i sprawdza uprawnienia. Sesja wygasa po 12 godzinach.
-- Import początkowy jest dostępny wyłącznie dla administratora i wymaga pustej bazy klientów, tematów i kosztów. Źródło importu pozostaje poza repozytorium.
+- Import początkowy jest dostępny wyłącznie dla administratora i wymaga pustej bazy klientów, zadań i kosztów. Źródło importu pozostaje poza repozytorium.
 
 ## Praca lokalna
 

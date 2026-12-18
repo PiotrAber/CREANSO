@@ -9,6 +9,7 @@ export function categoryColor({
       return "#ff5100";
     case "DEV:#8854E6":
       return "#272523";
+    case "TOOL:#13B7A2":
     case "TOOLS:#13B7A2":
       return "#f6ac54";
     default:
@@ -16,8 +17,8 @@ export function categoryColor({
   }
 }
 export const kinds: Record<Entry["kind"], string> = {
-  paid: "Rozliczeniowy",
-  free: "Darmowy",
+  paid: "Rozliczeniowe",
+  free: "Darmowe",
   estimate: "Estymacja",
 };
 export const months =
@@ -34,7 +35,7 @@ export type Modal =
   | { type: "notes"; item: Entry }
   | { type: "entry"; item?: Entry; clientId?: number }
   | { type: "client"; item?: Client }
-  | { type: "cost"; item?: Cost }
+  | { type: "cost"; item?: Cost; clientId?: number; entryId?: number }
   | { type: "category"; item?: Category }
   | { type: "user" | "password" }
   | { type: "toggleUser" | "userSpelling"; item: User }
@@ -129,10 +130,10 @@ export const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, "pl");
 export function topics(n: number) {
   return n === 1
-    ? "temat"
+    ? "zadanie"
     : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
-      ? "tematy"
-      : "tematów";
+      ? "zadania"
+      : "zadań";
 }
 export function asCents(input: string) {
   const s = input.trim().replace(/\s/g, "").replace(",", ".");

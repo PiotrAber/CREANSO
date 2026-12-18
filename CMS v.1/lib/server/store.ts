@@ -7,13 +7,16 @@ import {
   changed,
   clientName,
   date,
+  fields,
   id,
   requireAdmin,
   str,
 } from "./common";
 
 import { standardTerms } from "../format";
-import type { Entry, EntryNote } from "../types";
+import type { Cost, Entry, EntryNote } from "../types";
+import { confirmedCount, costDetails, costRecord } from "./costs";
+import { newTaskCode } from "./task-codes";
 
 // Legacy accounts only retained their lowercase login. Keep exact case for all new names.
 function label(name: string) {
@@ -39,10 +42,13 @@ export async function summary(db: D1Database, actor: Account) {
       db.prepare("SELECT id,code,name,color FROM cms_categories ORDER BY id"),
       db.prepare(
         "SELECT e.id,e.client_id AS clientId,e.category_id AS categoryId,e.title,e.date,e.amount,e.kind," +
-          "e.author_id AS authorId,u.username AS author,u.display_name AS authorDisplay FROM cms_entries e JOIN cms_users u ON u.id=e.author_id ORDER BY e.date DESC,e.id DESC",
+          "t.prefix || printf('%04d',t.serial) AS taskCode,e.author_id AS authorId,u.username AS author,u.display_name AS authorDisplay " +
+          "FROM cms_entries e JOIN cms_users u ON u.id=e.author_id JOIN cms_task_codes t ON t.entry_id=e.id ORDER BY e.date DESC,e.id DESC",
       ),
       db.prepare(
-        "SELECT id,category_id AS categoryId,date,amount FROM cms_costs ORDER BY date DESC,id DESC",
+        "SELECT c.id,c.category_id AS categoryId,COALESCE(e.date,c.date) AS date,c.amount,c.title,c.notes," +
+          "COALESCE(e.client_id,c.client_id) AS clientId,c.entry_id AS entryId,c.monthly,c.end_date AS endDate " +
+          "FROM cms_costs c LEFT JOIN cms_entries e ON e.id=c.entry_id ORDER BY date DESC,c.id DESC",
       ),
       db
         .prepare(
@@ -85,7 +91,10 @@ export async function summary(db: D1Database, actor: Account) {
         notes: byEntry.get(Number(e.id)) ?? [],
       }),
     ),
-    costs: costs.results,
+    costs: (costs.results as Cost[]).map((cost) => ({
+      ...cost,
+      monthly: !!cost.monthly,
+    })),
   };
 }
 
@@ -221,6 +230,7 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
       const clientId = id(body.id);
       const confirmation = str(body.confirmation, 160, "Nazwa klienta");
       const { entryCount, noteCount } = body;
+      const costs = confirmedCount(body.costCount);
       if (
         typeof entryCount !== "number" ||
         typeof noteCount !== "number" ||
@@ -229,16 +239,19 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
         entryCount < 0 ||
         noteCount < 0
       )
-        throw new CmsError("Potwierdź liczbę tematów i notatek.");
-      // D1 executes both statements in one transaction. Check the full history,
-      // including entries outside the current report, before removing any rows.
+        throw new CmsError("Potwierdź liczbę zadań i notatek.");
+      // Check the whole client history in the same D1 write transaction.
+      // Foreign keys cascade from tasks to notes/task costs, and from
+      // clients to their recurring cost rules.
       const [, removed] = await db.batch([
         db
           .prepare(
             `DELETE FROM cms_entries WHERE client_id=?
           AND EXISTS (SELECT 1 FROM cms_clients WHERE id=? AND name=?)
           AND (SELECT COUNT(*) FROM cms_entries WHERE client_id=?)=?
-          AND (SELECT COUNT(*) FROM cms_entry_notes n JOIN cms_entries e ON e.id=n.entry_id WHERE e.client_id=?)=?`,
+          AND (SELECT COUNT(*) FROM cms_entry_notes n JOIN cms_entries e ON e.id=n.entry_id WHERE e.client_id=?)=?
+          AND (SELECT COUNT(*) FROM cms_costs WHERE client_id=? OR entry_id IN
+            (SELECT id FROM cms_entries WHERE client_id=?))=?`,
           )
           .bind(
             clientId,
@@ -248,17 +261,30 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
             entryCount,
             clientId,
             noteCount,
+            clientId,
+            clientId,
+            costs,
           ),
         db
           .prepare(
-            `DELETE FROM cms_clients WHERE id=? AND name=?
-          AND NOT EXISTS (SELECT 1 FROM cms_entries WHERE client_id=?)`,
+            `DELETE FROM cms_clients WHERE id=? AND name=? AND changes()=?
+          AND NOT EXISTS (SELECT 1 FROM cms_entries WHERE client_id=?)
+          AND (? > 0 OR (?=0 AND (SELECT COUNT(*) FROM cms_costs WHERE client_id=?)=?))`,
           )
-          .bind(clientId, confirmation, clientId),
+          .bind(
+            clientId,
+            confirmation,
+            entryCount,
+            clientId,
+            entryCount,
+            noteCount,
+            clientId,
+            costs,
+          ),
       ]);
       if (!removed.meta.changes)
         throw new CmsError(
-          "Nazwa lub liczba wpisów nie zgadza się z kartoteką. Odśwież dane i sprawdź nazwę.",
+          "Nazwa lub liczba zadań, notatek i kosztów nie zgadza się z kartoteką. Odśwież dane i sprawdź nazwę.",
           409,
         );
       return clientId;
@@ -270,6 +296,18 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
       const color = str(body.color, 7, "Kolor");
       if (!/^#[a-fA-F0-9]{6}$/.test(color))
         throw new CmsError("Wybierz prawidłowy kolor kategorii.");
+      if (
+        body.id != null &&
+        code !== "OFFICE" &&
+        (await db
+          .prepare("SELECT 1 FROM cms_categories WHERE id=? AND code='OFFICE'")
+          .bind(id(body.id))
+          .first())
+      ) {
+        throw new CmsError(
+          "Kod OFFICE jest stały. Możesz zmienić nazwę i kolor kategorii.",
+        );
+      }
       return save(db, "cms_categories", body.id, { code, name, color });
     }
     case "entry": {
@@ -280,16 +318,15 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
       const record = {
         client_id: id(body.clientId),
         category_id: id(body.categoryId),
-        title: str(body.title, 240, "Temat"),
+        title: str(body.title, 240, "Zadanie"),
         date: date(body.date),
         kind,
         amount: amount(body.amount, kind === "free"),
-        ...(body.id == null ? { author_id: actor.id } : {}),
       };
       const target = await db
-        .prepare("SELECT archived_at FROM cms_clients WHERE id=?")
+        .prepare("SELECT name,archived_at FROM cms_clients WHERE id=?")
         .bind(record.client_id)
-        .first<{ archived_at: number | null }>();
+        .first<{ name: string; archived_at: number | null }>();
       if (!target) throw new CmsError("Nie znaleziono klienta.");
       if (
         target.archived_at !== null &&
@@ -300,37 +337,96 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
             .first()))
       )
         throw new CmsError(
-          "Klient jest w archiwum. Przywróć go przed dodaniem tematu.",
+          "Klient jest w archiwum. Przywróć go przed dodaniem zadania.",
           409,
         );
-      if (body.id == null && body.initialNote !== undefined) {
-        const note = str(body.initialNote, 5000, "Notatka", true);
-        if (note) {
-          // A single batch keeps the new topic and its initial note in the same transaction.
-          const [insert] = await db.batch([
-            db
-              .prepare(
-                "INSERT INTO cms_entries(client_id,category_id,author_id,title,date,kind,amount) VALUES(?,?,?,?,?,?,?)",
-              )
-              .bind(
-                record.client_id,
-                record.category_id,
-                actor.id,
-                record.title,
-                record.date,
-                record.kind,
-                record.amount,
-              ),
-            db
-              .prepare(
-                "INSERT INTO cms_entry_notes(entry_id,author_id,body,created_at) VALUES(last_insert_rowid(),?,?,?)",
-              )
-              .bind(actor.id, note, Date.now()),
-          ]);
-          return insert.meta.last_row_id;
-        }
+      if (body.initialCost != null) {
+        requireAdmin(actor);
+        if (body.id != null)
+          throw new CmsError("Do istniejącego zadania dodaj koszt osobno.");
       }
-      return save(db, "cms_entries", body.id, record);
+      if (body.id != null) {
+        const taskId = id(body.id);
+        const result = await db
+          .prepare(
+            "UPDATE cms_entries SET client_id=?,category_id=?,title=?,date=?,kind=?,amount=? WHERE id=? " +
+              "AND (?=1 OR (client_id=? AND date=?) OR NOT EXISTS (SELECT 1 FROM cms_costs WHERE entry_id=?))",
+          )
+          .bind(
+            record.client_id,
+            record.category_id,
+            record.title,
+            record.date,
+            record.kind,
+            record.amount,
+            taskId,
+            actor.admin,
+            record.client_id,
+            record.date,
+            taskId,
+          )
+          .run();
+        if (!result.meta.changes) {
+          if (
+            !actor.admin &&
+            (await db
+              .prepare("SELECT 1 FROM cms_costs WHERE entry_id=?")
+              .bind(taskId)
+              .first())
+          )
+            throw new CmsError(
+              "Tylko administrator może zmienić klienta lub datę zadania z kosztami.",
+              403,
+            );
+          throw new CmsError("Nie znaleziono zadania.", 404);
+        }
+        return taskId;
+      }
+      // AUTOINCREMENT guarantees that the most recent task in this isolated
+      // transaction is the newly created one, even after inserting notes.
+      const writes = [
+        db
+          .prepare(
+            "INSERT INTO cms_entries(client_id,category_id,author_id,title,date,kind,amount) VALUES(?,?,?,?,?,?,?)",
+          )
+          .bind(
+            record.client_id,
+            record.category_id,
+            actor.id,
+            record.title,
+            record.date,
+            record.kind,
+            record.amount,
+          ),
+        newTaskCode(db, target.name),
+      ];
+      const note = str(body.initialNote ?? "", 5000, "Notatka", true);
+      if (note)
+        writes.push(
+          db
+            .prepare(
+              "INSERT INTO cms_entry_notes(entry_id,author_id,body,created_at) VALUES((SELECT MAX(id) FROM cms_entries),?,?,?)",
+            )
+            .bind(actor.id, note, Date.now()),
+        );
+      if (body.initialCost != null) {
+        const cost = costDetails(fields(body.initialCost));
+        writes.push(
+          db
+            .prepare(
+              "INSERT INTO cms_costs(entry_id,category_id,title,amount,notes,date) VALUES((SELECT MAX(id) FROM cms_entries),?,?,?,?,?)",
+            )
+            .bind(
+              cost.category_id,
+              cost.title,
+              cost.amount,
+              cost.notes,
+              record.date,
+            ),
+        );
+      }
+      const [insert] = await db.batch(writes);
+      return insert.meta.last_row_id;
     }
     case "entryNote":
     case "deleteEntryNote": {
@@ -369,24 +465,44 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
     }
     case "cost":
       requireAdmin(actor);
-      return save(db, "cms_costs", body.id, {
-        category_id: id(body.categoryId),
-        date: date(body.date),
-        amount: amount(body.amount),
-      });
-    case "deleteEntry":
-      if (actor.admin) {
-        await changed(
-          db.prepare("DELETE FROM cms_entries WHERE id=?").bind(id(body.id)),
-        );
-      } else {
-        await changed(
-          db
-            .prepare("DELETE FROM cms_entries WHERE id=? AND author_id=?")
-            .bind(id(body.id), actor.id),
+      return save(db, "cms_costs", body.id, await costRecord(db, body));
+    case "deleteEntry": {
+      const entryId = id(body.id);
+      const count = confirmedCount(body.costCount);
+      const result = await db
+        .prepare(
+          "DELETE FROM cms_entries WHERE id=? AND (author_id=? OR ?=1) " +
+            "AND (?=1 OR ?=0) AND (SELECT COUNT(*) FROM cms_costs WHERE entry_id=?)=?",
+        )
+        .bind(
+          entryId,
+          actor.id,
+          actor.admin,
+          actor.admin,
+          count,
+          entryId,
+          count,
+        )
+        .run();
+      if (!result.meta.changes) {
+        const task = await db
+          .prepare("SELECT author_id FROM cms_entries WHERE id=?")
+          .bind(entryId)
+          .first<{ author_id: number }>();
+        if (!task || (!actor.admin && task.author_id !== actor.id))
+          throw new CmsError("Nie znaleziono zadania.", 404);
+        if (!actor.admin)
+          throw new CmsError(
+            "Tylko administrator może usunąć zadanie z kosztami.",
+            403,
+          );
+        throw new CmsError(
+          "Liczba kosztów zadania uległa zmianie. Odśwież dane.",
+          409,
         );
       }
       return;
+    }
     case "deleteCost":
       requireAdmin(actor);
       await changed(

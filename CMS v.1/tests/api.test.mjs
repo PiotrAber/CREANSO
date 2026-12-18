@@ -96,12 +96,13 @@ function database(sql) {
 
 const origin = "https://cms.example.invalid";
 const random = () => randomBytes(20).toString("hex");
-function setup(t) {
+function setup(t, beforeUpgrade) {
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
   for (const file of readdirSync(migrations)
     .filter((file) => file.endsWith(".sql"))
     .sort()) {
+    if (file.startsWith("0005_")) beforeUpgrade?.(sql);
     sql.exec(readFileSync(new URL(file, migrations), "utf8"));
   }
   const salt = randomBytes(16);
@@ -174,7 +175,7 @@ test("anonymous access, origin checks, session cookie and logout", async (t) => 
   const state = await read(token);
   assert.deepEqual(
     state.categories.map((c) => c.code),
-    ["MRK", "DEV", "TOOLS"],
+    ["MRK", "DEV", "TOOLS", "OFFICE"],
   );
   assert.deepEqual(Object.keys(state.users[0]).sort(), [
     "active",
@@ -218,6 +219,7 @@ test("import is atomic, retryable and limited to an empty database", async (t) =
   assert.equal(state.clients.length, 2);
   assert.equal(state.entries.length, 1);
   assert.equal(state.entries[0].kind, "estimate");
+  assert.equal(state.entries[0].taskCode, "AL0001");
   assert.equal(state.entries[0].amount, 12345);
 });
 
@@ -576,4 +578,255 @@ test("client logos and colours are validated, preserved in partial edits and rem
   await send(boss, "client", { id, name: "Beta", logo: "", iconColor: "" });
   assert.equal((await client()).logo, "");
   assert.equal((await client()).iconColor, "");
+});
+
+const task = {
+  categoryId: 1,
+  title: "Test",
+  kind: "paid",
+  amount: 9876,
+  date: "2027-01-03",
+};
+const expense = {
+  categoryId: 4,
+  title: "Opłata",
+  amount: 125,
+  notes: "Notatka",
+  date: "2027-01-31",
+};
+
+test("a populated pre-upgrade database keeps costs, assigns stable codes and seeds OFFICE once", async (t) => {
+  const boss = await signIn(
+    setup(t, (sql) => {
+      sql.exec(`
+      INSERT INTO cms_users (username,password_hash) VALUES ('old','unavailable');
+      INSERT INTO cms_clients(name,name_key) VALUES ('Maas Loop','maas loop'),('AdForce','adforce'),('M L','m l');
+      INSERT INTO cms_categories(code,name,color) VALUES ('MRK','Marketing','#123456');
+      INSERT INTO cms_entries(client_id,category_id,author_id,title,date,kind,amount) VALUES
+        (1,1,1,'A','2027-04-02','estimate',1200),
+        (2,1,1,'B','2027-04-01','estimate',3400),
+        (1,1,1,'C','2027-02-01','estimate',5600),
+        (3,1,1,'D','2027-03-01','estimate',7800);
+      INSERT INTO cms_costs(category_id,date,amount) VALUES (1,'2027-01-01',4444);
+    `);
+    }),
+  );
+  // Simulate an existing user returning with an active session after migration.
+  env.DB.prepare("DELETE FROM cms_categories WHERE code='OFFICE'").run();
+  const state = await read(boss);
+  assert.deepEqual(
+    state.entries.sort((a, b) => a.id - b.id).map((e) => e.taskCode),
+    ["ML0001", "AF0001", "ML0002", "ML0003"],
+  );
+  assert.deepEqual(state.costs, [
+    {
+      id: 1,
+      categoryId: 1,
+      amount: 4444,
+      date: "2027-01-01",
+      title: "Koszt ogólny",
+      notes: "",
+      entryId: null,
+      clientId: null,
+      monthly: false,
+      endDate: null,
+    },
+  ]);
+  await send(boss, "cost", {
+    ...state.costs[0],
+    title: "Nowa nazwa",
+    notes: "Nowa notatka",
+  });
+  const [office] = state.categories.filter((c) => c.code === "OFFICE");
+  assert(office);
+  await send(boss, "category", { ...office, code: "OFF" }, 400);
+  await send(boss, "category", { ...office, name: "Koszty biura" });
+  const after = await read(boss);
+  assert.equal(after.categories.filter((c) => c.code === "OFFICE").length, 1);
+  assert.equal(after.costs[0].title, "Nowa nazwa");
+  assert.equal(after.costs[0].notes, "Nowa notatka");
+  assert.equal(after.costs[0].amount, 4444);
+});
+
+test("task codes are stable on client edits, unique across colliding prefixes and never reused", async (t) => {
+  const boss = await signIn(setup(t));
+  const { id: clientId } = await send(boss, "client", { name: "Maas Loop" });
+  const other = await send(boss, "client", { name: "MAŁE LASY" });
+  const code = async (id) =>
+    (await read(boss)).entries.find((e) => e.id === id).taskCode;
+  const [first, second] = await Promise.all([
+    send(boss, "entry", { ...task, clientId }),
+    send(boss, "entry", { ...task, clientId: other.id }),
+  ]);
+  const codes = [await code(first.id), await code(second.id)];
+  assert.deepEqual([...codes].sort(), ["ML0001", "ML0002"]);
+  await send(boss, "client", { id: clientId, name: "AdForce" });
+  assert.equal(await code(first.id), codes[0]);
+  const third = await send(boss, "entry", { ...task, clientId });
+  assert.equal(await code(third.id), "AF0001");
+  await send(boss, "deleteEntry", { id: second.id });
+  const fourth = await send(boss, "entry", { ...task, clientId: other.id });
+  assert.equal(await code(fourth.id), "ML0003");
+  await send(boss, "deleteEntry", { id: fourth.id });
+  await send(boss, "deleteClient", {
+    id: other.id,
+    confirmation: "MAŁE LASY",
+    entryCount: 0,
+    noteCount: 0,
+  });
+  const next = await send(boss, "client", { name: "Maas Loop" });
+  const fifth = await send(boss, "entry", { ...task, clientId: next.id });
+  assert.equal(await code(fifth.id), "ML0004");
+});
+
+test("task, note and first cost are atomic and multiple linked costs move with the task", async (t) => {
+  const { boss, token } = await twoAccounts(t);
+  const { id: clientId } = await send(token, "client", { name: "AdForce" });
+  const other = await send(token, "client", { name: "Beta" });
+  const entry = {
+    ...task,
+    clientId,
+    initialCost: expense,
+    initialNote: "Nowa notatka",
+  };
+  await send(token, "entry", entry, 403);
+  await send(
+    boss,
+    "entry",
+    { ...entry, initialCost: { ...expense, categoryId: 99 } },
+    400,
+  );
+  const empty = await read(boss);
+  assert.equal(empty.entries.length, 0);
+  assert.equal(empty.costs.length, 0);
+  const { id: entryId } = await send(boss, "entry", entry);
+  const first = await read(boss);
+  assert.equal(first.entries[0].taskCode, "AF0001");
+  assert.equal(first.entries[0].notes[0].body, "Nowa notatka");
+  assert.deepEqual(first.costs[0], {
+    ...expense,
+    id: 1,
+    entryId,
+    clientId,
+    date: task.date,
+    monthly: false,
+    endDate: null,
+  });
+  const second = await send(boss, "cost", {
+    ...expense,
+    entryId,
+    amount: 1589,
+    notes: "Drugi",
+  });
+  await send(boss, "cost", { ...expense, entryId, clientId: other.id }, 409);
+  await send(boss, "entry", {
+    ...task,
+    id: entryId,
+    clientId: other.id,
+    date: "2027-05-02",
+  });
+  const changed = await read(boss);
+  assert.equal(changed.entries[0].taskCode, "AF0001");
+  assert.equal(changed.costs.length, 2);
+  assert(
+    changed.costs.every(
+      (c) => c.clientId === other.id && c.date === "2027-05-02",
+    ),
+  );
+  await send(boss, "deleteClient", {
+    id: clientId,
+    confirmation: "AdForce",
+    entryCount: 0,
+    noteCount: 0,
+    costCount: 0,
+  });
+  assert.equal((await read(boss)).costs.length, 2);
+  await send(boss, "deleteEntry", { id: entryId, costCount: 1 }, 409);
+  await send(boss, "deleteCost", { id: second.id });
+  await send(boss, "deleteEntry", { id: entryId, costCount: 1 });
+  assert.equal((await read(boss)).costs.length, 0);
+});
+
+test("non-admin authors cannot move or delete a task with protected costs", async (t) => {
+  const { boss, token } = await twoAccounts(t);
+  const { id: clientId } = await send(token, "client", { name: "Test A" });
+  const other = await send(token, "client", { name: "Test B" });
+  const { id } = await send(token, "entry", { ...task, clientId });
+  await send(boss, "cost", { ...expense, entryId: id });
+  await send(token, "entry", { ...task, id, clientId, title: "Korekta" });
+  await send(
+    token,
+    "entry",
+    { ...task, id, clientId, date: "2027-02-03" },
+    403,
+  );
+  await send(token, "entry", { ...task, id, clientId: other.id }, 403);
+  await send(token, "deleteEntry", { id }, 403);
+  await send(token, "deleteEntry", { id, costCount: 1 }, 403);
+  const after = await read(boss);
+  assert.equal(after.entries[0].title, "Korekta");
+  assert.equal(after.costs[0].date, task.date);
+  assert.equal(after.costs[0].clientId, clientId);
+});
+
+test("monthly rules validate dates, retain notes, and require explicit cost counts before cascade", async (t) => {
+  const boss = await signIn(setup(t));
+  const { id: clientId } = await send(boss, "client", { name: "Alfa" });
+  const monthly = {
+    ...expense,
+    clientId,
+    monthly: true,
+    endDate: "2027-01-31",
+  };
+  const general = await send(boss, "cost", expense);
+  const { id } = await send(boss, "cost", monthly);
+  const original = (await read(boss)).costs.find((c) => c.id === id);
+  assert.deepEqual(original, { ...monthly, id, entryId: null });
+  await send(boss, "cost", {
+    ...monthly,
+    id,
+    endDate: null,
+    notes: "Zmienione",
+  });
+  const updated = (await read(boss)).costs.find((c) => c.id === id);
+  assert.equal(updated.notes, "Zmienione");
+  assert.equal(updated.endDate, null);
+  for (const change of [
+    { endDate: "2027-01-30" },
+    { endDate: "2027-02-29" },
+    { clientId: null },
+    { monthly: false },
+    { entryId: 1 },
+    { monthly: "yes" },
+    { amount: 0 },
+    { notes: "x".repeat(5001) },
+    { title: " " },
+  ])
+    await send(boss, "cost", { ...monthly, ...change }, 400);
+  await send(boss, "cost", { ...expense, entryId: 68 }, 404);
+  const confirm = {
+    id: clientId,
+    confirmation: "Alfa",
+    entryCount: 0,
+    noteCount: 0,
+  };
+  await send(boss, "deleteClient", confirm, 409);
+  await send(boss, "entry", {
+    ...task,
+    clientId,
+    initialNote: "Ok",
+    initialCost: expense,
+  });
+  const withTask = { ...confirm, entryCount: 1, noteCount: 1 };
+  const before = await read(boss);
+  await send(boss, "deleteClient", { ...withTask, costCount: 1 }, 409);
+  assert.deepEqual(await read(boss), before);
+  await send(boss, "deleteClient", { ...withTask, costCount: 2 });
+  const after = await read(boss);
+  assert.equal(after.entries.length, 0);
+  assert.equal(after.clients.length, 0);
+  assert.deepEqual(
+    after.costs.map((c) => c.id),
+    [general.id],
+  );
 });

@@ -12,6 +12,7 @@ import {
   Download,
   Printer,
 } from "lucide-react";
+import { FixedCosts } from "./costs";
 import { ClientIcon } from "./client-icon";
 import { Badge, SearchBox } from "./controls";
 import {
@@ -126,8 +127,10 @@ export function Directory({
   const archived = data.clients.filter((c) => c.archivedAt).length;
   const found = result.clients.filter(
     (c) =>
-      (home ? !c.archivedAt || c.count > 0 : !!c.archivedAt === archive) &&
-      (!monthly || !category || c.count) &&
+      (home
+        ? !c.archivedAt || c.count > 0 || c.costs > 0
+        : !!c.archivedAt === archive) &&
+      (!monthly || !category || c.count || c.costs) &&
       [
         c.name,
         c.company,
@@ -213,7 +216,7 @@ export function Directory({
       ),
     },
     {
-      label: "Tematy",
+      label: "Zadania",
       className: "secondary center",
       get: (c) => c.count,
       first: "descending",
@@ -232,6 +235,23 @@ export function Directory({
       first: "descending",
     },
   );
+  if (home)
+    columns.push(
+      {
+        label: "Koszty klienta",
+        className: "secondary num",
+        get: (c) => c.costs,
+        render: (c) => money(c.costs),
+        first: "descending",
+      },
+      {
+        label: "Wynik",
+        className: "optional num",
+        get: (c) => c.profit,
+        render: (c) => <b>{money(c.profit, true)}</b>,
+        first: "descending",
+      },
+    );
   function details(c: Row) {
     location.hash = "klienci/" + c.id;
   }
@@ -316,7 +336,7 @@ export function Directory({
             ? "Brak klientów pasujących do filtrów."
             : archive
               ? "Archiwum jest puste."
-              : "Dodaj pierwszego klienta, aby przypisać mu tematy."}
+              : "Dodaj pierwszego klienta, aby przypisać mu zadania."}
         </Empty>
       )}
     </section>
@@ -372,7 +392,7 @@ export function Profile({
             {new Date(c.archivedAt).toLocaleDateString("pl-PL", {
               timeZone: "Europe/Warsaw",
             })}
-            . Historia pozostaje w raportach. Aby dodawać tematy, przywróć
+            . Historia pozostaje w raportach. Aby dodawać zadania, przywróć
             klienta.
           </p>
         )}
@@ -409,6 +429,12 @@ export function Profile({
           <span>
             Darmowe <b>{total.free}</b>
           </span>
+          <span>
+            Koszty <b>{money(total.costs)}</b>
+          </span>
+          <span>
+            Wynik <b>{money(total.profit, true)}</b>
+          </span>
           <a href={"#raporty/" + c.id}>Raport klienta</a>
         </div>
         {data.user.admin && (
@@ -442,6 +468,7 @@ export function Profile({
           </div>
         )}
       </section>
+      <FixedCosts data={data} client={c} open={open} />
       <Entries
         key={c.id}
         data={data}
@@ -470,13 +497,21 @@ export function Entries({
       norm(
         [
           e.title,
+          e.taskCode,
           e.author,
           clients.get(e.clientId),
           ...e.notes.map((n) => n.body),
         ].join(" "),
       ).includes(norm(q)),
     );
-  const label = clientId ? "Tematy klienta" : "Lista tematów";
+  const expenses = new Map<number, number>();
+  for (const cost of data.costs)
+    if (cost.entryId)
+      expenses.set(
+        cost.entryId,
+        (expenses.get(cost.entryId) || 0) + cost.amount,
+      );
+  const label = clientId ? "Zadania klienta" : "Lista zadań";
   const edit = (item: Entry) => open({ type: "entry", item });
   const columns: Column<Entry>[] = [
     {
@@ -487,7 +522,12 @@ export function Entries({
       first: "descending",
     },
     {
-      label: "Temat",
+      label: "ID",
+      className: "secondary task-code",
+      get: (e) => e.taskCode,
+    },
+    {
+      label: "Zadanie",
       get: (e) => e.title,
       render: (e) => (
         <>
@@ -501,8 +541,14 @@ export function Entries({
             {e.title}
           </button>
           <small className="mobile-only">
-            {datePL(e.date)} · {cats.get(e.categoryId)?.code} · {kinds[e.kind]}
+            {e.taskCode} · {datePL(e.date)} · {cats.get(e.categoryId)?.code} ·{" "}
+            {kinds[e.kind]}
           </small>
+          {!!expenses.get(e.id) && (
+            <small className="mobile-only">
+              Koszty {money(expenses.get(e.id)!)}
+            </small>
+          )}
           {!clientId && (
             <small className="medium-only">{clients.get(e.clientId)}</small>
           )}
@@ -544,7 +590,7 @@ export function Entries({
           type="button"
           className={"note-link" + (e.notes.length ? " has-notes" : "")}
           aria-label={
-            "Notatki do tematu " + e.title + " (" + e.notes.length + ")"
+            "Notatki do zadania " + e.title + " (" + e.notes.length + ")"
           }
           title={e.notes.length ? "Pokaż notatki" : "Dodaj notatkę"}
           onClick={(event) => {
@@ -556,6 +602,13 @@ export function Entries({
           {e.notes.length || "+"}
         </button>
       ),
+    },
+    {
+      label: "Koszty",
+      className: "secondary num",
+      get: (e) => expenses.get(e.id) || 0,
+      render: (e) => (expenses.get(e.id) ? money(expenses.get(e.id)!) : "—"),
+      first: "descending",
     },
     {
       label: "Kwota",
@@ -575,7 +628,7 @@ export function Entries({
           <Mode monthly={monthly} set={toggle} list />
         </div>
         <SearchBox
-          label="Szukaj tematu lub notatki"
+          label="Szukaj ID, zadania lub notatki"
           value={q}
           change={change}
         />
@@ -604,7 +657,7 @@ export function Entries({
         }
       />
       {!rows.length ? (
-        <Empty>Brak tematów dla wybranego okresu i filtrów.</Empty>
+        <Empty>Brak zadań dla wybranego okresu i filtrów.</Empty>
       ) : (
         <div className="sumline">
           Razem <b>{money(rows.reduce((sum, e) => sum + e.amount, 0))}</b>
@@ -629,7 +682,7 @@ function Financial({
 }) {
   const columns: Column<SummaryRow>[] = [
     first,
-    { label: "Tematy", get: (r) => r.count, first: "descending" },
+    { label: "Zadania", get: (r) => r.count, first: "descending" },
     { label: "Darmowe", get: (r) => r.free, first: "descending" },
     {
       label: "Rozliczeniowe",
@@ -699,7 +752,7 @@ export function Reports({
   const [monthly, toggle] = useState(false);
   const [metric, measure] = useState<Metric>("revenue");
   const cats = r.categories.filter((c) => c.count || c.costs);
-  const clients = r.clients.filter((c) => c.count);
+  const clients = r.clients.filter((c) => c.count || c.costs);
   function download(print = false) {
     try {
       warn("");
@@ -747,7 +800,7 @@ export function Reports({
             Przychód <b>{money(a.revenue)}</b>
           </span>
           <span>
-            Tematy <b>{a.count}</b>
+            Zadania <b>{a.count}</b>
           </span>
           <span>
             Darmowe <b>{a.free}</b>
@@ -765,9 +818,12 @@ export function Reports({
         </div>
         <p className="hint">
           Eksport zawiera podsumowanie i szczegóły wszystkich wybranych pozycji.{" "}
-          {!f.kind && "Przychód obejmuje estymacje i tematy rozliczeniowe. "}
-          {!r.includeCosts &&
-            "Koszty i wynik są dostępne dla całych kategorii, bez filtra klienta ani typu."}
+          {!f.kind && "Przychód obejmuje estymacje i zadania rozliczeniowe. "}
+          {f.kind
+            ? "Koszty dotyczą tylko zadań wybranego typu."
+            : f.clientId
+              ? "Wynik uwzględnia koszty stałe klienta i koszty jego zadań."
+              : "Koszty ogólne wchodzą do wyniku firmy. Nie rozdzielamy ich między klientów."}
         </p>
         {r.includeCosts && r.months.some((m) => m.revenue && !m.costs) && (
           <p className="notice">
@@ -844,7 +900,7 @@ export function Reports({
             first={{ label: "Klient", get: (c) => c.label }}
             initial={{ column: "Przychód", direction: "descending" }}
             rows={clients.map((c) => ({ ...c, label: c.name }))}
-            costs={false}
+            costs={r.includeCosts}
           />
         )}
         {monthly && !clients.length && <Empty />}
@@ -853,10 +909,9 @@ export function Reports({
   );
 }
 
-export function Settings({ data, open, period }: Props & { period: Period }) {
+export function Settings({ data, open }: Props) {
   const admin = data.user.admin;
-  const costs = report(data, period).costs.reverse();
-  const cats = new Map(data.categories.map((c) => [c.id, c]));
+
   return (
     <>
       <div className="split">
@@ -940,59 +995,6 @@ export function Settings({ data, open, period }: Props & { period: Period }) {
           ))}
         </section>
       </div>
-      <section className="panel list">
-        <div className="bar">
-          <h2>Koszty</h2>
-          {admin && (
-            <button className="outline" onClick={() => open({ type: "cost" })}>
-              <Plus />
-              Dodaj koszt
-            </button>
-          )}
-        </div>
-        <Grid
-          label="Koszty"
-          className="costs-table"
-          data={costs}
-          rowKey={(c) => c.id}
-          initial={{ column: "Data", direction: "descending" }}
-          columns={[
-            {
-              label: "Data",
-              get: (c) => c.date,
-              render: (c) => datePL(c.date),
-              first: "descending",
-            },
-            {
-              label: "Kategoria",
-              get: (c) => cats.get(c.categoryId)?.code,
-              render: (c) => <Badge cat={cats.get(c.categoryId)!} />,
-            },
-            {
-              label: "Kwota",
-              get: (c) => c.amount,
-              render: (c) => <b>{money(c.amount)}</b>,
-              className: "num",
-              first: "descending",
-            },
-          ]}
-          action={
-            admin
-              ? (c) => (
-                  <button
-                    className="bare"
-                    aria-label={"Edytuj koszt " + datePL(c.date)}
-                    onClick={() => open({ type: "cost", item: c })}
-                  >
-                    <Pencil />
-                  </button>
-                )
-              : undefined
-          }
-        />
-
-        {!costs.length && <Empty />}
-      </section>
     </>
   );
 }

@@ -13,6 +13,7 @@ import {
   type Period,
 } from "@/lib/format";
 import type { Client, Data, Entry } from "@/lib/types";
+import { CostFields, TaskCosts } from "./costs";
 import { IconEditor } from "./client-icon";
 import { Password, Popup } from "./controls";
 import { Trash2, StickyNote } from "lucide-react";
@@ -144,7 +145,10 @@ export function Editor({
   const [error, warn] = useState("");
   const item = "item" in m ? m.item : undefined;
   const titles = {
-    entry: item ? "Edytuj temat" : "Dodaj temat",
+    entry:
+      m.type === "entry" && m.item
+        ? "Edytuj zadanie · " + m.item.taskCode
+        : "Dodaj zadanie",
     client: item ? "Edytuj kartotekę" : "Dodaj klienta",
     category: item ? "Edytuj kategorię" : "Dodaj kategorię",
     cost: item ? "Edytuj koszt" : "Dodaj koszt",
@@ -158,11 +162,11 @@ export function Editor({
     archiveClient: "Przenieś do archiwum",
     restoreClient: "Przywróć klienta",
     deleteClient: "Usuń klienta",
-    deleteEntry: "Usuń temat",
+    deleteEntry: "Usuń zadanie",
     deleteCost: "Usuń koszt",
   };
   const messages = {
-    entry: "Zapisano temat",
+    entry: "Zapisano zadanie",
     client: "Zapisano kartotekę klienta",
     category: "Zapisano kategorię",
     cost: "Zapisano koszt",
@@ -173,7 +177,7 @@ export function Editor({
     archiveClient: "Przeniesiono klienta do archiwum",
     restoreClient: "Przywrócono klienta",
     deleteClient: "Usunięto klienta",
-    deleteEntry: "Usunięto temat",
+    deleteEntry: "Usunięto zadanie",
     deleteCost: "Usunięto koszt",
   };
   const confirm = [
@@ -203,6 +207,16 @@ export function Editor({
       noteCount: entries.reduce((sum, e) => sum + e.notes.length, 0),
     };
   });
+  const costsLinked =
+    m.type === "entry" || m.type === "deleteEntry"
+      ? data.costs.filter((c) => c.entryId === m.item?.id).length
+      : 0;
+  const [costCount] = useState(() =>
+    m.type === "deleteClient"
+      ? data.costs.filter((c) => c.clientId === m.item.id).length
+      : costsLinked,
+  );
+  const locked = !data.user.admin && costsLinked > 0;
   const mismatch =
     m.type === "deleteClient" &&
     confirmation.trim().normalize("NFC") !== m.item.name;
@@ -228,6 +242,32 @@ export function Editor({
         if (m.type === "entry") {
           payload.kind = kind;
           payload.clientId = Number(fields.clientId);
+          if (fields.costAmount) {
+            payload.initialCost = {
+              title: fields.costTitle,
+              amount: asCents(String(fields.costAmount)),
+              categoryId: Number(fields.costCategory || fields.categoryId),
+              notes: fields.costNotes,
+            };
+            for (const k of [
+              "costTitle",
+              "costAmount",
+              "costCategory",
+              "costNotes",
+            ])
+              delete payload[k];
+          }
+        } else {
+          payload.monthly = fields.monthly === "yes";
+          payload.endDate = fields.endDate || null;
+          payload.clientId = Number(fields.clientId) || null;
+          payload.entryId = Number(fields.entryId) || null;
+          if (payload.entryId) {
+            const entry = data.entries.find((e) => e.id === payload.entryId);
+            if (!entry) throw new Error("Nie znaleziono zadania.");
+            payload.date = entry.date;
+            payload.clientId = entry.clientId;
+          }
         }
         payload.amount =
           payload.kind === "free" ? 0 : asCents(String(fields.amount));
@@ -238,6 +278,7 @@ export function Editor({
       )
         throw new Error("Wpisane hasła różnią się.");
       if (deleting) Object.assign(payload, history);
+      if (deleting || m.type === "deleteEntry") payload.costCount = costCount;
       delete payload.repeat;
       await save(payload, messages[m.type]);
     } catch (e) {
@@ -254,7 +295,7 @@ export function Editor({
     >
       {noClients ? (
         <div className="empty">
-          <p>Najpierw dodaj klienta, któremu przypiszesz temat.</p>
+          <p>Najpierw dodaj klienta, któremu przypiszesz zadanie.</p>
           <button className="primary" onClick={() => open({ type: "client" })}>
             Dodaj klienta
           </button>
@@ -270,6 +311,7 @@ export function Editor({
                 Klient
                 <select
                   name="clientId"
+                  disabled={locked}
                   required
                   defaultValue={m.item?.clientId ?? m.clientId ?? ""}
                 >
@@ -284,8 +326,21 @@ export function Editor({
                   ))}
                 </select>
               </label>
+              {locked && (
+                <>
+                  <input
+                    type="hidden"
+                    name="clientId"
+                    value={m.item!.clientId}
+                  />
+                  <p className="hint">
+                    Zadanie ma koszty. Tylko administrator może zmienić klienta
+                    lub datę i usunąć zadanie.
+                  </p>
+                </>
+              )}
               <label>
-                Temat
+                Zadanie
                 <input
                   name="title"
                   placeholder="np. Kampania w Google Ads"
@@ -311,7 +366,16 @@ export function Editor({
               </fieldset>
             </>
           )}
-          {(m.type === "entry" || m.type === "cost") && (
+          {m.type === "cost" && (
+            <CostFields
+              data={data}
+              item={m.item}
+              entryId={m.entryId}
+              clientId={m.clientId}
+              defaultDate={defaultDate}
+            />
+          )}
+          {m.type === "entry" && (
             <>
               <label>
                 Kategoria
@@ -336,6 +400,7 @@ export function Editor({
                   <input
                     type="date"
                     name="date"
+                    readOnly={locked}
                     defaultValue={m.item?.date || defaultDate}
                     min="1900-01-01"
                     max="9999-12-31"
@@ -364,16 +429,11 @@ export function Editor({
               </div>
               {m.type === "entry" && kind === "estimate" && (
                 <p className="hint">
-                  Po rozliczeniu zmień typ tej pozycji na „Rozliczeniowy”, żeby
+                  Po rozliczeniu zmień typ tej pozycji na „Rozliczeniowe”, żeby
                   nie liczyć kwoty dwukrotnie.
                 </p>
               )}
-              {m.type === "cost" && (
-                <p className="hint">
-                  Koszt dotyczy całej kategorii. Zostanie uwzględniony w wyniku
-                  za wybrany okres.
-                </p>
-              )}
+              <TaskCosts data={data} open={open} item={m.item} />
             </>
           )}
           {m.type === "entry" &&
@@ -385,14 +445,14 @@ export function Editor({
                 onClick={() => open({ type: "notes", item: m.item! })}
               >
                 <StickyNote />
-                Notatki do tematu (
+                Notatki do zadania (
                 {data.entries.find((e) => e.id === m.item!.id)?.notes.length ??
                   0}
                 )
               </button>
             ) : (
               <label>
-                Notatka do tematu (opcjonalnie)
+                Notatka do zadania (opcjonalnie)
                 <textarea
                   name="initialNote"
                   maxLength={5000}
@@ -408,6 +468,7 @@ export function Editor({
                   Kod
                   <input
                     name="code"
+                    readOnly={m.item?.code === "OFFICE"}
                     required
                     placeholder="np. SEO"
                     maxLength={16}
@@ -438,7 +499,7 @@ export function Editor({
             <>
               <p className="hint">
                 Użytkownik zobaczy klientów, dane rozliczeniowe, koszty i
-                raporty. Będzie mógł edytować klientów i tematy oraz usuwać
+                raporty. Będzie mógł edytować klientów i zadania oraz usuwać
                 własne wpisy.
               </p>
               <label>
@@ -475,7 +536,7 @@ export function Editor({
               </label>
               <p className="hint">
                 Możesz zmienić wielkość liter. Nowa pisownia pojawi się także
-                przy wcześniejszych tematach i notatkach. Logowanie pozostanie
+                przy wcześniejszych zadaniach i notatkach. Logowanie pozostanie
                 bez zmian.
               </p>
             </>
@@ -500,14 +561,15 @@ export function Editor({
           {m.type === "archiveClient" && (
             <p>
               Przenieść <b>{m.item.name}</b> do archiwum? Klient zniknie z
-              aktywnej listy. Historia tematów, notatki i raporty pozostaną
-              dostępne. W każdej chwili możesz go przywrócić.
+              aktywnej listy. Stałe koszty będą nadal naliczane. Historia zadań,
+              notatki i raporty pozostaną dostępne. W każdej chwili możesz go
+              przywrócić.
             </p>
           )}
           {m.type === "restoreClient" && (
             <p>
               Przywrócić <b>{m.item.name}</b> na listę aktywnych klientów i
-              umożliwić dodawanie nowych tematów?
+              umożliwić dodawanie nowych zadań?
             </p>
           )}
           {m.type === "deleteClient" && (
@@ -517,13 +579,13 @@ export function Editor({
                 danymi kontaktowymi i rozliczeniowymi?
               </p>
               <div className="notice">
-                Wszystkie okresy · Tematy: <b>{history.entryCount}</b> · Notatki
-                do tematów: <b>{history.noteCount}</b>
+                Wszystkie okresy · Zadania: <b>{history.entryCount}</b> ·
+                Notatki do zadań: <b>{history.noteCount}</b>
               </div>
               <p>
-                Usunięcie obejmie również te wpisy i zmieni powiązane raporty.
-                Tej operacji nie można cofnąć. Aby zachować historię, wybierz
-                archiwizację.
+                Usunięcie obejmie też powiązane koszty ({costCount}) i zmieni
+                raporty. Tej operacji nie można cofnąć. Aby zachować historię,
+                wybierz archiwizację.
               </p>
               <label>
                 Wpisz nazwę klienta, aby potwierdzić
@@ -540,25 +602,29 @@ export function Editor({
           )}
           {m.type === "deleteEntry" && (
             <p>
-              Trwale usunąć temat „{m.item.title}” z dnia {datePL(m.item.date)}?{" "}
-              {m.item.notes.length > 0 && "Usuniesz też powiązane notatki."}
+              Trwale usunąć zadanie „{m.item.title}” z dnia{" "}
+              {datePL(m.item.date)}? Usuniesz również powiązane notatki i koszty
+              ({costCount}).
             </p>
           )}
           {m.type === "deleteCost" && (
             <p>
               Trwale usunąć koszt {money(m.item.amount)} z dnia{" "}
-              {datePL(m.item.date)}?
+              {datePL(m.item.date)}?{" "}
+              {m.item.monthly &&
+                "Usuniesz całą serię, również z wcześniejszych raportów. Aby zachować historię, zamiast usuwać ustaw datę końcową."}
             </p>
           )}
           {error && <p role="alert">{error}</p>}
           <div className="actions">
             {m.type === "entry" &&
               m.item &&
+              !locked &&
               (data.user.admin || data.user.id === m.item.authorId) && (
                 <button
                   type="button"
                   className="bare danger"
-                  aria-label="Usuń temat"
+                  aria-label="Usuń zadanie"
                   disabled={busy}
                   onClick={() => open({ type: "deleteEntry", item: m.item! })}
                 >
