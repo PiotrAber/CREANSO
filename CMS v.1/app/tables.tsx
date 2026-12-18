@@ -508,7 +508,8 @@ export function Entries({
 }: Props & { period: Period; clientId?: number }) {
   const [filters, set] = useState<Chooser>({ clientId });
   const [q, change] = useState("");
-  const [monthly, toggle] = useState(false);
+  const monthlyFirst = clientId !== undefined;
+  const [monthly, toggle] = useState(monthlyFirst);
   const clients = new Map(data.clients.map((c) => [c.id, c.name]));
   const cats = new Map(data.categories.map((c) => [c.id, c]));
   const rows = report(data, { ...period, ...filters })
@@ -657,7 +658,12 @@ export function Entries({
           <h2>
             {label} <small>{rows.length}</small>
           </h2>
-          <Mode monthly={monthly} set={toggle} list />
+          <Mode
+            monthly={monthly}
+            set={toggle}
+            list
+            monthlyFirst={monthlyFirst}
+          />
         </div>
         <SearchBox
           label="Szukaj ID, zadania lub notatki"

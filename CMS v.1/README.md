@@ -52,7 +52,7 @@ Kliknij nazwę kolumny, żeby posortować wiersze. Drugie kliknięcie odwraca ko
 
 Kartoteka klientów otwiera się w widoku **Miesiąc po miesiącu**. Każdy klient ma osobny wiersz. Kolumny pokazują kolejne miesiące wybranego okresu i sumę. Na pulpicie oraz w kartotece możesz wybrać kategorię i porównać przychody, pozycje rozliczeniowe, estymacje lub liczby zadań. Kreska oznacza brak wpisów. Filtry i wyszukiwanie wpływają na sumy na dole tabeli.
 
-W zakładce **Zadania** ten sam przełącznik grupuje wpisy według miesiąca z podsumowaniem. W **Raportach** dodaje rozbicie miesięczne klientów i kategorii także do CSV i wydruku. Pliki zachowują standardową kolejność raportu.
+Na karcie klienta sekcja **Zadania klienta** domyślnie grupuje zadania według miesięcy i pokazuje sumę za każdy miesiąc. Przycisk **Lista** wyłącza grupowanie. Osobna zakładka **Zadania** otwiera się w widoku listy. W **Raportach** dodaje rozbicie miesięczne klientów i kategorii także do CSV i wydruku. Pliki zachowują standardową kolejność raportu.
 
 Wszystkie aktywne konta mają dostęp do wspólnej kartoteki i finansów, w tym kosztów oraz raportów. Mogą tworzyć i edytować zadania i kartoteki. Użytkownik może usunąć własne zadanie, administrator także zadania innych osób.
 
