@@ -989,15 +989,17 @@ export function Settings({ data, open }: Props) {
                   {u.admin
                     ? "Administrator"
                     : u.active
-                      ? "Użytkownik"
+                      ? u.officeManager
+                        ? "Office Manager"
+                        : "Użytkownik"
                       : "Konto wyłączone"}
                 </small>
               </span>
               {admin && (
                 <button
                   className="bare"
-                  title="Zmień pisownię"
-                  aria-label={"Zmień pisownię nazwy " + u.displayName}
+                  title="Edytuj konto"
+                  aria-label={"Edytuj konto " + u.displayName}
                   onClick={() => open({ type: "userSpelling", item: u })}
                 >
                   <Pencil />

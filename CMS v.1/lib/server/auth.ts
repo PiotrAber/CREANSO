@@ -140,7 +140,7 @@ export async function account(db: D1Database, request: Request) {
   if (!digest) return null;
   return db
     .prepare(
-      "SELECT u.id,u.username,u.display_name AS displayName,u.admin,u.active FROM cms_sessions s JOIN cms_users u ON u.id=s.user_id " +
+      "SELECT u.id,u.username,u.display_name AS displayName,u.admin,u.office_manager AS officeManager,u.active FROM cms_sessions s JOIN cms_users u ON u.id=s.user_id " +
         "WHERE s.digest=? AND s.expires>? AND u.active=1",
     )
     .bind(digest, Date.now())
@@ -261,16 +261,20 @@ export async function changePassword(
 
 export async function manageUser(db: D1Database, actor: Account, body: Fields) {
   requireAdmin(actor);
+  const office = body.officeManager;
+  if (office !== undefined && typeof office !== "boolean")
+    throw new CmsError("Nieprawidłowa rola konta.");
   if (body.action === "user") {
     const displayName = str(body.username, 32, "Login");
     await db
       .prepare(
-        "INSERT INTO cms_users (username,display_name,password_hash) VALUES (?,?,?)",
+        "INSERT INTO cms_users (username,display_name,password_hash,office_manager) VALUES (?,?,?,?)",
       )
       .bind(
         username(displayName),
         displayName,
         await passwordHash(body.password),
+        Number(office === true),
       )
       .run();
     return;
@@ -279,8 +283,16 @@ export async function manageUser(db: D1Database, actor: Account, body: Fields) {
   if (body.action === "userSpelling") {
     const displayName = str(body.displayName, 32, "Nazwa użytkownika");
     const result = await db
-      .prepare("UPDATE cms_users SET display_name=? WHERE id=? AND username=?")
-      .bind(displayName, target, username(displayName))
+      .prepare(
+        "UPDATE cms_users SET display_name=?,office_manager=COALESCE(?,office_manager) WHERE id=? AND username=? AND (admin=0 OR ? IS NULL)",
+      )
+      .bind(
+        displayName,
+        office == null ? null : Number(office),
+        target,
+        username(displayName),
+        office == null ? null : Number(office),
+      )
       .run();
     if (!result.meta.changes)
       throw new CmsError(

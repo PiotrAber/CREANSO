@@ -3370,3 +3370,28 @@ input[type="color"]::-webkit-color-swatch {
     flex-direction: column;
   }
 }
+
+.cost-tabs {
+  margin-bottom: 0;
+}
+.cost-tabs a {
+  min-height: 44px;
+  font-size: 1rem;
+}
+@media (max-width: 395px) {
+  .cost-tabs a {
+    font-size: 0.92rem;
+  }
+}
+
+.list .hint + .filters {
+  margin-top: 14px;
+}
+.task-editor .pair:has(> label:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 480px) {
+  .task-editor .pair:has(select[name="categoryId"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

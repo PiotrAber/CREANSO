@@ -28,6 +28,7 @@ function publicAccount(user: Account) {
     username: user.username,
     displayName: user.displayName ?? label(user.username),
     admin: !!user.admin,
+    officeManager: !!user.officeManager,
     active: !!user.active,
   };
 }
@@ -46,13 +47,13 @@ export async function summary(db: D1Database, actor: Account) {
           "FROM cms_entries e JOIN cms_users u ON u.id=e.author_id JOIN cms_task_codes t ON t.entry_id=e.id ORDER BY e.date DESC,e.id DESC",
       ),
       db.prepare(
-        "SELECT c.id,c.category_id AS categoryId,COALESCE(e.date,c.date) AS date,c.amount,c.title,c.notes," +
+        "SELECT c.id,c.category_id AS categoryId,COALESCE(e.date,c.date) AS date,c.amount,c.title,c.notes,u.display_name AS authorDisplay,u.username AS author," +
           "COALESCE(e.client_id,c.client_id) AS clientId,c.entry_id AS entryId,c.monthly,c.end_date AS endDate " +
-          "FROM cms_costs c LEFT JOIN cms_entries e ON e.id=c.entry_id ORDER BY date DESC,c.id DESC",
+          "FROM cms_costs c LEFT JOIN cms_users u ON u.id=c.created_by LEFT JOIN cms_entries e ON e.id=c.entry_id ORDER BY date DESC,c.id DESC",
       ),
       db
         .prepare(
-          "SELECT id,username,display_name AS displayName,admin,active FROM cms_users WHERE ?=1 ORDER BY admin DESC,username",
+          "SELECT id,username,display_name AS displayName,admin,office_manager AS officeManager,active FROM cms_users WHERE ?=1 ORDER BY admin DESC,username",
         )
         .bind(actor.admin),
       db.prepare(`SELECT n.id,n.entry_id AS entryId,n.body,n.version,n.created_at AS createdAt,
@@ -91,10 +92,13 @@ export async function summary(db: D1Database, actor: Account) {
         notes: byEntry.get(Number(e.id)) ?? [],
       }),
     ),
-    costs: (costs.results as Cost[]).map((cost) => ({
-      ...cost,
-      monthly: !!cost.monthly,
-    })),
+    costs: (costs.results as (Cost & AuthorDisplay)[]).map(
+      ({ authorDisplay, ...cost }) => ({
+        ...cost,
+        author: authorDisplay ?? (cost.author ? label(cost.author) : null),
+        monthly: !!cost.monthly,
+      }),
+    ),
   };
 }
 
@@ -413,7 +417,7 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
         writes.push(
           db
             .prepare(
-              "INSERT INTO cms_costs(entry_id,category_id,title,amount,notes,date) VALUES((SELECT MAX(id) FROM cms_entries),?,?,?,?,?)",
+              "INSERT INTO cms_costs(entry_id,category_id,title,amount,notes,date,created_by) VALUES((SELECT MAX(id) FROM cms_entries),?,?,?,?,?,?)",
             )
             .bind(
               cost.category_id,
@@ -421,6 +425,7 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
               cost.amount,
               cost.notes,
               record.date,
+              actor.id,
             ),
         );
       }
@@ -462,12 +467,23 @@ export async function mutate(db: D1Database, actor: Account, body: Fields) {
         );
       return noteId;
     }
-    case "cost":
-      // Team members may only insert a new one-off expense for a real task.
-      // costRecord validates the task and derives its client and date.
-      if (body.id != null || body.entryId == null || body.monthly)
+    case "cost": {
+      // Only new unlinked expenses are delegated to the Office Manager.
+      const companyExpense = actor.officeManager && body.clientId == null;
+      if (
+        body.id != null ||
+        body.monthly ||
+        (body.entryId == null && !companyExpense)
+      )
         requireAdmin(actor);
-      return save(db, "cms_costs", body.id, await costRecord(db, body));
+      const values = await costRecord(db, body);
+      return save(
+        db,
+        "cms_costs",
+        body.id,
+        body.id == null ? { ...values, created_by: actor.id } : values,
+      );
+    }
     case "deleteEntry": {
       const entryId = id(body.id);
       const count = confirmedCount(body.costCount);

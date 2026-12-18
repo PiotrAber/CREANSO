@@ -14,6 +14,7 @@ export const users = sqliteTable("cms_users", {
   displayName: text("display_name"),
   passwordHash: text("password_hash").notNull(),
   admin: integer("admin").notNull().default(0),
+  officeManager: integer("office_manager").notNull().default(0),
   active: integer("active").notNull().default(1),
 });
 
@@ -90,6 +91,7 @@ export const costs = sqliteTable(
   "cms_costs",
   {
     id: id(),
+    createdBy: integer("created_by").references(() => users.id),
     categoryId: integer("category_id")
       .notNull()
       .references(() => categories.id),

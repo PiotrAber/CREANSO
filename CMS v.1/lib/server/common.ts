@@ -4,6 +4,7 @@ export type Account = {
   username: string;
   displayName: string | null;
   admin: number;
+  officeManager: number;
   active: number;
 };
 

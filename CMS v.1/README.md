@@ -30,7 +30,11 @@ Trwałe usunięcie wymaga potwierdzenia nazwą klienta. Obejmuje wszystkie jego 
 
 ### Koszty i ID zadań · v. 261217 2000
 
-Każdy zalogowany użytkownik może dodać koszt zadania. Tylko administrator dodaje koszty stałe i ogólne oraz edytuje i usuwa zapisane koszty. Kategoria TOOL odpowiada kategorii zadań TOOLS. Kliknięcie kwoty kategorii filtruje tabelę. Notatka przy koszcie jest widoczna dla zespołu i nie trafia do raportu.
+Każdy zalogowany użytkownik może dodać koszt zadania. Administrator i Office Manager mogą dodawać koszty firmy. Tylko administrator dodaje koszty stałe klienta, edytuje i usuwa zapisane koszty.
+
+W **Ustawieniach → Użytkownicy** administrator wybiera rolę **Office Manager** przy tworzeniu konta albo po kliknięciu ołówka przy istniejącym koncie. To konto zachowuje dostęp zwykłego użytkownika do danych i raportów. W zakładce **Koszty → Koszty firmy** wybierz **Dodaj koszt**, wpisz nazwę, kategorię, kwotę, datę i opcjonalną notatkę. Koszt jest uwzględniany raz w wyniku firmy. Nie obciąża konkretnego klienta ani zadania. Przy nowych wydatkach zapisywany jest autor. Starsze pozycje bez autora mają oznaczenie „—”.
+
+Kategoria TOOL odpowiada kategorii zadań TOOLS. Kliknięcie kwoty kategorii filtruje tabelę. Notatka przy koszcie jest widoczna dla zespołu i nie trafia do raportu.
 
 - **Ogólny** to pojedynczy koszt firmy. Wcześniejsze koszty działów pozostają w tej grupie.
 - **Stały klienta** dodasz przyciskiem **Dodaj koszt stały** u góry karty klienta albo przez **Koszty → Dodaj koszt → Stały klienta**. Nalicza się co miesiąc w dniu pierwszego naliczenia lub w ostatnim dniu krótszego miesiąca. Data końcowa jest wliczana. Edycja lub usunięcie dotyczy całej serii. Aby zmienić stawkę od konkretnego miesiąca, zakończ poprzednią serię i dodaj nową. Archiwizacja klienta nie kończy naliczania.

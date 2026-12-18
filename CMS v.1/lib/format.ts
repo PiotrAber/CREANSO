@@ -35,7 +35,13 @@ export type Modal =
   | { type: "notes"; item: Entry }
   | { type: "entry"; item?: Entry; clientId?: number }
   | { type: "client"; item?: Client }
-  | { type: "cost"; item?: Cost; clientId?: number; entryId?: number }
+  | {
+      type: "cost";
+      company?: boolean;
+      item?: Cost;
+      clientId?: number;
+      entryId?: number;
+    }
   | { type: "category"; item?: Category }
   | { type: "user" | "password" }
   | { type: "toggleUser" | "userSpelling"; item: User }

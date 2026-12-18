@@ -28,8 +28,14 @@ function CostTable({
   open,
   rows,
   fixed = false,
+  company = false,
   monthly = false,
-}: Props & { rows: Cost[]; fixed?: boolean; monthly?: boolean }) {
+}: Props & {
+  rows: Cost[];
+  fixed?: boolean;
+  company?: boolean;
+  monthly?: boolean;
+}) {
   const categories = new Map(
     data.categories.map((c) => [c.id, costCategory(c)]),
   );
@@ -75,7 +81,11 @@ function CostTable({
             {datePL(c.date)}
             {fixed
               ? " – " + (c.endDate ? datePL(c.endDate) : "bez końca")
-              : " · " + source(c)}{" "}
+              : company
+                ? c.author
+                  ? " · " + c.author
+                  : ""
+                : " · " + source(c)}{" "}
             · {categories.get(c.categoryId)?.code}
           </small>
           {c.notes && (
@@ -100,6 +110,13 @@ function CostTable({
       className: "secondary",
       get: (c) => c.endDate || "9999-12-31",
       render: (c) => (c.endDate ? datePL(c.endDate) : "Bez końca"),
+    });
+  else if (company)
+    columns.push({
+      label: "Autor",
+      className: "secondary",
+      get: (c) => c.author,
+      render: (c) => c.author || "—",
     });
   else
     columns.push({
@@ -163,12 +180,19 @@ function CostTable({
   );
 }
 
-export function Costs({ data, open, period }: Props & { period: Period }) {
+export function Costs({
+  data,
+  open,
+  period,
+  company,
+}: Props & { period: Period; company: boolean }) {
   const [category, choose] = useState(0);
   const [kind, pick] = useState("");
   const [q, change] = useState("");
   const [monthly, toggle] = useState(false);
-  const all = report(data, period).costs;
+  const all = report(data, period).costs.filter(
+    (c) => !company || (!c.clientId && !c.entryId),
+  );
   const categories = data.categories.map(costCategory);
   const tasks = new Map(
     data.entries.map((e) => [e.id, e.taskCode + " " + e.title]),
@@ -182,6 +206,7 @@ export function Costs({ data, open, period }: Props & { period: Period }) {
         [
           c.title,
           c.notes,
+          company && c.author,
           c.entryId && tasks.get(c.entryId),
           c.clientId && clients.get(c.clientId),
           scope(c),
@@ -193,11 +218,23 @@ export function Costs({ data, open, period }: Props & { period: Period }) {
   );
   return (
     <>
+      <div
+        className="client-tabs cost-tabs"
+        role="navigation"
+        aria-label="Zakres kosztów"
+      >
+        <a href="#koszty" aria-current={!company ? "page" : undefined}>
+          Wszystkie koszty
+        </a>
+        <a href="#koszty/firma" aria-current={company ? "page" : undefined}>
+          Koszty firmy
+        </a>
+      </div>
       <section className="panel expense-summary">
         <div className="expense-total">
           <span>
             <Layers />
-            Koszty łącznie
+            {company ? "Koszty firmy" : "Koszty łącznie"}
           </span>
           <strong>{money(sum(all))}</strong>
         </div>
@@ -226,33 +263,45 @@ export function Costs({ data, open, period }: Props & { period: Period }) {
             <Mode monthly={monthly} set={toggle} list />
           </div>
           <SearchBox
-            label="Szukaj kosztu, klienta lub ID"
+            label={
+              company
+                ? "Szukaj kosztu lub autora"
+                : "Szukaj kosztu, klienta lub ID"
+            }
             value={q}
             change={change}
           />
         </div>
-        {!data.user.admin && (
+        {company && (
+          <p className="hint">
+            Wydatki bez przypisania do klienta lub zadania. Są wliczone w łączne
+            koszty firmy.
+          </p>
+        )}
+        {!data.user.admin && !data.user.officeManager && (
           <p className="hint">
             Koszt zadania dodasz w zakładce{" "}
             <a className="link" href="#zadania">
               Zadania
             </a>
-            . Koszty ogólne i stałe dodaje administrator.
+            . Koszty firmy dodaje Office Manager lub administrator.
           </p>
         )}
         <div className="filters">
-          <select
-            aria-label="Rodzaj kosztu"
-            value={kind}
-            onChange={(e) => pick(e.target.value)}
-          >
-            <option value="">Wszystkie rodzaje</option>
-            {["Ogólne", "Stałe klienta", "Zadania"].map((k) => (
-              <option key={k} value={k}>
-                {k} · {money(sum(all.filter((c) => scope(c) === k)))}
-              </option>
-            ))}
-          </select>
+          {!company && (
+            <select
+              aria-label="Rodzaj kosztu"
+              value={kind}
+              onChange={(e) => pick(e.target.value)}
+            >
+              <option value="">Wszystkie rodzaje</option>
+              {["Ogólne", "Stałe klienta", "Zadania"].map((k) => (
+                <option key={k} value={k}>
+                  {k} · {money(sum(all.filter((c) => scope(c) === k)))}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             aria-label="Kategoria kosztu"
             value={category}
@@ -271,6 +320,7 @@ export function Costs({ data, open, period }: Props & { period: Period }) {
           data={data}
           open={open}
           rows={rows}
+          company={company}
           monthly={monthly}
         />
       </section>
@@ -338,12 +388,14 @@ export function CostFields({
   item,
   clientId,
   entryId,
+  company,
   defaultDate,
 }: {
   data: Data;
   item?: Cost;
   clientId?: number;
   entryId?: number;
+  company?: boolean;
   defaultDate: string;
 }) {
   const initialId = entryId || item?.entryId;
@@ -362,7 +414,11 @@ export function CostFields({
     .sort((a, b) => b.date.localeCompare(a.date));
   return (
     <>
-      {item || entryId || clientId ? (
+      {company ? (
+        <p className="hint">
+          Wydatek firmy bez przypisania do klienta lub zadania.
+        </p>
+      ) : item || entryId || clientId ? (
         <p className="hint">
           {type === "task"
             ? [
@@ -466,7 +522,7 @@ export function CostFields({
         <input
           name="title"
           defaultValue={item ? item.title || "Koszt ogólny" : ""}
-          placeholder="np. Licencja"
+          placeholder={company ? "np. Materiały biurowe" : "np. Licencja"}
           required
           maxLength={240}
         />

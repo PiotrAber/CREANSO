@@ -230,6 +230,7 @@ function Workspace({
   const page = Object.hasOwn(pages, slug)
     ? (slug as keyof typeof pages)
     : "pulpit";
+  const companyCosts = page === "koszty" && key === "firma";
   const client =
     page === "klienci" || page === "raporty"
       ? data.clients.find((c) => c.id === Number(key))
@@ -310,7 +311,11 @@ function Workspace({
           <nav>
             {Object.entries(pages).map(([id, title]) => (
               <a
-                href={"#" + id}
+                href={
+                  id === "koszty" && data.user.officeManager
+                    ? "#koszty/firma"
+                    : "#" + id
+                }
                 key={id}
                 aria-current={page === id ? "page" : undefined}
               >
@@ -372,15 +377,21 @@ function Workspace({
           <h1>{detail?.name || pages[page]}</h1>
           <div className="tools">
             <RangeChooser value={period} set={setPeriod} />
-            {page === "koszty" && data.user.admin && (
-              <button
-                className="primary"
-                onClick={() => open({ type: "cost" })}
-              >
-                <Plus />
-                Dodaj koszt
-              </button>
-            )}
+            {page === "koszty" &&
+              (data.user.admin || data.user.officeManager) && (
+                <button
+                  className="primary"
+                  onClick={() =>
+                    open({
+                      type: "cost",
+                      company: companyCosts || data.user.officeManager,
+                    })
+                  }
+                >
+                  <Plus />
+                  Dodaj koszt
+                </button>
+              )}
             {page !== "koszty" &&
               page !== "raporty" &&
               page !== "ustawienia" &&
@@ -417,7 +428,14 @@ function Workspace({
         {page === "zadania" && (
           <Entries data={data} open={open} period={period} />
         )}
-        {page === "koszty" && <Costs data={data} open={open} period={period} />}
+        {page === "koszty" && (
+          <Costs
+            data={data}
+            open={open}
+            period={period}
+            company={companyCosts}
+          />
+        )}
         {page === "raporty" && (
           <Reports
             key={client?.id || 0}

@@ -182,6 +182,7 @@ test("anonymous access, origin checks, session cookie and logout", async (t) => 
     "admin",
     "displayName",
     "id",
+    "officeManager",
     "username",
   ]);
   assert.equal(state.user.admin, true);
@@ -623,6 +624,7 @@ test("a populated pre-upgrade database keeps costs, assigns stable codes and see
       id: 1,
       categoryId: 1,
       amount: 4444,
+      author: null,
       date: "2027-01-01",
       title: "Koszt ogólny",
       notes: "",
@@ -705,6 +707,7 @@ test("task, note and first cost are atomic and multiple linked costs move with t
   assert.equal(first.entries[0].notes[0].body, "Nowa notatka");
   assert.deepEqual(first.costs[0], {
     ...expense,
+    author: "pracownik",
     id: 1,
     entryId,
     clientId,
@@ -805,7 +808,7 @@ test("monthly rules validate dates, retain notes, and require explicit cost coun
   const general = await send(boss, "cost", expense);
   const { id } = await send(boss, "cost", monthly);
   const original = (await read(boss)).costs.find((c) => c.id === id);
-  assert.deepEqual(original, { ...monthly, id, entryId: null });
+  assert.deepEqual(original, { ...monthly, id, entryId: null, author: "Boss" });
   await send(boss, "cost", {
     ...monthly,
     id,
@@ -852,5 +855,57 @@ test("monthly rules validate dates, retain notes, and require explicit cost coun
   assert.deepEqual(
     after.costs.map((c) => c.id),
     [general.id],
+  );
+});
+
+test("office manager creates unlinked expenses, without wider administrative access", async (t) => {
+  const boss = await signIn(setup(t));
+  const worker = { username: "Biuro", password: random() };
+  await send(boss, "user", { ...worker, officeManager: true });
+  const token = await signIn(worker);
+  const { user } = await read(token);
+  assert.equal(user.officeManager, true);
+  assert.equal(user.admin, false);
+  const { id: costId } = await send(token, "cost", {
+    ...expense,
+    created_by: 1,
+    author: "Boss",
+  });
+  const row = (await read(boss)).costs[0];
+  assert.equal(row.author, "Biuro");
+  assert.equal(row.entryId, null);
+  assert.equal(row.clientId, null);
+  assert.equal(row.monthly, false);
+  const { id: clientId } = await send(boss, "client", { name: "Studio" });
+  await send(token, "cost", { ...expense, clientId, monthly: true }, 403);
+  await send(token, "cost", { ...expense, id: costId }, 403);
+  await send(token, "deleteCost", { id: costId }, 403);
+  await send(token, "user", { username: "Inny", password: random() }, 403);
+  await send(
+    token,
+    "userSpelling",
+    { id: user.id, displayName: "Biuro", officeManager: true },
+    403,
+  );
+  await send(boss, "cost", { ...expense, id: costId, amount: 900 });
+  assert.equal((await read(token)).costs[0].author, "Biuro");
+  await send(boss, "userSpelling", {
+    id: user.id,
+    displayName: "Biuro",
+    officeManager: false,
+  });
+  assert.equal((await read(token)).user.officeManager, false);
+  await send(token, "cost", expense, 403);
+  await send(boss, "userSpelling", {
+    id: user.id,
+    displayName: "Biuro",
+    officeManager: true,
+  });
+  await send(token, "cost", expense);
+  await send(
+    boss,
+    "userSpelling",
+    { id: user.id, displayName: "Biuro", officeManager: "true" },
+    400,
   );
 });

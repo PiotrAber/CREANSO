@@ -153,12 +153,14 @@ export function Editor({
     category: item ? "Edytuj kategorię" : "Dodaj kategorię",
     cost: item
       ? "Edytuj koszt"
-      : m.type === "cost" && m.clientId
-        ? "Dodaj koszt stały"
-        : "Dodaj koszt",
+      : m.type === "cost" && m.company
+        ? "Dodaj koszt firmy"
+        : m.type === "cost" && m.clientId
+          ? "Dodaj koszt stały"
+          : "Dodaj koszt",
     password: "Zmień hasło",
     user: "Dodaj użytkownika",
-    userSpelling: "Zmień pisownię nazwy",
+    userSpelling: "Edytuj konto",
     toggleUser:
       m.type === "toggleUser" && m.item.active
         ? "Wyłącz dostęp"
@@ -175,7 +177,7 @@ export function Editor({
     category: "Zapisano kategorię",
     cost: "Zapisano koszt",
     user: "Dodano użytkownika",
-    userSpelling: "Zapisano pisownię nazwy",
+    userSpelling: "Zapisano ustawienia konta",
     password: "Zmieniono hasło",
     toggleUser: "Zmieniono dostęp",
     archiveClient: "Przeniesiono klienta do archiwum",
@@ -241,6 +243,8 @@ export function Editor({
         id: item?.id,
         action: m.type,
       };
+      if (m.type === "user" || (m.type === "userSpelling" && !m.item.admin))
+        payload.officeManager = fields.officeManager === "office";
       if (m.type === "entry" || m.type === "cost") {
         payload.categoryId = Number(fields.categoryId);
         if (m.type === "entry") {
@@ -381,6 +385,7 @@ export function Editor({
               data={data}
               item={m.item}
               entryId={m.entryId}
+              company={m.company}
               clientId={m.clientId}
               defaultDate={defaultDate}
             />
@@ -550,6 +555,27 @@ export function Editor({
                 bez zmian.
               </p>
             </>
+          )}
+          {(m.type === "user" ||
+            (m.type === "userSpelling" && !m.item.admin)) && (
+            <label>
+              Rola
+              <select
+                name="officeManager"
+                defaultValue={
+                  m.type === "userSpelling" && m.item.officeManager
+                    ? "office"
+                    : "user"
+                }
+              >
+                <option value="user">Użytkownik</option>
+                <option value="office">Office Manager</option>
+              </select>
+              <small>
+                Office Manager może dodatkowo wpisywać koszty firmy bez klienta
+                i zadania. Tylko administrator zmienia i usuwa zapisane koszty.
+              </small>
+            </label>
           )}
           {m.type === "password" && (
             <Password label="Obecne hasło" name="currentPassword" />

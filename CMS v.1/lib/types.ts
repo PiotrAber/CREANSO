@@ -3,6 +3,7 @@ export type User = {
   username: string;
   displayName: string;
   admin: boolean;
+  officeManager: boolean;
   active: boolean;
 };
 export type Client = {
@@ -52,6 +53,7 @@ export type Entry = {
   notes: EntryNote[];
 };
 export type Cost = {
+  author: string | null;
   title: string;
   notes: string;
   clientId: number | null;
