@@ -16,7 +16,9 @@ Strzałki obok daty przechodzą do sąsiedniego miesiąca, kwartału lub roku. Z
 
 Kliknij ikonę na karcie klienta lub wybierz **Edytuj kartotekę**. W sekcji **Logo i kolor** wybierz plik graficzny do 8 MB (PNG, JPG, WebP, GIF lub SVG) albo wklej bezpośredni adres HTTPS do obrazu. Plik zostanie zapisany jako miniatura w bazie CMS. Obraz z linku jest pobierany przez przeglądarkę z serwera wskazanego w adresie. Jeśli obraz się nie wczyta, pojawią się inicjały. Wybrany kolor określa tło inicjałów albo obwódkę logo. **Auto** przywraca domyślną kolorystykę.
 
-### Pisownia nazw użytkowników
+### Role i pisownia nazw użytkowników
+
+W **Ustawieniach → Użytkownicy** wybierz ołówek przy aktywnym koncie lub **Dodaj użytkownika**. W polu **Rola** wybierz **Administrator**, **Office Manager** lub **Użytkownik** i zapisz. Tylko administrator może zmieniać role innych kont. Rola konta głównego pozostaje stała. Nadanie lub odebranie uprawnień administratora kończy wszystkie sesje zmienionego konta. Aby wyłączyć konto innego administratora, najpierw zmień jego rolę.
 
 Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy zadaniach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
 

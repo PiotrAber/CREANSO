@@ -1033,7 +1033,8 @@ export function Settings({ data, open }: Props) {
                   Zmień hasło
                 </button>
               ) : (
-                admin && (
+                admin &&
+                !u.admin && (
                   <button onClick={() => open({ type: "toggleUser", item: u })}>
                     {u.active ? "Wyłącz" : "Włącz"}
                   </button>

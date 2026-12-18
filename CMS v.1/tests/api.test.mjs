@@ -913,3 +913,104 @@ test("office manager creates unlinked expenses, without wider administrative acc
     400,
   );
 });
+
+test("administrator access changes end target sessions and preserve the original account", async (t) => {
+  const { boss, worker, token } = await twoAccounts(t);
+  const old = await signIn(worker);
+  const { user } = await read(token);
+  const profile = { id: user.id, displayName: "Pracownik" };
+  const promote = { ...profile, role: "admin", previousRole: "user" };
+  await send(token, "userSpelling", promote, 403);
+  await send(
+    token,
+    "user",
+    { username: "Nowy", password: random(), role: "admin" },
+    403,
+  );
+  await send(boss, "userSpelling", promote);
+  for (const expired of [token, old])
+    assert.equal((await read(expired)).user, null);
+  const promoted = await signIn(worker);
+  const state = await read(promoted);
+  assert.equal(state.user.admin, true);
+  assert.equal(state.user.officeManager, false);
+  assert.equal(state.user.displayName, "Pracownik");
+  assert.equal(state.users.length, 2);
+  await send(promoted, "category", {
+    code: "PROM",
+    name: "Nowa",
+    color: "#FF7700",
+  });
+  await send(promoted, "userSpelling", { ...profile, role: "user" }, 403);
+  const owner = (await read(boss)).user;
+  await send(
+    promoted,
+    "userSpelling",
+    { id: owner.id, displayName: owner.displayName, role: "office" },
+    403,
+  );
+  await send(
+    boss,
+    "userSpelling",
+    { id: owner.id, displayName: owner.displayName, role: "user" },
+    403,
+  );
+  await send(promoted, "toggleUser", { id: owner.id }, 404);
+  await send(boss, "toggleUser", { id: user.id }, 404);
+  await send(boss, "userSpelling", { ...profile, officeManager: false }, 409);
+  await send(
+    boss,
+    "userSpelling",
+    { ...profile, role: "office", previousRole: "user" },
+    409,
+  );
+  await send(boss, "userSpelling", {
+    ...profile,
+    role: "admin",
+    previousRole: "admin",
+  });
+  assert.equal((await read(promoted)).user.admin, true);
+  await send(boss, "userSpelling", {
+    ...profile,
+    role: "office",
+    previousRole: "admin",
+  });
+  assert.equal((await read(promoted)).user, null);
+  const office = await signIn(worker);
+  const changed = await read(office);
+  assert.equal(changed.user.admin, false);
+  assert.equal(changed.user.officeManager, true);
+  assert.deepEqual(changed.users, []);
+  await send(office, "userSpelling", { ...profile, role: "admin" }, 403);
+  await send(boss, "userSpelling", { ...profile, role: "admin" });
+  const again = await signIn(worker);
+  assert.equal((await read(again)).user.officeManager, false);
+  await send(boss, "userSpelling", { ...profile, role: "user" });
+  assert.equal((await read(again)).user, null);
+  assert.equal((await read(boss)).user.admin, true);
+});
+
+test("create administrators directly, validate roles and block inactive promotions", async (t) => {
+  const boss = await signIn(setup(t));
+  const person = { username: "Drugi", password: random() };
+  for (const role of ["owner", true, null, "", 1])
+    await send(boss, "user", { ...person, role }, 400);
+  await send(
+    boss,
+    "user",
+    { ...person, role: "admin", officeManager: true },
+    400,
+  );
+  await send(boss, "user", { ...person, role: "admin" });
+  const other = await signIn(person);
+  assert.equal((await read(other)).user.admin, true);
+  const member = { username: "Zespół", password: random() };
+  await send(other, "user", { ...member, role: "office" });
+  const { user } = await read(await signIn(member));
+  assert.equal(user.officeManager, true);
+  await send(boss, "toggleUser", { id: user.id });
+  const update = { id: user.id, displayName: user.displayName, role: "admin" };
+  await send(other, "userSpelling", update, 400);
+  await send(boss, "toggleUser", { id: user.id });
+  assert.equal((await read(await signIn(member))).user.admin, false);
+});

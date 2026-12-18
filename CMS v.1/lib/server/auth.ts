@@ -261,51 +261,119 @@ export async function changePassword(
 
 export async function manageUser(db: D1Database, actor: Account, body: Fields) {
   requireAdmin(actor);
-  const office = body.officeManager;
-  if (office !== undefined && typeof office !== "boolean")
+  // Older clients sent only officeManager and must never overwrite an admin role.
+  const legacy = body.officeManager;
+  const role = body.role;
+  if (
+    (legacy !== undefined &&
+      (typeof legacy !== "boolean" || role !== undefined)) ||
+    (role !== undefined &&
+      role !== "user" &&
+      role !== "office" &&
+      role !== "admin")
+  )
     throw new CmsError("Nieprawidłowa rola konta.");
+  const requested =
+    role ?? (legacy === undefined ? undefined : legacy ? "office" : "user");
+  const authorized =
+    "EXISTS (SELECT 1 FROM cms_users WHERE id=? AND active=1 AND admin=1)";
   if (body.action === "user") {
     const displayName = str(body.username, 32, "Login");
-    await db
+    const result = await db
       .prepare(
-        "INSERT INTO cms_users (username,display_name,password_hash,office_manager) VALUES (?,?,?,?)",
+        "INSERT INTO cms_users (username,display_name,password_hash,admin,office_manager) " +
+          "SELECT ?,?,?,?,? WHERE " +
+          authorized,
       )
       .bind(
         username(displayName),
         displayName,
         await passwordHash(body.password),
-        Number(office === true),
+        Number(requested === "admin"),
+        Number(requested === "office"),
+        actor.id,
       )
       .run();
+    if (!result.meta.changes)
+      throw new CmsError("Brak uprawnień administratora.", 403);
     return;
   }
   const target = id(body.id);
   if (body.action === "userSpelling") {
     const displayName = str(body.displayName, 32, "Nazwa użytkownika");
-    const result = await db
+    const current = await db
       .prepare(
-        "UPDATE cms_users SET display_name=?,office_manager=COALESCE(?,office_manager) WHERE id=? AND username=? AND (admin=0 OR ? IS NULL)",
+        "SELECT username,admin,office_manager AS officeManager,active FROM cms_users WHERE id=?",
       )
-      .bind(
-        displayName,
-        office == null ? null : Number(office),
-        target,
-        username(displayName),
-        office == null ? null : Number(office),
-      )
-      .run();
-    if (!result.meta.changes)
+      .bind(target)
+      .first<
+        Pick<Account, "username" | "admin" | "officeManager" | "active">
+      >();
+    if (!current) throw new CmsError("Nie znaleziono konta.", 404);
+    if (username(displayName) !== current.username)
       throw new CmsError(
         "Możesz zmienić tylko wielkość liter w nazwie użytkownika.",
       );
+    const before = current.admin
+      ? "admin"
+      : current.officeManager
+        ? "office"
+        : "user";
+    const next = requested ?? before;
+    const stale = new CmsError(
+      "Rola lub stan konta zmieniły się. Odśwież stronę.",
+      409,
+    );
+    if (
+      (body.previousRole !== undefined && body.previousRole !== before) ||
+      (current.admin && legacy !== undefined)
+    )
+      throw stale;
+    if (next !== before && (target === actor.id || current.username === "boss"))
+      throw new CmsError(
+        "Nie można zmienić własnej roli ani roli konta głównego.",
+        403,
+      );
+    if (next === "admin" && !current.active)
+      throw new CmsError("Najpierw włącz konto użytkownika.");
+    const admin = Number(next === "admin");
+    const update = db
+      .prepare(
+        "UPDATE cms_users SET display_name=?,admin=?,office_manager=? " +
+          "WHERE id=? AND admin=? AND office_manager=? AND active=? AND " +
+          authorized,
+      )
+      .bind(
+        displayName,
+        admin,
+        Number(next === "office"),
+        target,
+        current.admin,
+        current.officeManager,
+        current.active,
+        actor.id,
+      );
+    // End all target sessions in the same transaction when admin access changes.
+    const writes = [update];
+    if (admin !== current.admin)
+      writes.push(
+        db
+          .prepare("DELETE FROM cms_sessions WHERE user_id=? AND changes()=1")
+          .bind(target),
+      );
+    const [result] = await db.batch(writes);
+    if (!result.meta.changes) throw stale;
     return;
   }
   if (target === actor.id)
     throw new CmsError("Nie można wyłączyć własnego konta.");
   const [result] = await db.batch([
     db
-      .prepare("UPDATE cms_users SET active=1-active WHERE id=? AND admin=0")
-      .bind(target),
+      .prepare(
+        "UPDATE cms_users SET active=1-active WHERE id=? AND admin=0 AND " +
+          authorized,
+      )
+      .bind(target, actor.id),
     db
       .prepare(
         "DELETE FROM cms_sessions WHERE user_id=? AND user_id IN (SELECT id FROM cms_users WHERE active=0)",
@@ -313,5 +381,8 @@ export async function manageUser(db: D1Database, actor: Account, body: Fields) {
       .bind(target),
   ]);
   if (!result.meta.changes)
-    throw new CmsError("Nie znaleziono konta pracownika.", 404);
+    throw new CmsError(
+      "Nie można przełączyć dostępu. Sprawdź konto i jego rolę.",
+      404,
+    );
 }

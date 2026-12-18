@@ -128,6 +128,15 @@ export function Editor({
   const [kind, pick] = useState<Entry["kind"]>(
     m.type === "entry" && m.item ? m.item.kind : "paid",
   );
+  const account = m.type === "userSpelling" ? m.item : undefined;
+  const initialRole = account?.admin
+    ? "admin"
+    : account?.officeManager
+      ? "office"
+      : "user";
+  const [role, setRole] = useState<string>(initialRole);
+  const fixedRole =
+    account && (account.id === data.user.id || account.username === "boss");
   const [busy, wait] = useState(false);
   const [logoPending, blockLogo] = useState(false);
   const [error, warn] = useState("");
@@ -231,8 +240,7 @@ export function Editor({
         id: item?.id,
         action: m.type,
       };
-      if (m.type === "user" || (m.type === "userSpelling" && !m.item.admin))
-        payload.officeManager = fields.officeManager === "office";
+      if (account && fields.role) payload.previousRole = initialRole;
       if (m.type === "entry" || m.type === "cost") {
         payload.categoryId = Number(fields.categoryId);
         if (m.type === "entry") {
@@ -501,9 +509,8 @@ export function Editor({
           {m.type === "user" && (
             <>
               <p className="hint">
-                Użytkownik zobaczy klientów, dane rozliczeniowe, koszty i
-                raporty. Będzie mógł edytować klientów i zadania oraz usuwać
-                własne wpisy.
+                Każde konto ma dostęp do klientów, danych rozliczeniowych,
+                kosztów i raportów.
               </p>
               <label>
                 Login
@@ -544,25 +551,44 @@ export function Editor({
               </p>
             </>
           )}
-          {(m.type === "user" ||
-            (m.type === "userSpelling" && !m.item.admin)) && (
+          {(m.type === "user" || account) && (
             <label>
               Rola
               <select
-                name="officeManager"
-                defaultValue={
-                  m.type === "userSpelling" && m.item.officeManager
-                    ? "office"
-                    : "user"
-                }
+                name="role"
+                aria-label="Rola"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                disabled={fixedRole}
               >
                 <option value="user">Użytkownik</option>
                 <option value="office">Office Manager</option>
+                <option value="admin" disabled={account?.active === false}>
+                  Administrator
+                </option>
               </select>
               <small>
-                Office Manager może dodatkowo wpisywać koszty firmy bez klienta
-                i zadania. Tylko administrator zmienia i usuwa zapisane koszty.
+                {fixedRole
+                  ? account.username === "boss"
+                    ? "Konto główne zawsze ma uprawnienia administratora."
+                    : "Nie możesz zmienić własnej roli."
+                  : role === "admin"
+                    ? "Administrator zarządza użytkownikami, rolami, kategoriami i kosztami. Może też usuwać klientów i zadania innych osób."
+                    : role === "office"
+                      ? "Office Manager może dodatkowo dodawać koszty firmy bez klienta i zadania."
+                      : "Użytkownik może edytować klientów i zadania oraz dodawać koszty zadań."}
               </small>
+              {account && !account.active && (
+                <small>
+                  Aby nadać uprawnienia administratora, najpierw włącz konto.
+                </small>
+              )}
+              {account && account.admin !== (role === "admin") && (
+                <small>
+                  Po zapisaniu zmian użytkownik musi zalogować się ponownie na
+                  wszystkich urządzeniach.
+                </small>
+              )}
             </label>
           )}
           {m.type === "password" && (
