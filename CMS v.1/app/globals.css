@@ -1965,7 +1965,7 @@ th[aria-sort] .sort-header svg {
 .matrix tbody tr:focus-within td {
   background: #fff6ef;
 }
-.matrix tfoot :is(th, td) {
+:is(.matrix, .directory) tfoot :is(th, td) {
   border-top: 1px solid var(--edge);
   border-bottom: 0;
   background: #f5f3ef;
@@ -2459,8 +2459,18 @@ th[aria-sort] .sort-header svg {
   color: #fff;
   border-color: #363636;
 }
-.grid-scroll tfoot tr > :last-child {
+.grid-scroll tfoot tr > :last-child,
+.directory tfoot .optional,
+.directory tfoot .medium-only {
   color: #ff9e65;
+}
+.directory tfoot :is(th, td) {
+  vertical-align: top;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.directory tfoot span {
+  margin-top: 4px;
 }
 .entity {
   font-weight: 550;

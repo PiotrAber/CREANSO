@@ -109,6 +109,38 @@ function FiltersRow({
     </div>
   );
 }
+function DashboardTotals({ rows }: { rows: Result["clients"] }) {
+  if (!rows.length) return null;
+  const sum = (field: "count" | "revenue" | "costs" | "profit") =>
+    rows.reduce((total, row) => total + row[field], 0);
+  const count = sum("count");
+  const costs = money(sum("costs"));
+  const profit = money(sum("profit"), true);
+  return (
+    <tfoot title="Suma widocznych klientów bez kosztów ogólnych firmy">
+      <tr>
+        <th scope="row">
+          Razem
+          <span className="mobile-only">Zadania</span>
+          <span className="mobile-only">Koszty</span>
+          <span className="medium-only">Wynik</span>
+        </th>
+        <td className="secondary" />
+        <td className="secondary center">{count}</td>
+        <td className="num">
+          {money(sum("revenue"))}
+          <span className="mobile-only">{count}</span>
+          <span className="mobile-only">{costs}</span>
+          <span className="medium-only">{profit}</span>
+        </td>
+        <td className="secondary num">{costs}</td>
+        <td className="optional num">{profit}</td>
+        <td className="end" />
+      </tr>
+    </tfoot>
+  );
+}
+
 export function Directory({
   r,
   open,
@@ -321,6 +353,7 @@ export function Directory({
           columns={columns}
           data={found}
           className="directory"
+          footer={home ? <DashboardTotals rows={found} /> : undefined}
           onRow={details}
           rowKey={(c) => c.id}
           initial={
