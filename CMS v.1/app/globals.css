@@ -1978,9 +1978,8 @@ th[aria-sort] .sort-header svg {
 :is(.matrix, .directory) tfoot :is(th, td) {
   border-top: 1px solid var(--edge);
   border-bottom: 0;
-  background: #f5f3ef;
   font-weight: 600;
-  color: #181716;
+  color: var(--ink);
   padding-block: 14px;
 }
 .matrix th.num,
@@ -2448,8 +2447,11 @@ strong,
 table {
   letter-spacing: -0.016em;
 }
+.grid-scroll thead th,
+.grid-scroll tfoot :is(th, td) {
+  background: var(--bg);
+}
 .grid-scroll thead th {
-  background: #f5f5f7;
   border: 0;
   color: #57575c;
 }
@@ -2464,15 +2466,10 @@ th[aria-sort] .sort-header svg {
 .grid-scroll tbody tr:focus-within td {
   background: #fff7f1;
 }
-.grid-scroll tfoot :is(th, td) {
-  background: #1d1d1f;
-  color: #fff;
-  border-color: #363636;
-}
-.grid-scroll tfoot tr > :last-child,
+.matrix tfoot tr > :last-child,
 .directory tfoot .optional,
 .directory tfoot .medium-only {
-  color: #ff9e65;
+  color: var(--link);
 }
 .directory tfoot :is(th, td) {
   vertical-align: top;
