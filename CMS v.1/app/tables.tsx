@@ -238,7 +238,7 @@ export function Directory({
   if (home)
     columns.push(
       {
-        label: "Koszty klienta",
+        label: "Koszty",
         className: "secondary num",
         get: (c) => c.costs,
         render: (c) => money(c.costs),
