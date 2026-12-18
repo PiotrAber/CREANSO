@@ -20,6 +20,10 @@ Kliknij ikonę na karcie klienta lub wybierz **Edytuj kartotekę**. W sekcji **L
 
 Podczas tworzenia konta wpisz login z docelową wielkością liter. CMS zachowa ją w panelu, przy zadaniach i notatkach oraz w raportach. Przy logowaniu wielkość liter nie ma znaczenia. Starsze konta początkowo wyświetlają się z wielką pierwszą literą. Administrator może poprawić pisownię ikoną ołówka w sekcji **Ustawienia → Użytkownicy**. Zmiana obejmuje również wcześniejsze wpisy, zachowuje hasło i przypisanie autorów.
 
+### Wykresy w raportach
+
+Pod tabelami znajdziesz wynik każdego miesiąca, udział kategorii i ranking klientów. Wykresy uwzględniają okres i filtry raportu. Kreska oznacza miesiąc bez wpisów. W dwóch ostatnich wykresach możesz niezależnie wybrać przychód, koszty lub liczbę zadań. Ranking pokazuje pięć najwyższych dodatnich wartości. Możesz rozwinąć listę i kliknąć nazwę klienta, aby otworzyć jego kartę. Wykresy są dostępne w aplikacji. Eksport CSV i PDF obejmuje dane tabelaryczne.
+
 ### Archiwum klientów
 
 Administrator znajdzie na karcie klienta **Przenieś do archiwum** i **Usuń klienta**. Archiwizacja usuwa klienta z aktywnej listy i wyboru przy dodawaniu nowych zadań. Dotychczasowe wpisy nadal są dostępne w raportach i na pulpicie. Aby wznowić pracę, w zakładce **Klienci** wybierz **Archiwum**, otwórz kartotekę i kliknij **Przywróć klienta**.

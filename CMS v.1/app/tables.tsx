@@ -12,6 +12,7 @@ import {
   Download,
   Printer,
 } from "lucide-react";
+import { ReportCharts } from "./report-charts";
 import { FixedCosts } from "./costs";
 import { ClientIcon } from "./client-icon";
 import { Badge, SearchBox } from "./controls";
@@ -949,6 +950,7 @@ export function Reports({
         )}
         {monthly && !clients.length && <Empty />}
       </section>
+      <ReportCharts r={r} period={period} />
     </>
   );
 }
